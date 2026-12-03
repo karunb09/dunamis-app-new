@@ -233,11 +233,10 @@ const teacherSlice = createSlice({
       .addCase(updateTeacher.fulfilled, (state, action) => {
         state.loading = false;
         state.selectedTeacher = action.payload;
-
-        const index = state.teachers.findIndex((t) => t.id === action.payload.id);
-        if (index !== -1) {
-          state.teachers[index] = action.payload;
-        }
+        // The payload is the detail shape (no teacherApplication / branches), so
+        // splicing it into the list hid the instructor from every mode-filtered
+        // picker until a page reload. Refetch the list instead.
+        state.listStatus = "idle";
 
         // NEW: keep cache in sync if id exists
         const updatedId = action.payload?.id || action.payload?._id;

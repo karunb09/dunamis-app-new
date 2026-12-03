@@ -458,6 +458,7 @@ const Instructor = () => {
                                         loadingMessage: `Saving salary status for ${row.name}`,
                                         action: async () => {
                                             await dispatch(updateTeacher({ id: row.id, updatedData: { salaryStatus: newStatus } })).unwrap();
+                                            await dispatch(fetchTeachers());
                                         },
                                         successTitle: 'Salary status updated',
                                         successText: `${row.name}'s salary status is now ${newStatus}.`,

@@ -193,3 +193,28 @@ test("deleting a course keeps its name on the unassignment rows", async () => {
   assert.equal(logs[0].source, "course_delete");
   assert.equal(logs[0].courseName, "GUITAR");
 });
+
+test("saving an offline course never puts its instructors on its branches", async () => {
+  const detailId = oid();
+  await mongoose.connection.collection("teacherapplications").insertOne({
+    _id: detailId, email: `${detailId}@example.com`, name: { firstName: "Hybrid", lastName: "T" }, mode: "hybrid",
+  });
+  const onCourse = oid();
+  await Teacher.collection.insertOne({ _id: onCourse, userId: oid(), teacherDetail: detailId, course: [] });
+  const branchOnly = await makeTeacher("BranchOnly");
+
+  const branchId = oid();
+  await mongoose.connection.collection("branches").insertOne({ _id: branchId, branchName: "Casa", teachers: [branchOnly], courses: [] });
+  const courseId = await makeCourse([]);
+  await Course.updateOne({ _id: courseId }, { $set: { mode: "offline", branches: [branchId] } });
+
+  const res = await call(updateCourse, {
+    params: { id: String(courseId) },
+    body: { teacherAdd: JSON.stringify([String(onCourse)]), branches: JSON.stringify([String(branchId)]) },
+  });
+  assert.equal(res.statusCode, 200, JSON.stringify(res.body));
+
+  const branch = await mongoose.connection.collection("branches").findOne({ _id: branchId });
+  assert.deepEqual(branch.teachers.map(String), [String(branchOnly)]);
+  assert.deepEqual(branch.courses.map(String), [String(courseId)]);
+});
