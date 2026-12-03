@@ -13,6 +13,8 @@ import {
 } from "@/lib/resolveImageUrl";
 import { buildBranchSummary, buildTeacherName } from "@/helpers/courseSlots";
 
+const PRICE_STEP = 500;
+
 /* ─── Card ─────────────────────────────────────────────────────── */
 function CourseCard({ course, courseFallbackImage }) {
   const href = `/courses/${course.id}`;
@@ -194,7 +196,7 @@ function CoursesPageContent({ initialCourses = [] }) {
 
   const [search, setSearch] = useState("");
   const [showFilter, setShowFilter] = useState(false);
-  const [maxPrice, setMaxPrice] = useState(10000);
+  const [maxPrice, setMaxPrice] = useState(null);
   const courseFallbackImage = getCoursePlaceholderImage();
 
   const normalizeValue = (value) => String(value || "").trim().toLowerCase();
@@ -246,7 +248,7 @@ function CoursesPageContent({ initialCourses = [] }) {
     writeFiltersToUrl({ language });
   };
   const clearSelectedFilters = () => {
-    setSelectedCategory(""); setSelectedMode(""); setSelectedLanguage(""); setMaxPrice(10000);
+    setSelectedCategory(""); setSelectedMode(""); setSelectedLanguage(""); setMaxPrice(null);
     writeFiltersToUrl({ category: "", mode: "", language: "" });
   };
 
@@ -287,12 +289,17 @@ function CoursesPageContent({ initialCourses = [] }) {
     const matchesSearch = course.title.toLowerCase().includes(search.toLowerCase());
     const matchesCategory = selectedCategory ? normalizeValue(course.category) === normalizeValue(selectedCategory) : true;
     const matchesMode = selectedMode ? normalizeValue(course.mode) === normalizeValue(selectedMode) : true;
-    const matchesPrice = course.price <= maxPrice;
+    const matchesPrice = maxPrice === null || course.price <= maxPrice;
     const matchesLanguage = selectedLanguage
       ? course.languages.some((l) => normalizeValue(l) === normalizeValue(selectedLanguage))
       : true;
     return matchesSearch && matchesCategory && matchesMode && matchesPrice && matchesLanguage;
   });
+
+  const priceCeiling = useMemo(
+    () => Math.max(PRICE_STEP, Math.ceil(Math.max(0, ...transformedCourses.map((c) => c.price)) / PRICE_STEP) * PRICE_STEP),
+    [transformedCourses]
+  );
 
   const categories = useMemo(
     () => [...new Set(transformedCourses.map((c) => c.category).filter(Boolean))],
@@ -310,7 +317,7 @@ function CoursesPageContent({ initialCourses = [] }) {
     setSelectedLanguage((l) => l === languageFromQuery ? l : languageFromQuery);
   }, [categoryFromQuery, modeFromQuery, languageFromQuery, searchParamsString]);
 
-  const hasActiveFilters = selectedCategory || selectedMode || selectedLanguage || maxPrice < 10000;
+  const hasActiveFilters = selectedCategory || selectedMode || selectedLanguage || maxPrice !== null;
 
   return (
     <>
@@ -456,9 +463,9 @@ function CoursesPageContent({ initialCourses = [] }) {
                   {selectedMode} <LuX className="w-3 h-3" />
                 </button>
               )}
-              {maxPrice < 10000 && (
+              {maxPrice !== null && (
                 <button
-                  onClick={() => setMaxPrice(10000)}
+                  onClick={() => setMaxPrice(null)}
                   className="flex items-center gap-1.5 rounded-full bg-white border border-orange-200 px-3 py-1 text-xs font-medium text-gray-700 hover:bg-orange-100 transition"
                 >
                   ≤ ₹{maxPrice.toLocaleString("en-IN")} <LuX className="w-3 h-3" />
@@ -563,16 +570,21 @@ function CoursesPageContent({ initialCourses = [] }) {
                 <div>
                   <div className="flex items-center justify-between mb-2">
                     <p className="text-xs font-semibold text-gray-500 uppercase tracking-wide">Max Price / Month</p>
-                    <span className="text-sm font-bold text-[#CC3700]">₹{maxPrice.toLocaleString("en-IN")}</span>
+                    <span className="text-sm font-bold text-[#CC3700]">
+                      {maxPrice === null ? "Any" : `₹${maxPrice.toLocaleString("en-IN")}`}
+                    </span>
                   </div>
                   <input
-                    type="range" min="0" max="10000" step="500"
-                    value={maxPrice}
-                    onChange={(e) => setMaxPrice(Number(e.target.value))}
+                    type="range" min="0" max={priceCeiling} step={PRICE_STEP}
+                    value={maxPrice ?? priceCeiling}
+                    onChange={(e) => {
+                      const value = Number(e.target.value);
+                      setMaxPrice(value >= priceCeiling ? null : value);
+                    }}
                     className="w-full accent-orange-500"
                   />
                   <div className="flex justify-between text-xs text-gray-400 mt-1">
-                    <span>₹0</span><span>₹10,000</span>
+                    <span>₹0</span><span>₹{priceCeiling.toLocaleString("en-IN")}</span>
                   </div>
                 </div>
               </div>

@@ -8,6 +8,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useCourseDetailsQuery, useCreateCourse, useUpdateCourse } from "../../hooks/useCourses";
 import toast from "react-hot-toast";
 import { DEFAULT_TEACHING_LANGUAGES } from "../../constants/languages";
+import { COURSE_TAB_KEY } from "../../constants/courseManagement";
 
 const AddCoursePage = () => {
     const tabs = ["Course Info", "Instructors", "Pricing", "Content", "Media"];
@@ -377,8 +378,8 @@ const AddCoursePage = () => {
                 await createCourseMutation.mutateAsync(formData);
             }
             localStorage.setItem(
-                "activeTab",
-                isPublished ? "Active Courses" : "Draft Courses"
+                COURSE_TAB_KEY,
+                JSON.stringify(isPublished ? "Active Courses" : "Draft Courses")
             );
             toast.success(isPublished ? "Course saved successfully" : "Course draft saved successfully");
             navigate("/admin/course-management");

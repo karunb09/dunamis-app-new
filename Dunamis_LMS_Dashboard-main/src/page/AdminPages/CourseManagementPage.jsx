@@ -10,6 +10,9 @@ import { DEFAULT_AVATAR, resolveImageUrl } from '../../utils/resolveImageUrl';
 import IconActionButton from '../../components/IconActionButton';
 import IconTabBar from '../../components/IconTabBar';
 import { PiX } from 'react-icons/pi';
+import usePersistedState from '../../hooks/usePersistedState';
+import { sessionStateKey } from '../../utils/authSession';
+import { COURSE_TAB_KEY } from '../../constants/courseManagement';
 
 const TABS = [
     { id: 'Active Courses', label: 'Active Courses', icon: FaCloudUploadAlt },
@@ -21,6 +24,14 @@ const SORT_OPTIONS = [
     { value: 'price-asc', label: 'Price Low to High' },
     { value: 'price-desc', label: 'Price High to Low' },
 ];
+const NO_FILTERS = {
+    category: '',
+    level: '',
+    mode: '',
+    status: '',
+    priceMin: '',
+    priceMax: '',
+};
 
 const CourseManagement = () => {
     const navigate = useNavigate();
@@ -32,37 +43,27 @@ const CourseManagement = () => {
     const deleteCourseMutation = useDeleteCourse();
     const errorMessage = typeof error?.message === 'string' ? error.message : 'Something went wrong';
 
-    const [searchTerm, setSearchTerm] = useState('');
+    const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey('courseManagementSearch'), '');
 
     const [isGridView, setIsGridView] = useState(() => {
         const savedView = localStorage.getItem('courseView');
         return savedView ? JSON.parse(savedView) : true;
     });
 
-    const [activeTab, setActiveTab] = useState(() => {
-        const savedTab = localStorage.getItem('activeTab');
-        return savedTab || 'Active Courses';
-    });
+    const [activeTab, setActiveTab] = usePersistedState(COURSE_TAB_KEY, 'Active Courses');
 
     const [gridPage, setGridPage] = useState(1);
     const [listPage, setListPage] = useState(1);
 
     // Sort dropdown state
     const [sortOpen, setSortOpen] = useState(false);
-    const [sortOption, setSortOption] = useState('name-asc');
+    const [sortOption, setSortOption] = usePersistedState(sessionStateKey('courseManagementSort'), 'name-asc');
 
     // Filter modal state
     const [filterOpen, setFilterOpen] = useState(false);
 
-    // Filters state
-    const [filters, setFilters] = useState({
-        category: '',
-        level: '',
-        mode: '',
-        status: '',
-        priceMin: '',
-        priceMax: '',
-    });
+    const [filters, setFilters] = usePersistedState(sessionStateKey('courseManagementFilters'), NO_FILTERS);
+    const activeFilterCount = Object.values(filters).filter((value) => value !== '').length;
 
     const CARDS_PER_PAGE = 6;
     const ROWS_PER_PAGE = 12;
@@ -73,7 +74,6 @@ const CourseManagement = () => {
 
     const handleTabChange = (tab) => {
         setActiveTab(tab);
-        localStorage.setItem('activeTab', tab);
         setGridPage(1);
         setListPage(1);
     };
@@ -211,30 +211,31 @@ const CourseManagement = () => {
         }
     };
 
-    // Handle sort option change
-    const onSortChange = (value) => {
-        setSortOption(value);
-        setSortOpen(false);
-        // Reset pagination
+    const resetPages = () => {
         setGridPage(1);
         setListPage(1);
     };
 
-    // Handle filter input change
-    const onFilterChange = (field, value) => {
-        setFilters(prev => ({ ...prev, [field]: value }));
+    const onSortChange = (value) => {
+        setSortOption(value);
+        setSortOpen(false);
+        resetPages();
     };
 
-    // Clear all filters
+    const onSearchChange = (value) => {
+        setSearchTerm(value);
+        resetPages();
+    };
+
+    const onFilterChange = (field, value) => {
+        setFilters(prev => ({ ...prev, [field]: value }));
+        resetPages();
+    };
+
     const clearFilters = () => {
-        setFilters({
-            category: '',
-            level: '',
-            mode: '',
-            status: '',
-            priceMin: '',
-            priceMax: '',
-        });
+        setFilters(NO_FILTERS);
+        setSearchTerm('');
+        resetPages();
     };
 
     const categories = Array.from(new Set(courseList?.map(c => c.category?.name).filter(Boolean) || []));
@@ -295,7 +296,7 @@ const CourseManagement = () => {
                         type="text"
                         placeholder="Search courses"
                         value={searchTerm}
-                        onChange={e => setSearchTerm(e.target.value)}
+                        onChange={e => onSearchChange(e.target.value)}
                         className="w-full pl-10 pr-4 py-2 gap-1 rounded-2xl border focus:outline-none focus:ring-2 focus:ring-black"
                     />
                     <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
@@ -363,10 +364,13 @@ const CourseManagement = () => {
                 {/* Filter */}
                 <div>
                     <button
-                        className="flex items-center gap-1 px-4 py-2 rounded-2xl border border-black text-sm bg-white hover:bg-gray-100"
+                        className={`flex items-center gap-1 px-4 py-2 rounded-2xl border text-sm ${activeFilterCount
+                            ? 'border-orange-300 bg-orange-50 text-orange-700 hover:bg-orange-100'
+                            : 'border-black bg-white hover:bg-gray-100'
+                            }`}
                         onClick={() => setFilterOpen(true)}
                     >
-                        <FaFilter /> Filter
+                        <FaFilter /> Filter{activeFilterCount ? ` (${activeFilterCount})` : ''}
                     </button>
 
                     {/* Filter Modal */}
@@ -479,6 +483,15 @@ const CourseManagement = () => {
                         </div>
                     )}
                 </div>
+
+                {(activeFilterCount > 0 || searchTerm) && (
+                    <button
+                        onClick={clearFilters}
+                        className="flex items-center gap-1 px-4 py-2 rounded-2xl text-sm font-medium text-orange-600 hover:bg-orange-50 hover:text-orange-700"
+                    >
+                        <PiX /> Clear filters
+                    </button>
+                )}
             </div>
 
             {/* Content */}
