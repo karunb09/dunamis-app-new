@@ -144,11 +144,13 @@ const syncCourseTeachers = async ({
   }
 };
 
+// Only Branch.courses. Branch.teachers is the admin's own pick (branch form,
+// instructor placement): pushing every course instructor onto every course
+// branch put the whole roster on each centre and undid removals on next save.
 const syncCourseBranches = async ({
   courseId,
   previousBranchIds = [],
   nextBranchIds = [],
-  nextTeacherIds = [],
 }) => {
   const removedBranchIds = previousBranchIds.filter(
     (branchId) => !nextBranchIds.includes(branchId)
@@ -164,12 +166,7 @@ const syncCourseBranches = async ({
   if (nextBranchIds.length > 0) {
     await Branch.updateMany(
       { _id: { $in: nextBranchIds } },
-      {
-        $addToSet: {
-          courses: courseId,
-          teachers: { $each: nextTeacherIds },
-        },
-      }
+      { $addToSet: { courses: courseId } }
     );
   }
 };
@@ -414,18 +411,10 @@ exports.createCourse = asyncHandler(async (req, res) => {
     });
 
     if (mode === "offline" && parsedBranches.length > 0) {
-      for (const branchId of parsedBranches) {
-        await Branch.findByIdAndUpdate(
-          branchId,
-          {
-            $addToSet: {
-              courses: course._id,
-              teachers: { $each: teacherIds },
-            },
-          },
-          { returnDocument: "after" }
-        );
-      }
+      await Branch.updateMany(
+        { _id: { $in: parsedBranches } },
+        { $addToSet: { courses: course._id } }
+      );
     }
 
     res.status(201).json({
@@ -817,7 +806,6 @@ exports.updateCourse = asyncHandler(async (req, res) => {
       courseId: persistedCourse._id,
       previousBranchIds,
       nextBranchIds,
-      nextTeacherIds,
     });
 
     const updatedCourse = await Course.findById(id)
