@@ -210,20 +210,29 @@ const paymentRowStages = [
 const withinArea = (match, area) =>
   area ? { ...match, $and: [...(match.$and || []), placeFilter(area)] } : match;
 
+// Rows written before deliveryMode existed fall back to whether the payment
+// named a branch, the same rule the dues list uses.
+const DELIVERY_MODE_MATCH = {
+  offline: { $or: [{ deliveryMode: "offline" }, { deliveryMode: null, branchId: { $ne: null } }] },
+  online: { $or: [{ deliveryMode: "online" }, { deliveryMode: null, branchId: null }] },
+};
+
 const buildPaymentsQuery = async (q, area) => {
   const dateField = q.dateField || "createdAt";
   const sortField = q.sort || (dateField === "paidAt" ? "paidAt" : "createdAt");
   const dir = q.dir === "asc" ? 1 : -1;
+  // aggregate() does no schema casting, so a string id would never match.
+  const toId = (id) => new mongoose.Types.ObjectId(id);
 
   const match = {};
   if (q.status?.length) match.status = { $in: q.status };
   if (q.gateway) match.gateway = q.gateway;
-  if (q.deliveryMode) match.deliveryMode = q.deliveryMode;
+  if (q.deliveryMode) match.$and = [DELIVERY_MODE_MATCH[q.deliveryMode]];
   if (q.paymentType) match.paymentType = q.paymentType;
-  if (q.courseId) match.courseId = q.courseId;
-  if (q.branchId) match.branchId = q.branchId;
-  if (q.studentId) match.studentId = q.studentId;
-  if (q.teacherId) match.teacherId = q.teacherId;
+  if (q.courseId) match.courseId = toId(q.courseId);
+  if (q.branchId) match.branchId = toId(q.branchId);
+  if (q.studentId) match.studentId = toId(q.studentId);
+  if (q.teacherId) match.teacherId = toId(q.teacherId);
 
   // Date filters are IST calendar days. dateTo is inclusive of the day the
   // admin picked, so it becomes an exclusive bound at the start of the next.

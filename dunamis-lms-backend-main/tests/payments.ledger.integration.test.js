@@ -60,7 +60,7 @@ async function makeStudent(firstName, lastName, email) {
   return { user, student };
 }
 
-async function makeTxn({ studentId, courseId, status = "fulfilled", amount = 5000, paidAt, createdAt, gateway = "cashfree", orderId }) {
+async function makeTxn({ studentId, courseId, status = "fulfilled", amount = 5000, paidAt, createdAt, gateway = "cashfree", orderId, branchId = null, deliveryMode = null }) {
   const txn = await PaymentTransaction.create({
     userId: oid(),
     studentId: studentId || oid(),
@@ -75,6 +75,8 @@ async function makeTxn({ studentId, courseId, status = "fulfilled", amount = 500
     merchantOrderId: orderId || `dnm_${Date.now()}_${seq++}`,
     status,
     paidAt: paidAt || null,
+    branchId,
+    deliveryMode,
   });
   if (createdAt) {
     // createdAt is immutable through Mongoose; go through the raw driver.
@@ -268,4 +270,53 @@ test("rows carry the gateway offer gap for reconciliation", async () => {
   assert.equal(body.rows[0].gatewayOfferDiscount, 500);
   assert.equal(body.totals.captured, 4500);
   assert.equal(body.totals.gross, 5000);
+});
+
+test("mode filter falls back to the branch on rows that predate deliveryMode", async () => {
+  const branchId = oid();
+  const online = await makeTxn({ deliveryMode: "online" });
+  const offline = await makeTxn({ deliveryMode: "offline", branchId });
+  const legacyOnline = await makeTxn({});
+  const legacyOffline = await makeTxn({ branchId });
+
+  const ids = (body) => body.rows.map((r) => r._id.toString()).sort();
+
+  assert.deepEqual(
+    ids(await list({ deliveryMode: "online" })),
+    [online, legacyOnline].map((t) => t._id.toString()).sort()
+  );
+  assert.deepEqual(
+    ids(await list({ deliveryMode: "offline" })),
+    [offline, legacyOffline].map((t) => t._id.toString()).sort()
+  );
+});
+
+test("branch and course filters match the string ids the validator passes through", async () => {
+  const branchId = oid();
+  const courseId = oid();
+  const hit = await makeTxn({ deliveryMode: "offline", branchId, courseId, amount: 4000 });
+  await makeTxn({ deliveryMode: "offline", branchId: oid(), courseId });
+  await makeTxn({ deliveryMode: "offline", branchId });
+
+  const body = await list({ branchId: branchId.toString(), courseId: courseId.toString() });
+
+  assert.equal(body.total, 1);
+  assert.equal(body.rows[0]._id.toString(), hit._id.toString());
+  assert.equal(body.totals.gross, 4000);
+});
+
+test("mode filter combines with the recognized date range", async () => {
+  const branchId = oid();
+  await makeTxn({ deliveryMode: "offline", branchId, paidAt: daysAgo(1) });
+  await makeTxn({ deliveryMode: "online", paidAt: daysAgo(1) });
+  await makeTxn({ deliveryMode: "offline", branchId, paidAt: daysAgo(40) });
+
+  const body = await list({
+    deliveryMode: "offline",
+    dateField: "recognized",
+    dateFrom: istDayKey(daysAgo(3)),
+    dateTo: istDayKey(new Date()),
+  });
+
+  assert.equal(body.total, 1);
 });

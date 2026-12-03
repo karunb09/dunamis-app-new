@@ -1,8 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import dayjs from "dayjs";
+import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
 import { FiClock, FiCopy } from "react-icons/fi";
+import { fetchAllBranches } from "../../../redux/Branch/branchSlice";
 import { usePaymentsList } from "../../../hooks/usePayments";
+import { useMyScope } from "../../../hooks/useOrg";
 import TransactionTimeline from "./TransactionTimeline";
 import DataTable from "../../../components/Table";
 import Pagination from "../../../components/Pagination";
@@ -70,9 +73,12 @@ const exportColumns = [
 ];
 
 const TransactionsTab = ({ initialFilters = {} }) => {
+  const dispatch = useDispatch();
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState(initialFilters.status || "");
   const [gateway, setGateway] = useState("");
+  const [deliveryMode, setDeliveryMode] = useState("");
+  const [branchId, setBranchId] = useState("");
   const [dateFrom, setDateFrom] = useState(initialFilters.dateFrom || "");
   const [dateTo, setDateTo] = useState(initialFilters.dateTo || "");
   const [dateField, setDateField] = useState(initialFilters.dateField || "createdAt");
@@ -80,6 +86,14 @@ const TransactionsTab = ({ initialFilters = {} }) => {
   const [search, setSearch] = useState("");
   const [timelineId, setTimelineId] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
+
+  const allBranches = useSelector((state) => state.branch?.branches) || [];
+  const { data: myScope } = useMyScope();
+  const branches = myScope?.scoped ? myScope.branches : allBranches;
+
+  useEffect(() => {
+    if (!allBranches.length) dispatch(fetchAllBranches());
+  }, [dispatch, allBranches.length]);
 
   // Debounced so typing a name doesn't fire a person-lookup per keystroke.
   useEffect(() => {
@@ -96,12 +110,14 @@ const TransactionsTab = ({ initialFilters = {} }) => {
       limit: LIMIT,
       status: status || undefined,
       gateway: gateway || undefined,
+      deliveryMode: deliveryMode || undefined,
+      branchId: branchId || undefined,
       dateFrom: dateFrom || undefined,
       dateTo: dateTo || undefined,
       dateField,
       search: search || undefined,
     }),
-    [page, status, gateway, dateFrom, dateTo, dateField, search]
+    [page, status, gateway, deliveryMode, branchId, dateFrom, dateTo, dateField, search]
   );
 
   const { data, isLoading, isError, error, refetch } = usePaymentsList(params);
@@ -261,6 +277,34 @@ const TransactionsTab = ({ initialFilters = {} }) => {
           <option value="">All gateways</option>
           <option value="cashfree">Cashfree</option>
           <option value="manual">Manual / cash</option>
+        </select>
+        <select
+          value={deliveryMode}
+          onChange={(e) => {
+            setDeliveryMode(e.target.value);
+            // A branch only means something for offline payments.
+            if (e.target.value !== "offline") setBranchId("");
+            setPage(1);
+          }}
+          className={inputClass}
+        >
+          <option value="">All modes</option>
+          <option value="online">Online</option>
+          <option value="offline">Offline</option>
+        </select>
+        <select
+          value={branchId}
+          disabled={deliveryMode !== "offline"}
+          onChange={(e) => resetPageAnd(setBranchId)(e.target.value)}
+          className={`${inputClass} disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400`}
+          title={deliveryMode === "offline" ? "" : "Select Offline mode to filter by branch"}
+        >
+          <option value="">All branches</option>
+          {branches.map((branch) => (
+            <option key={branch._id} value={branch._id}>
+              {branch.branchName}
+            </option>
+          ))}
         </select>
         <select
           value={dateField}

@@ -49,6 +49,15 @@ const LIFECYCLE_BADGES = {
 };
 
 const badgeFor = (row) => LIFECYCLE_BADGES[row.lifecycle] || FEE_BADGES[row.feeStatus];
+
+// Follows the badge, so a filtered row never shows a badge outside its filter:
+// "On track" counts as paid (nothing owed yet), "Overdue" as due.
+const FEE_FILTERS = {
+    paid: (row) => !row.lifecycle && (row.feeStatus === "Paid" || row.feeStatus === "OnTrack"),
+    due: (row) => !row.lifecycle && (row.feeStatus === "Due" || row.feeStatus === "Overdue"),
+    paused: (row) => row.lifecycle === "paused",
+    discontinued: (row) => row.lifecycle === "discontinued",
+};
 const PAGE_SIZE_OPTIONS = [12, 24, 48, 96];
 
 const formatDate = (date) => (date ? dayjs(date).format("DD MMM YYYY") : "—");
@@ -142,7 +151,7 @@ const EnrolledStudents = () => {
 
     let displayed = rows;
     if (filters.category) displayed = displayed.filter((r) => r.categories.includes(filters.category));
-    if (filters.feeStatus) displayed = displayed.filter((r) => r.feeStatus === filters.feeStatus);
+    if (filters.feeStatus) displayed = displayed.filter(FEE_FILTERS[filters.feeStatus]);
     if (filters.mode) displayed = displayed.filter((r) => r.mode === filters.mode);
     if (filters.branch) displayed = displayed.filter((r) => r.branch === filters.branch);
     if (filters.joinFrom) {
@@ -507,10 +516,10 @@ ${courses || "No courses enrolled"}`;
                                     className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
                                 >
                                     <option value="">All</option>
-                                    <option value="Paid">Paid</option>
-                                    <option value="OnTrack">On track</option>
-                                    <option value="Due">Due</option>
-                                    <option value="Overdue">Overdue</option>
+                                    <option value="paid">Paid</option>
+                                    <option value="due">Due</option>
+                                    <option value="paused">Paused</option>
+                                    <option value="discontinued">Discontinued</option>
                                 </select>
                             </div>
                             <div>
