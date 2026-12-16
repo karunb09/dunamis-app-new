@@ -9,8 +9,9 @@ import Curriculum from "./Curriculum";
 import toast from "react-hot-toast";
 import DynamicCourseIcon from "../../../components/DynamicCourseIcon";
 import { resolveImageUrl } from "../../../utils/resolveImageUrl";
-import { getStoredToken } from "../../../utils/authSession";
+import { getStoredToken, sessionStateKey } from "../../../utils/authSession";
 import { FiPlus, FiX, FiUpload, FiFileText, FiChevronLeft, FiChevronRight } from "react-icons/fi";
+import usePersistedState from "../../../hooks/usePersistedState";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
@@ -29,7 +30,7 @@ const MyCourses = () => {
   const { myRequests, loading: reqLoading } = useSelector((state) => state.courseRequests);
   const { data: categoryData, isLoading: categoryLoading } = useCategoriesQuery();
 
-  const [activeTab, setActiveTab] = useState("courses");
+  const [activeTab, setActiveTab] = usePersistedState(sessionStateKey("myCoursesTab"), "courses");
   const [selectedCourse, setSelectedCourse] = useState(null);
 
   // Course media state (per-course demo video + certs)

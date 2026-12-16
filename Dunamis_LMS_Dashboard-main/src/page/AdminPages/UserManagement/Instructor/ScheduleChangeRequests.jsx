@@ -13,6 +13,8 @@ import ActionProgressBar from "../../../../components/ActionProgressBar";
 import SavingOverlay from "../../../../components/SavingOverlay";
 import SlideOver from "../../../../components/SlideOver";
 import PageTabBar from "../../../../components/PageTabBar";
+import usePersistedState from "../../../../hooks/usePersistedState";
+import { sessionStateKey } from "../../../../utils/authSession";
 
 const STATUS_BADGE = {
   pending: "bg-amber-50 text-amber-700 ring-1 ring-amber-200",
@@ -59,8 +61,8 @@ const ScheduleChangeRequests = () => {
     (state) => state.scheduleChangeRequests
   );
 
-  const [filterTab, setFilterTab] = useState("pending");
-  const [searchTerm, setSearchTerm] = useState("");
+  const [filterTab, setFilterTab] = usePersistedState(sessionStateKey("scheduleRequestsTab"), "pending");
+  const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("scheduleRequestsSearch"), "");
   const [slideOver, setSlideOver] = useState({ open: false, request: null });
   const [actioning, setActioning] = useState(null);
 

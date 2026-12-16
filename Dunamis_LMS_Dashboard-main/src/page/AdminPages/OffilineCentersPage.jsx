@@ -9,6 +9,8 @@ import toast from "react-hot-toast";
 import { resolveImageUrl } from "../../utils/resolveImageUrl";
 import PageTabBar from "../../components/PageTabBar";
 import DataCards from "../../components/DataCards";
+import usePersistedState from "../../hooks/usePersistedState";
+import { sessionStateKey } from "../../utils/authSession";
 
 const TABS = ["Active", "Drafts"];
 const SORT_OPTIONS = [
@@ -148,12 +150,12 @@ const BranchCard = ({ branch, selected, onSelect, onView, onEdit, onDelete }) =>
 };
 
 const OfflineCentersPage = () => {
-    const [activeTab, setActiveTab] = useState("Active");
-    const [searchTerm, setSearchTerm] = useState("");
+    const [activeTab, setActiveTab] = usePersistedState(sessionStateKey("centresTab"), "Active");
+    const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("centresSearch"), "");
     const [filterOpen, setFilterOpen] = useState(false);
     const [sortOpen, setSortOpen] = useState(false);
-    const [sortOption, setSortOption] = useState("");
-    const [filters, setFilters] = useState({ city: "" });
+    const [sortOption, setSortOption] = usePersistedState(sessionStateKey("centresSort"), "");
+    const [filters, setFilters] = usePersistedState(sessionStateKey("centresFilters"), { city: "" });
 
     const navigate = useNavigate();
     const dispatch = useDispatch();

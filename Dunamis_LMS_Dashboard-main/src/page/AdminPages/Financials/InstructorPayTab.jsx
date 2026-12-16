@@ -19,6 +19,8 @@ import {
 import usePayslipDownload from "../../../hooks/usePayslipDownload";
 import { formatInr } from "./financeFormat";
 import { Pill, EmptyBox, ErrorBox, TableSkeleton } from "./financeUi";
+import usePersistedState from "../../../hooks/usePersistedState";
+import { sessionStateKey } from "../../../utils/authSession";
 
 const inputClass =
   "rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100";
@@ -58,8 +60,8 @@ const EXPORT_COLUMNS = [
 ];
 
 const InstructorPayTab = () => {
-  const [month, setMonth] = useState(dayjs().subtract(1, "month").format("YYYY-MM"));
-  const [status, setStatus] = useState("");
+  const [month, setMonth] = usePersistedState(sessionStateKey("financeInstructorPayMonth"), dayjs().subtract(1, "month").format("YYYY-MM"));
+  const [status, setStatus] = usePersistedState(sessionStateKey("financeInstructorPayStatus"), "");
   const [detail, setDetail] = useState({ open: false, record: null });
   const [exporting, setExporting] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);

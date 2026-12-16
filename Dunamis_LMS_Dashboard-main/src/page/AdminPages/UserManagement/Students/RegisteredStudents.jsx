@@ -7,7 +7,7 @@ import { FaArchive, FaBan, FaClipboard, FaEnvelope, FaFilter, FaFlag, FaList, Fa
 import { FiX } from "react-icons/fi";
 import Swal from "sweetalert2";
 import dayjs from "dayjs";
-import { getStoredToken } from "../../../../utils/authSession";
+import { getStoredToken, sessionStateKey } from "../../../../utils/authSession";
 import ActionProgressBar from "../../../../components/ActionProgressBar";
 import SavingOverlay from "../../../../components/SavingOverlay";
 import DataCards from "../../../../components/DataCards";
@@ -88,7 +88,7 @@ const ResponseInput = ({ value, saving, onCommit }) => {
 const RegisteredStudents = () => {
     const dispatch = useDispatch();
     const queryClient = useQueryClient();
-    const [searchTerm, setSearchTerm] = useState("");
+    const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("registeredStudentsSearch"), "");
     const { data: studentsByType, isLoading, error } = useStudentsByType();
     const updateMutation = useUpdateStudent();
     const deleteMutation = useDeleteStudent();
@@ -101,9 +101,9 @@ const RegisteredStudents = () => {
     const [selectedIds, setSelectedIds] = useState([]);
     const [exporting, setExporting] = useState(false);
     const [sortOpen, setSortOpen] = useState(false);
-    const [sortOption, setSortOption] = useState("");
+    const [sortOption, setSortOption] = usePersistedState(sessionStateKey("registeredStudentsSort"), "");
     const [filterOpen, setFilterOpen] = useState(false);
-    const [filters, setFilters] = useState({ status: "", followUp: "", dateFrom: "", dateTo: "" });
+    const [filters, setFilters] = usePersistedState(sessionStateKey("registeredStudentsFilters"), { status: "", followUp: "", dateFrom: "", dateTo: "" });
     const [processingAction, setProcessingAction] = useState(null);
     const sortRef = useRef(null);
 

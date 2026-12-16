@@ -21,6 +21,7 @@ import RefreshButton from "../../../../components/RefreshButton";
 import SavingOverlay from "../../../../components/SavingOverlay";
 import usePersistedState from "../../../../hooks/usePersistedState";
 import { exportToExcel } from "../../../../utils/exportToExcel";
+import { sessionStateKey } from "../../../../utils/authSession";
 
 const SORT_OPTIONS = [
     { value: "name-asc", label: "Name A-Z" },
@@ -226,11 +227,11 @@ const DemoStudents = () => {
     const dispatch = useDispatch();
     const { bookings, listLoading: loading, error } = useSelector((state) => state.demoBookings);
 
-    const [searchTerm, setSearchTerm] = useState("");
+    const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("demoStudentsSearch"), "");
     const [sortOpen, setSortOpen] = useState(false);
-    const [sortOption, setSortOption] = useState("");
+    const [sortOption, setSortOption] = usePersistedState(sessionStateKey("demoStudentsSort"), "");
     const [filterOpen, setFilterOpen] = useState(false);
-    const [filters, setFilters] = useState({ demoStatus: "", enrollmentStatus: "", followUp: "", mode: "", feedback: "", bookedFrom: "", bookedTo: "" });
+    const [filters, setFilters] = usePersistedState(sessionStateKey("demoStudentsFilters"), { demoStatus: "", enrollmentStatus: "", followUp: "", mode: "", feedback: "", bookedFrom: "", bookedTo: "" });
     const [view, setView] = usePersistedState("demoStudentsView", "cards");
     const [pageSize, setPageSize] = usePersistedState("demoStudentsPageSize", 12);
     const [selectedIds, setSelectedIds] = useState([]);

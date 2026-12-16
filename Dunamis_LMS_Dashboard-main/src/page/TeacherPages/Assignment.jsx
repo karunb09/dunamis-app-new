@@ -5,6 +5,8 @@ import toast from "react-hot-toast";
 import { useQuery } from "@tanstack/react-query";
 import { FiExternalLink, FiMusic, FiPlus } from "react-icons/fi";
 import api from "../../api/axios";
+import usePersistedState from "../../hooks/usePersistedState";
+import { sessionStateKey } from "../../utils/authSession";
 
 const Tabs = ["All", "Pending", "Reviewed", "Overdue", "Reminders"];
 
@@ -15,8 +17,8 @@ function Assignments() {
   const dispatch = useDispatch();
   const { assignments, loading, error } = useSelector((state) => state.assignment);
 
-  const [activeTab, setActiveTab] = useState("All");
-  const [search, setSearch] = useState("");
+  const [activeTab, setActiveTab] = usePersistedState(sessionStateKey("assignmentsTab"), "All");
+  const [search, setSearch] = usePersistedState(sessionStateKey("assignmentsSearch"), "");
   const [showModal, setShowModal] = useState(false);
   const [modalType, setModalType] = useState(null);
   const [selectedAssignment, setSelectedAssignment] = useState(null);

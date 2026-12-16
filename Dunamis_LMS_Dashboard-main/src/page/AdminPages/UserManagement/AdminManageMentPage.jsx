@@ -17,6 +17,8 @@ import OrgChart from '../../../components/org/OrgChart';
 import EmployeeUnits from '../../../components/org/EmployeeUnits';
 import { hasFullAccess } from '../../../utils/permissions';
 import { DEPARTMENT_LABELS, DESIGNATIONS, designationLabel } from '../../../constants/orgStructure';
+import usePersistedState from "../../../hooks/usePersistedState";
+import { sessionStateKey } from "../../../utils/authSession";
 
 const TABS = [
     { id: 'admins', label: 'Admins' },
@@ -56,12 +58,12 @@ const AdminManageMentPage = () => {
     const viewer = useSelector(state => state.auth.user);
     const tabs = hasFullAccess(viewer) ? [...TABS, UNITS_TAB] : TABS;
 
-    const [searchTerm, setSearchTerm] = useState('');
+    const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("adminsSearch"), '');
     const [sortOpen, setSortOpen] = useState(false);
-    const [sortOption, setSortOption] = useState('');
+    const [sortOption, setSortOption] = usePersistedState(sessionStateKey("adminsSort"), '');
     const [filterOpen, setFilterOpen] = useState(false);
-    const [tab, setTab] = useState('admins');
-    const [filters, setFilters] = useState({ status: '', department: '', designation: '' });
+    const [tab, setTab] = usePersistedState(sessionStateKey("adminsTab"), 'admins');
+    const [filters, setFilters] = usePersistedState(sessionStateKey("adminsFilters"), { status: '', department: '', designation: '' });
     const [processingAction, setProcessingAction] = useState(null);
     const dropdownRef = useRef(null);
 

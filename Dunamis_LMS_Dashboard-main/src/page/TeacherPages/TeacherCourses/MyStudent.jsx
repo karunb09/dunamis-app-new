@@ -8,15 +8,17 @@ import { FiGrid, FiList, FiSearch, FiX } from "react-icons/fi";
 import { HiMiniUserGroup } from "react-icons/hi2";
 import { MdAccessTime } from "react-icons/md";
 import { formatScheduleLabel, formatSessionType } from "../../../utils/formatSchedule";
+import usePersistedState from "../../../hooks/usePersistedState";
+import { sessionStateKey } from "../../../utils/authSession";
 
 const MyStudent = () => {
   const dispatch = useDispatch();
   const { selectedTeacher, loading, error } = useSelector((state) => state.teachers);
 
-  const [view, setView] = useState("grid");
+  const [view, setView] = usePersistedState(sessionStateKey("myStudentsView"), "grid");
   const [selectedStudent, setSelectedStudent] = useState(null);
-  const [search, setSearch] = useState("");
-  const [activeFilters, setActiveFilters] = useState([]);
+  const [search, setSearch] = usePersistedState(sessionStateKey("myStudentsSearch"), "");
+  const [activeFilters, setActiveFilters] = usePersistedState(sessionStateKey("myStudentsFilters"), []);
 
   useEffect(() => {
     const user = JSON.parse(localStorage.getItem("user"));

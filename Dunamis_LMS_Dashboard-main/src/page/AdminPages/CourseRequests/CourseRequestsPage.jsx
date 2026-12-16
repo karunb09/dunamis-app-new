@@ -12,8 +12,9 @@ import RefreshButton from "../../../components/RefreshButton";
 import PersonCard from "../../../components/cards/PersonCard";
 import SlideOver from "../../../components/SlideOver";
 import { resolveImageUrl, DEFAULT_AVATAR } from "../../../utils/resolveImageUrl";
-import { getStoredToken } from "../../../utils/authSession";
+import { getStoredToken, sessionStateKey } from "../../../utils/authSession";
 import { FiCheck, FiX, FiSearch, FiChevronDown } from "react-icons/fi";
+import usePersistedState from "../../../hooks/usePersistedState";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
@@ -51,8 +52,8 @@ const CourseRequestsPage = () => {
   const dispatch = useDispatch();
   const { allRequests, allRequestsLoading } = useSelector((state) => state.courseRequests);
 
-  const [filterTab, setFilterTab] = useState("all");
-  const [searchTerm, setSearchTerm] = useState("");
+  const [filterTab, setFilterTab] = usePersistedState(sessionStateKey("courseRequestsTab"), "all");
+  const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("courseRequestsSearch"), "");
   const [slideOver, setSlideOver] = useState({ open: false, request: null });
   const [courseOptions, setCourseOptions] = useState([]);
   const [itemActioning, setItemActioning] = useState(null);

@@ -13,6 +13,8 @@ import { useCourseDetailsQuery } from "../../../hooks/useCourses";
 import toast from "react-hot-toast";
 import { IoSearch, IoClose } from "react-icons/io5";
 import { HiOutlineCalendar, HiOutlineClock, HiOutlineUsers } from "react-icons/hi";
+import usePersistedState from "../../../hooks/usePersistedState";
+import { sessionStateKey } from "../../../utils/authSession";
 
 const HOMEWORK_WORD_LIMIT = 500;
 
@@ -630,9 +632,9 @@ const Attendance = () => {
     classesError,
   } = useSelector((state) => state.attendanceHomework || {});
 
-  const [activeTab, setActiveTab] = useState("pending");
-  const [historyView, setHistoryView] = useState("records");
-  const [search, setSearch] = useState("");
+  const [activeTab, setActiveTab] = usePersistedState(sessionStateKey("attendanceTab"), "pending");
+  const [historyView, setHistoryView] = usePersistedState(sessionStateKey("attendanceHistoryView"), "records");
+  const [search, setSearch] = usePersistedState(sessionStateKey("attendanceSearch"), "");
   const [attendanceCourse, setAttendanceCourse] = useState(null);
 
   // Fetch data lazily per tab

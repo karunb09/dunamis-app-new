@@ -17,6 +17,8 @@ import BarRow from "../../components/insights/BarRow";
 import ExportMenu from "../../components/ExportMenu";
 import SlideOver from "../../components/SlideOver";
 import ScopeBanner from "../../components/org/ScopeBanner";
+import usePersistedState from "../../hooks/usePersistedState";
+import { sessionStateKey } from "../../utils/authSession";
 
 const COVERAGE = {
   Full: { label: "Marked", className: "bg-emerald-50 text-emerald-700 ring-emerald-200" },
@@ -194,8 +196,8 @@ const buildSheets = (data) => [
 
 const DailyAttendanceReportPage = () => {
   const [searchParams, setSearchParams] = useSearchParams();
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
+  const [search, setSearch] = usePersistedState(sessionStateKey("dailyAttendanceSearch"), "");
+  const [filter, setFilter] = usePersistedState(sessionStateKey("dailyAttendanceFilter"), "all");
   const [selected, setSelected] = useState(null);
   const [slideOpen, setSlideOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
