@@ -7,6 +7,8 @@ import dayjs from "dayjs";
 import { getAllNotices, invalidateNotices } from "../../redux/AdminNotice/AdminNoticeSlice";
 import RefreshButton from "../../components/RefreshButton";
 import { resolveImageUrl } from "../../utils/resolveImageUrl";
+import usePersistedState from "../../hooks/usePersistedState";
+import { sessionStateKey } from "../../utils/authSession";
 
 const SORT_OPTIONS = [
   { value: "date-desc", label: "Newest first" },
@@ -24,11 +26,11 @@ export default function UpdatesPage() {
   const dispatch = useDispatch();
   const { notices, listLoading: loading, error } = useSelector((state) => state.notice);
 
-  const [search, setSearch] = useState("");
-  const [sortOption, setSortOption] = useState("date-desc");
+  const [search, setSearch] = usePersistedState(sessionStateKey("updatesSearch"), "");
+  const [sortOption, setSortOption] = usePersistedState(sessionStateKey("updatesSort"), "date-desc");
   const [sortOpen, setSortOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [filters, setFilters] = useState({ status: "", sentTo: "", dateFrom: "", dateTo: "" });
+  const [filters, setFilters] = usePersistedState(sessionStateKey("updatesFilters"), { status: "", sentTo: "", dateFrom: "", dateTo: "" });
   const [page, setPage] = useState(1);
   const sortRef = useRef(null);
 

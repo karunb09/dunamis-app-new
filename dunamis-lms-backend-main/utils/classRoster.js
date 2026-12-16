@@ -1,6 +1,7 @@
 const mongoose = require("mongoose");
 const Slot = require("../model/slot.model");
 const ClassRoster = require("../model/classRoster.model");
+const Teacher = require("../model/teacher.model");
 const { getMaxStudents } = require("./slotCapacity");
 
 // How many weeks of dated slots to keep generated ahead of today.
@@ -48,6 +49,35 @@ const rollingRange = (from = new Date()) => ({
   rangeEnd: endOfDay(new Date(startOfDay(from).getTime() + ROLLING_WEEKS * 7 * 86400000)),
 });
 
+// The class schedule for a new roster. Dated slots are regenerated whenever the
+// instructor's week is re-saved, so the one picked at checkout can be gone by
+// the time payment lands; the recurring entry it came from is the fallback.
+// Without it the roster was created with blank times and every later save of it
+// (e.g. setting the join link) failed validation.
+const resolveClassSchedule = async (transaction) => {
+  const slot = transaction.slotId
+    ? await Slot.findById(transaction.slotId)
+        .select("sessionType recurringDays startTime endTime branchId maxStudents")
+        .lean()
+    : null;
+  if (slot?.startTime && slot?.endTime) return slot;
+
+  const teacher = await Teacher.findOne(
+    { "weeklyAvailability._id": transaction.parentAvailabilityId },
+    { "weeklyAvailability.$": 1 }
+  ).lean();
+  const entry = teacher?.weeklyAvailability?.[0];
+  if (!entry) return null;
+  return {
+    sessionType: entry.sessionType,
+    recurringDays: entry.days,
+    startTime: entry.startTime,
+    endTime: entry.endTime,
+    branchId: entry.branchId || null,
+    maxStudents: entry.maxStudents,
+  };
+};
+
 // Upserts the recurring-class roster for a fulfilled transaction and adds the
 // student as an active member. Throws if the class is at capacity so the caller
 // can route the payment to manual fulfillment. Returns null when the enrollment
@@ -56,9 +86,11 @@ const registerRosterMembership = async (transaction) => {
   const parentAvailabilityId = transaction.parentAvailabilityId;
   if (!parentAvailabilityId) return null;
 
-  const slot = await Slot.findById(transaction.slotId).select(
-    "sessionType recurringDays startTime endTime branchId maxStudents"
-  );
+  const slot = await resolveClassSchedule(transaction);
+  // Only a new roster needs the schedule; renewals into an existing one don't.
+  if (!slot && !(await ClassRoster.exists({ parentAvailabilityId }))) {
+    throw new Error("Selected class is no longer on the instructor's schedule. Payment requires manual fulfillment.");
+  }
 
   const sessionType = transaction.sessionType || slot?.sessionType || "standard";
   const branchId = transaction.branchId || slot?.branchId || null;

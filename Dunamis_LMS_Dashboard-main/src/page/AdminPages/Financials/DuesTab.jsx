@@ -16,6 +16,8 @@ import { installmentSummary } from "../../../utils/installmentLabel";
 import { BUCKET_META, formatInr, studentName } from "./financeFormat";
 import { Pill, EmptyBox, ErrorBox, TableSkeleton, StudentCell, CourseCell } from "./financeUi";
 import { useMyScope } from "../../../hooks/useOrg";
+import usePersistedState from "../../../hooks/usePersistedState";
+import { sessionStateKey } from "../../../utils/authSession";
 
 const LIMIT = 50;
 const BUCKET_ORDER = ["0-7", "8-30", "30+"];
@@ -45,9 +47,9 @@ const exportColumns = [
 const DuesTab = () => {
   const dispatch = useDispatch();
   const [page, setPage] = useState(1);
-  const [bucket, setBucket] = useState("");
-  const [deliveryMode, setDeliveryMode] = useState("");
-  const [branchId, setBranchId] = useState("");
+  const [bucket, setBucket] = usePersistedState(sessionStateKey("financeDuesBucket"), "");
+  const [deliveryMode, setDeliveryMode] = usePersistedState(sessionStateKey("financeDuesMode"), "");
+  const [branchId, setBranchId] = usePersistedState(sessionStateKey("financeDuesBranch"), "");
   const [cashRow, setCashRow] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
 

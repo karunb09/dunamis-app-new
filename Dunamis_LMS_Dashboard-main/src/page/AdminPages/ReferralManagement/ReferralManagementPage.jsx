@@ -18,6 +18,8 @@ import {
     updatePartner,
     deletePartner,
 } from "../../../redux/Referral/ReferralSlice";
+import usePersistedState from "../../../hooks/usePersistedState";
+import { sessionStateKey } from "../../../utils/authSession";
 
 const TABS = ["Referrals", "Freelancers"];
 
@@ -53,10 +55,10 @@ const ReferralManagementPage = () => {
     const dispatch = useDispatch();
     const { referrals, partners, loading, partnersLoading, error } = useSelector((state) => state.referral);
 
-    const [activeTab, setActiveTab] = useState("Referrals");
-    const [searchTerm, setSearchTerm] = useState("");
-    const [rewardFilter, setRewardFilter] = useState("");
-    const [typeFilter, setTypeFilter] = useState("");
+    const [activeTab, setActiveTab] = usePersistedState(sessionStateKey("referralsTab"), "Referrals");
+    const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("referralsSearch"), "");
+    const [rewardFilter, setRewardFilter] = usePersistedState(sessionStateKey("referralsReward"), "");
+    const [typeFilter, setTypeFilter] = usePersistedState(sessionStateKey("referralsType"), "");
     const [partnerModal, setPartnerModal] = useState({ open: false, partner: null });
     const [partnerForm, setPartnerForm] = useState(EMPTY_PARTNER_FORM);
     const [partnerCode, setPartnerCode] = useState("");

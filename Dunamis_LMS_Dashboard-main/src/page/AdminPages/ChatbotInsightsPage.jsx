@@ -16,6 +16,8 @@ import {
   useResolveChatbotGroup,
 } from "../../hooks/useChatbotInsights";
 import { createSiteContent, fetchSiteContent } from "../../redux/SiteContent/SiteContentSlice";
+import usePersistedState from "../../hooks/usePersistedState";
+import { sessionStateKey } from "../../utils/authSession";
 
 const RANGES = [7, 30, 90];
 
@@ -155,10 +157,10 @@ export default function ChatbotInsightsPage() {
   const { data: status } = useChatbotStatus();
   const faqs = useSelector((state) => state.siteContent.items).filter((item) => item.type === "faq");
 
-  const [days, setDays] = useState(30);
-  const [kind, setKind] = useState("unanswered");
-  const [search, setSearch] = useState("");
-  const [query, setQuery] = useState("");
+  const [days, setDays] = usePersistedState(sessionStateKey("chatbotInsightsDays"), 30);
+  const [kind, setKind] = usePersistedState(sessionStateKey("chatbotInsightsKind"), "unanswered");
+  const [search, setSearch] = usePersistedState(sessionStateKey("chatbotInsightsSearch"), "");
+  const [query, setQuery] = usePersistedState(sessionStateKey("chatbotInsightsQuery"), "");
   const [page, setPage] = useState(1);
   const [slideOver, setSlideOver] = useState({ open: false, row: null });
   const [mode, setMode] = useState("faq");
@@ -177,7 +179,7 @@ export default function ChatbotInsightsPage() {
       setPage(1);
     }, 300);
     return () => clearTimeout(timer);
-  }, [search]);
+  }, [search, setQuery]);
 
   const summary = useChatbotSummary(days);
   const groupParams = useMemo(() => ({ kind, days, q: query || undefined, page, limit: 20 }), [kind, days, query, page]);

@@ -14,6 +14,8 @@ import {
 } from "../../hooks/useAssessments";
 import { useQuestionnaires } from "../../hooks/useQuestionnaires";
 import { downloadCertificate } from "../../api/assessmentsApi";
+import usePersistedState from "../../hooks/usePersistedState";
+import { sessionStateKey } from "../../utils/authSession";
 
 const RATINGS = [
   { key: "homework", label: "Homework" },
@@ -50,7 +52,7 @@ const StatusPill = ({ status }) => {
 };
 
 const Assessment = () => {
-  const [tab, setTab] = useState("to-send");
+  const [tab, setTab] = usePersistedState(sessionStateKey("assessmentsTab"), "to-send");
   const [selectedIds, setSelectedIds] = useState([]);
   const [questionnaireId, setQuestionnaireId] = useState("");
   const [scoring, setScoring] = useState({ open: false, row: null });

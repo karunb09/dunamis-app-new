@@ -15,6 +15,8 @@ import { FaFilter, FaSearch, FaSortAmountDown, FaTrash } from "react-icons/fa";
 import { FiX } from "react-icons/fi";
 import DataCards from "../../../../components/DataCards";
 import PersonCard from "../../../../components/cards/PersonCard";
+import usePersistedState from "../../../../hooks/usePersistedState";
+import { sessionStateKey } from "../../../../utils/authSession";
 
 const SORT_OPTIONS = [
     { value: "name-asc", label: "Name A-Z" },
@@ -57,11 +59,11 @@ const Applications = () => {
     const dispatch = useDispatch();
     const { allApplications, totalApplications, listLoading, error } = useSelector((state) => state.application);
 
-    const [searchTerm, setSearchTerm] = useState("");
+    const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("applicationsSearch"), "");
     const [sortOpen, setSortOpen] = useState(false);
-    const [sortOption, setSortOption] = useState("");
+    const [sortOption, setSortOption] = usePersistedState(sessionStateKey("applicationsSort"), "");
     const [filterOpen, setFilterOpen] = useState(false);
-    const [filters, setFilters] = useState({ status: "", mode: "" });
+    const [filters, setFilters] = usePersistedState(sessionStateKey("applicationsFilters"), { status: "", mode: "" });
     const [selectedInstructor, setSelectedInstructor] = useState(null);
     const [generatedPassword, setGeneratedPassword] = useState("");
     const [assignedEmployeeId, setAssignedEmployeeId] = useState("");

@@ -5,7 +5,7 @@ import { FiRefreshCw, FiSearch } from "react-icons/fi";
 import { useAddStaffCheckInNote, useStaffCheckInReport } from "../../../hooks/useStaffCheckIns";
 import { exportToExcel } from "../../../utils/exportToExcel";
 import { formatDay, formatDuration, formatTime, mapsUrl } from "../../../utils/checkInFormat";
-import { getStoredUser } from "../../../utils/authSession";
+import { getStoredUser, sessionStateKey } from "../../../utils/authSession";
 import VisitFlags, { DayFlags } from "../../../components/checkIns/VisitFlags";
 import { dayFlags } from "../../../components/checkIns/visitFlagList";
 import CountTile from "../../../components/checkIns/CountTile";
@@ -21,6 +21,7 @@ import {
   Th,
   UnpinnedBanner,
 } from "../../../components/checkIns/ReportParts";
+import usePersistedState from "../../../hooks/usePersistedState";
 
 const FLAG_FILTERS = [
   { id: "all", label: "All" },
@@ -139,9 +140,9 @@ const StaffCheckInsTab = ({ from, to }) => {
   const authUser = useSelector((state) => state.auth.user);
   const viewerId = String((authUser || getStoredUser())?._id || "");
 
-  const [search, setSearch] = useState("");
-  const [personFilter, setPersonFilter] = useState("");
-  const [flagFilter, setFlagFilter] = useState("all");
+  const [search, setSearch] = usePersistedState(sessionStateKey("staffCheckInsSearch"), "");
+  const [personFilter, setPersonFilter] = usePersistedState(sessionStateKey("staffCheckInsPerson"), "");
+  const [flagFilter, setFlagFilter] = usePersistedState(sessionStateKey("staffCheckInsFlag"), "all");
   const [selectedKey, setSelectedKey] = useState(null);
   const [slideOpen, setSlideOpen] = useState(false);
   const [exporting, setExporting] = useState(false);

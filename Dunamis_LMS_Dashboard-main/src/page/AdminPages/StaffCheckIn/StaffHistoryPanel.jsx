@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { FiChevronLeft, FiChevronRight, FiInbox } from "react-icons/fi";
 import { useMyStaffHistory } from "../../../hooks/useStaffCheckIns";
 import {
@@ -12,10 +12,12 @@ import {
 import { DayFlags } from "../../../components/checkIns/VisitFlags";
 import CountTile from "../../../components/checkIns/CountTile";
 import { LoadError } from "../../../components/checkIns/CheckInParts";
+import usePersistedState from "../../../hooks/usePersistedState";
+import { sessionStateKey } from "../../../utils/authSession";
 
 const StaffHistoryPanel = () => {
   const currentMonth = istDayKey().slice(0, 7);
-  const [month, setMonth] = useState(currentMonth);
+  const [month, setMonth] = usePersistedState(sessionStateKey("staffCheckInHistoryMonth"), currentMonth);
   const { data, isLoading, isError, error, refetch } = useMyStaffHistory(month);
 
   return (

@@ -7,6 +7,8 @@ import { deleteContent, fetchAllContent } from "../../redux/Content/ContentSlice
 import Swal from "sweetalert2";
 import { FiX } from "react-icons/fi";
 import IconTabBar from "../../components/IconTabBar";
+import usePersistedState from "../../hooks/usePersistedState";
+import { sessionStateKey } from "../../utils/authSession";
 
 const TABS = [
   { id: "Active", label: "Active", icon: FaStream },
@@ -25,11 +27,11 @@ const ContentManagementPage = () => {
   const { contentList, loading, error, listStatus } = useSelector((state) => state.content);
   const [sortOpen, setSortOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [activeTab, setActiveTab] = useState("Active");
-  const [sortOption, setSortOption] = useState("title-asc");
+  const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("contentSearch"), "");
+  const [activeTab, setActiveTab] = usePersistedState(sessionStateKey("contentTab"), "Active");
+  const [sortOption, setSortOption] = usePersistedState(sessionStateKey("contentSort"), "title-asc");
 
-  const [filters, setFilters] = useState({
+  const [filters, setFilters] = usePersistedState(sessionStateKey("contentFilters"), {
     category: "",
     subcategory: "",
     minModules: "",

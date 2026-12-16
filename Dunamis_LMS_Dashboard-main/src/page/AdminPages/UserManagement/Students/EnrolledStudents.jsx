@@ -15,6 +15,7 @@ import { exportToExcel } from "../../../../utils/exportToExcel";
 import { getFeeStatus, getJoinDate } from "../../../../utils/feeStatus";
 import { resolveImageUrl } from "../../../../utils/resolveImageUrl";
 import { formatLastLogin, lastLoginTitle } from "../../../../utils/lastLogin";
+import { sessionStateKey } from "../../../../utils/authSession";
 
 const SORT_OPTIONS = [
     { value: "name", label: "Name" },
@@ -81,11 +82,11 @@ const modeBadge = (mode) =>
 
 const EnrolledStudents = () => {
     const navigate = useNavigate();
-    const [searchTerm, setSearchTerm] = useState("");
+    const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("enrolledStudentsSearch"), "");
     const [sortOpen, setSortOpen] = useState(false);
-    const [sortOption, setSortOption] = useState("");
+    const [sortOption, setSortOption] = usePersistedState(sessionStateKey("enrolledStudentsSort"), "");
     const [filterOpen, setFilterOpen] = useState(false);
-    const [filters, setFilters] = useState({ category: "", feeStatus: "", mode: "", branch: "", joinFrom: "", joinTo: "" });
+    const [filters, setFilters] = usePersistedState(sessionStateKey("enrolledStudentsFilters"), { category: "", feeStatus: "", mode: "", branch: "", joinFrom: "", joinTo: "" });
     const [view, setView] = usePersistedState("enrolledStudentsView", "cards");
     const [pageSize, setPageSize] = usePersistedState("enrolledStudentsPageSize", 12);
     const [selectedIds, setSelectedIds] = useState([]);

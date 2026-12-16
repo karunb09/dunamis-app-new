@@ -26,6 +26,8 @@ import {
   Th,
   UnpinnedBanner,
 } from "../../../components/checkIns/ReportParts";
+import usePersistedState from "../../../hooks/usePersistedState";
+import { sessionStateKey } from "../../../utils/authSession";
 
 const FLAG_FILTERS = [
   { id: "all", label: "All" },
@@ -133,9 +135,9 @@ const InstructorCheckInsTab = ({ from, to }) => {
   const { data, isLoading, isError, error, refetch, isFetching } = useCheckInReport({ from, to });
   const addNote = useAddCheckInNote();
 
-  const [search, setSearch] = useState("");
-  const [teacherFilter, setTeacherFilter] = useState("");
-  const [flagFilter, setFlagFilter] = useState("all");
+  const [search, setSearch] = usePersistedState(sessionStateKey("instructorCheckInsSearch"), "");
+  const [teacherFilter, setTeacherFilter] = usePersistedState(sessionStateKey("instructorCheckInsTeacher"), "");
+  const [flagFilter, setFlagFilter] = usePersistedState(sessionStateKey("instructorCheckInsFlag"), "all");
   const [selectedId, setSelectedId] = useState(null);
   const [slideOpen, setSlideOpen] = useState(false);
   const [exporting, setExporting] = useState(false);

@@ -6,6 +6,8 @@ import { FiClock, FiCopy } from "react-icons/fi";
 import { fetchAllBranches } from "../../../redux/Branch/branchSlice";
 import { usePaymentsList } from "../../../hooks/usePayments";
 import { useMyScope } from "../../../hooks/useOrg";
+import usePersistedState from "../../../hooks/usePersistedState";
+import { sessionStateKey } from "../../../utils/authSession";
 import TransactionTimeline from "./TransactionTimeline";
 import DataTable from "../../../components/Table";
 import Pagination from "../../../components/Pagination";
@@ -35,6 +37,17 @@ const STATUS_OPTIONS = [
   { value: "created,pending", label: "Awaiting payment" },
   { value: "expired", label: "Expired" },
 ];
+
+const NO_SAVED_FILTERS = {
+  status: "",
+  gateway: "",
+  deliveryMode: "",
+  branchId: "",
+  dateFrom: "",
+  dateTo: "",
+  dateField: "createdAt",
+  search: "",
+};
 
 const inputClass =
   "rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100";
@@ -75,15 +88,38 @@ const exportColumns = [
 const TransactionsTab = ({ initialFilters = {} }) => {
   const dispatch = useDispatch();
   const [page, setPage] = useState(1);
-  const [status, setStatus] = useState(initialFilters.status || "");
-  const [gateway, setGateway] = useState("");
-  const [deliveryMode, setDeliveryMode] = useState("");
-  const [branchId, setBranchId] = useState("");
-  const [dateFrom, setDateFrom] = useState(initialFilters.dateFrom || "");
-  const [dateTo, setDateTo] = useState(initialFilters.dateTo || "");
-  const [dateField, setDateField] = useState(initialFilters.dateField || "createdAt");
-  const [searchInput, setSearchInput] = useState("");
-  const [search, setSearch] = useState("");
+  // A report deep link (?status / ?month) decides the view; otherwise the filters
+  // left here earlier this session come back.
+  const linked = Boolean(initialFilters.status || initialFilters.dateFrom);
+  const [saved, setSaved] = usePersistedState(sessionStateKey("financeTransactionsFilters"), NO_SAVED_FILTERS);
+  const [start] = useState(() =>
+    linked
+      ? {
+          ...NO_SAVED_FILTERS,
+          status: initialFilters.status || "",
+          dateFrom: initialFilters.dateFrom || "",
+          dateTo: initialFilters.dateTo || "",
+          dateField: initialFilters.dateField || "createdAt",
+        }
+      : {
+          ...NO_SAVED_FILTERS,
+          ...saved,
+          status: STATUS_OPTIONS.some((o) => o.value === saved.status) ? saved.status : "",
+        }
+  );
+  const [status, setStatus] = useState(start.status);
+  const [gateway, setGateway] = useState(start.gateway);
+  const [deliveryMode, setDeliveryMode] = useState(start.deliveryMode);
+  const [branchId, setBranchId] = useState(start.branchId);
+  const [dateFrom, setDateFrom] = useState(start.dateFrom);
+  const [dateTo, setDateTo] = useState(start.dateTo);
+  const [dateField, setDateField] = useState(start.dateField);
+  const [searchInput, setSearchInput] = useState(start.search);
+  const [search, setSearch] = useState(start.search);
+
+  useEffect(() => {
+    setSaved({ status, gateway, deliveryMode, branchId, dateFrom, dateTo, dateField, search });
+  }, [setSaved, status, gateway, deliveryMode, branchId, dateFrom, dateTo, dateField, search]);
   const [timelineId, setTimelineId] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
 

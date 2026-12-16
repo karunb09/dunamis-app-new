@@ -15,6 +15,8 @@ import { FiX } from "react-icons/fi";
 import DataCards from "../../components/DataCards";
 import PersonCard from "../../components/cards/PersonCard";
 import PageTabBar from "../../components/PageTabBar";
+import usePersistedState from "../../hooks/usePersistedState";
+import { sessionStateKey } from "../../utils/authSession";
 
 const SORT_OPTIONS = [
     { value: "name-asc", label: "Name A-Z" },
@@ -55,12 +57,12 @@ const EnquiriesPage = () => {
         listStatus: callbackListStatus,
     } = useSelector((state) => state.callbackRequest);
 
-    const [activeTab, setActiveTab] = useState("General Enquiries");
-    const [searchTerm, setSearchTerm] = useState("");
+    const [activeTab, setActiveTab] = usePersistedState(sessionStateKey("enquiriesTab"), "General Enquiries");
+    const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("enquiriesSearch"), "");
     const [sortOpen, setSortOpen] = useState(false);
     const [filterOpen, setFilterOpen] = useState(false);
-    const [sortOption, setSortOption] = useState("");
-    const [statusFilter, setStatusFilter] = useState("");
+    const [sortOption, setSortOption] = usePersistedState(sessionStateKey("enquiriesSort"), "");
+    const [statusFilter, setStatusFilter] = usePersistedState(sessionStateKey("enquiriesStatus"), "");
 
     const [modalOpen, setModalOpen] = useState(false);
     const [selectedEnquiry, setSelectedEnquiry] = useState(null);

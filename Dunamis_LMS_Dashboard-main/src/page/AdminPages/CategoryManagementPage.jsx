@@ -6,6 +6,8 @@ import toast from "react-hot-toast";
 import Swal from "sweetalert2";
 import { FiX } from "react-icons/fi";
 import IconTabBar from "../../components/IconTabBar";
+import usePersistedState from "../../hooks/usePersistedState";
+import { sessionStateKey } from "../../utils/authSession";
 
 const TABS = [
   { id: "Active", label: "Active", icon: FaTags },
@@ -25,12 +27,12 @@ const CategoryManagement = () => {
   const deleteCategoryMutation = useDeleteCategory();
   const categories = categoryData?.categories || [];
 
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("categoriesSearch"), "");
   const [activeTab, setActiveTab] = useState(() => localStorage.getItem("categoryTab") || "Active");
   const [sortOpen, setSortOpen] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
-  const [sortOption, setSortOption] = useState("name-asc");
-  const [filters, setFilters] = useState({
+  const [sortOption, setSortOption] = usePersistedState(sessionStateKey("categoriesSort"), "name-asc");
+  const [filters, setFilters] = usePersistedState(sessionStateKey("categoriesFilters"), {
     status: "",
     subcategory: "",
     dateFrom: "",

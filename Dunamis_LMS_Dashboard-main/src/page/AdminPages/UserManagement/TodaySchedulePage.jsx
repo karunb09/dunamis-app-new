@@ -222,8 +222,8 @@ export default function TodaySchedulePage() {
   const navigate = useNavigate();
   const now = useNow();
   const { data, isLoading, isError, error, refetch, isFetching } = useTodaySchedule();
-  const [tab, setTab] = useState(null);
-  const [search, setSearch] = useState("");
+  const [tab, setTab] = usePersistedState(sessionStateKey("todayScheduleTab"), null);
+  const [search, setSearch] = usePersistedState(sessionStateKey("todayScheduleSearch"), "");
   const [picked, setPicked] = usePersistedState(sessionStateKey("todayScheduleFilters"), NO_FILTERS);
 
   const tabs = useMemo(

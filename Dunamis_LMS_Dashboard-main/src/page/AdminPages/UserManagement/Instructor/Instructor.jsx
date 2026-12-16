@@ -16,6 +16,8 @@ import DataCards from '../../../../components/DataCards';
 import PersonCard from '../../../../components/cards/PersonCard';
 import EditInstructorModal from './EditInstructorModal';
 import { saveOrgPlacement } from '../../../../api/orgApi';
+import usePersistedState from "../../../../hooks/usePersistedState";
+import { sessionStateKey } from "../../../../utils/authSession";
 
 const SORT_OPTIONS = [
     { value: 'name-asc', label: 'Name A-Z' },
@@ -54,11 +56,11 @@ const Instructor = () => {
     const navigate = useNavigate();
     const { teachers, listLoading, error } = useSelector((state) => state.teachers);
 
-    const [searchTerm, setSearchTerm] = useState('');
+    const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("instructorsSearch"), '');
     const [sortOpen, setSortOpen] = useState(false);
-    const [sortOption, setSortOption] = useState('');
+    const [sortOption, setSortOption] = usePersistedState(sessionStateKey("instructorsSort"), '');
     const [filterOpen, setFilterOpen] = useState(false);
-    const [filters, setFilters] = useState({ accountStatus: '', salaryStatus: '', mode: '' });
+    const [filters, setFilters] = usePersistedState(sessionStateKey("instructorsFilters"), { accountStatus: '', salaryStatus: '', mode: '' });
     const [processingAction, setProcessingAction] = useState(null);
     const [editModal, setEditModal] = useState({ open: false, instructor: null });
     const dropdownRef = useRef(null);
