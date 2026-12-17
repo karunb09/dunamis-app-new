@@ -85,7 +85,8 @@ describe("SignIn success hold", () => {
     expect(await screen.findByTestId("location", {}, { timeout: 2500 })).toHaveTextContent(
       "/admin/financials"
     );
-    expect(store.getState().auth.loginHold).toBe(false);
+    // The hold is released in SignIn's unmount cleanup, just after the new page appears.
+    await waitFor(() => expect(store.getState().auth.loginHold).toBe(false));
   });
 
   it("releases the hold when the login fails", async () => {
