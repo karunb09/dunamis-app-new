@@ -515,7 +515,7 @@ exports.getAllBookings = asyncHandler(async (req, res) => {
         populate: [
           {
             path: "userId",
-            select: "name mobileNo email accountType accountStatus image roleId",
+            select: "name mobileNo email accountType accountStatus image roleId roleModel",
             populate: [
               {
                 path: "name",
