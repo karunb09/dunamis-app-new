@@ -28,6 +28,18 @@ jobs:
           npm ci
           npm test
 
+      - name: Website lockfile matches package.json
+        working-directory: Dunamis_LMS_Website-main
+        run: npm ci --dry-run --ignore-scripts
+
+      # Warns only, so a newly published advisory never blocks a hotfix.
+      - name: Security audit
+        run: |
+          for app in Dunamis_LMS_Dashboard-main Dunamis_LMS_Website-main dunamis-lms-backend-main; do
+            (cd "$app" && npm audit --package-lock-only --audit-level=high) ||
+              echo "::warning title=High vulnerabilities in $app::Run npm audit in that folder, fix it there and commit package-lock.json"
+          done
+
   deploy:
     name: SSH deploy to Hostinger VPC
     needs: test
@@ -66,21 +78,18 @@ jobs:
 
             NEEDS_RESTART=0
 
-            # Install deps + fix high vulnerabilities without leaving dirty lock file
-            run_install_and_fix() {
-              npm install --prefer-offline
-              if ! npm audit --audit-level=high &>/dev/null; then
-                echo "High vulnerabilities found — running npm audit fix..."
-                npm audit fix 2>/dev/null || true
-                git checkout -- package-lock.json 2>/dev/null || true
-              fi
+            # Installs exactly what package-lock.json says. Never run npm audit fix here: it
+            # upgrades prod past the versions the tests ran on. Security bumps go through the lockfile.
+            # Not npm ci: that deletes node_modules under the running apps.
+            install_deps() {
+              npm install --prefer-offline --no-audit --no-fund
             }
 
             # Dashboard (React/Vite — needs build)
             if echo "$CHANGED" | grep -q "^Dunamis_LMS_Dashboard-main/"; then
               echo "--- Building dashboard ---"
               cd Dunamis_LMS_Dashboard-main
-              run_install_and_fix
+              install_deps
               npm run build
               cd ..
               NEEDS_RESTART=1
@@ -90,7 +99,7 @@ jobs:
             if echo "$CHANGED" | grep -q "^Dunamis_LMS_Website-main/"; then
               echo "--- Building website ---"
               cd Dunamis_LMS_Website-main
-              run_install_and_fix
+              install_deps
               npm run build
               cd ..
               NEEDS_RESTART=1
@@ -100,7 +109,7 @@ jobs:
             if echo "$CHANGED" | grep -q "^dunamis-lms-backend-main/"; then
               echo "--- Installing backend dependencies ---"
               cd dunamis-lms-backend-main
-              run_install_and_fix
+              install_deps
               cd ..
               NEEDS_RESTART=1
             fi
