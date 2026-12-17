@@ -18,6 +18,9 @@ import {
   saveEnrollmentResume,
 } from "@/helpers/enrollmentResume";
 
+// Some codes carry an area code ("1-684", "+44-1481"); the person types that as part of the number.
+const dialCode = (country) => `+${country.phonecode.match(/\d+/)[0]}`;
+
 const ButtonSpinner = ({ label }) => (
   <span className="inline-flex items-center gap-2">
     <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-r-transparent" />
@@ -216,7 +219,8 @@ export default function SignUpForm() {
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [mobile, setMobile] = useState("");
-  const [countryCode, setCountryCode] = useState("+91");
+  const [countryIso, setCountryIso] = useState("IN");
+  const countryCode = dialCode(Country.getCountryByCode(countryIso));
 
   // Step 2 Fields
   const [email, setEmail] = useState("");
@@ -497,8 +501,8 @@ export default function SignUpForm() {
             {/* Country Code Select */}
             <div className="relative w-1/4">
               <Select.Root
-                value={countryCode}
-                onValueChange={(val) => setCountryCode(val.split("-")[0])}
+                value={countryIso}
+                onValueChange={(iso) => iso && setCountryIso(iso)}
               >
                 <Select.Trigger
                   className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white px-3 py-[17px] text-sm text-slate-700 outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
@@ -519,11 +523,11 @@ export default function SignUpForm() {
                         {Country.getAllCountries().map((country) => (
                           <Select.Item
                             key={country.isoCode}
-                            value={`+${country.phonecode}-${country.isoCode}`}
+                            value={country.isoCode}
                             className="flex cursor-pointer select-none items-center justify-between rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-orange-50"
                           >
                             <Select.ItemText>
-                              +{country.phonecode} {country.name}
+                              {dialCode(country)} {country.name}
                             </Select.ItemText>
                           </Select.Item>
                         ))}
