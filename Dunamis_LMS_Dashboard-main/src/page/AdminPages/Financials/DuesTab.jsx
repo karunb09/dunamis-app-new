@@ -23,7 +23,7 @@ const LIMIT = 50;
 const BUCKET_ORDER = ["0-7", "8-30", "30+"];
 
 const inputClass =
-  "rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100";
+  "rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100";
 
 const exportColumns = [
   { header: "Student", value: (r) => studentName(r.student), width: 24 },

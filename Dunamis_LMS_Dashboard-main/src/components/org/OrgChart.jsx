@@ -59,7 +59,7 @@ const PersonRow = ({ person, reportCount, expanded, onToggle }) => {
         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${
           person.kind === "instructor"
             ? "bg-sky-50 text-sky-700"
-            : "bg-gradient-to-br from-[#FFD9C7] to-[#FFF1EB] text-[#FF6B35]"
+            : "bg-linear-to-br from-[#FFD9C7] to-[#FFF1EB] text-[#FF6B35]"
         }`}
       >
         {initials(person)}

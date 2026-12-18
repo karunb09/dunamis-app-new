@@ -187,7 +187,7 @@ const Assessment = () => {
           <select
             value={questionnaireId}
             onChange={(e) => setQuestionnaireId(e.target.value)}
-            className="min-w-[220px] flex-1 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+            className="min-w-[220px] flex-1 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
           >
             <option value="">
               {published.length ? "Choose a published questionnaire" : "No published questionnaires yet"}
@@ -418,7 +418,7 @@ const ScorePanel = ({ row, onDone }) => {
               <select
                 value={ratings[key]}
                 onChange={(e) => setRatings((r) => ({ ...r, [key]: e.target.value }))}
-                className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
               >
                 <option value="">—</option>
                 {[0, 1, 2, 3, 4, 5].map((n) => (
@@ -435,7 +435,7 @@ const ScorePanel = ({ row, onDone }) => {
           value={feedback}
           onChange={(e) => setFeedback(e.target.value)}
           placeholder="Feedback for the learner (optional)"
-          className="mt-3 w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+          className="mt-3 w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
         />
         <div className="mt-3 flex items-center justify-between">
           <p className="text-sm text-slate-500">

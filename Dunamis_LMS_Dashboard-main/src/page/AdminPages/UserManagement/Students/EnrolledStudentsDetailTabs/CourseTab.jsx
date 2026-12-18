@@ -144,7 +144,7 @@ const CoursesTab = ({ student, onRefresh }) => {
                     // width widens the grid track and overflows the whole page.
                     <article
                         key={item._id}
-                        className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-white shadow-sm transition sm:flex-row ${
+                        className={`flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-white shadow-xs transition sm:flex-row ${
                             isActive
                                 ? "border-slate-200 hover:shadow-md"
                                 : "border-slate-200 opacity-70 grayscale"
@@ -184,7 +184,7 @@ const CoursesTab = ({ student, onRefresh }) => {
                             </div>
 
                             <div className="min-w-0">
-                                <h3 className="break-words text-sm font-semibold text-slate-900">
+                                <h3 className="wrap-break-word text-sm font-semibold text-slate-900">
                                     {course.name}
                                 </h3>
                                 <p className="mt-0.5 text-xs text-slate-500">Code: {course.code}</p>

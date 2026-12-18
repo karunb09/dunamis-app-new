@@ -83,7 +83,7 @@ const StudentDetail = ({ onBack }) => {
               enrolledCourses.map((course, idx) => (
                 <div
                   key={course._id || idx}
-                  className="flex flex-col sm:flex-row items-start sm:items-center gap-4 border rounded-2xl p-4 bg-white shadow-sm mb-4"
+                  className="flex flex-col sm:flex-row items-start sm:items-center gap-4 border rounded-2xl p-4 bg-white shadow-xs mb-4"
                 >
                   <img
                     src={resolveImageUrl(course.image, "/music.png")}
@@ -157,7 +157,7 @@ const StudentDetail = ({ onBack }) => {
 
       case "Assignments":
         return (
-          <div className="bg-white rounded-xl shadow-sm p-4">
+          <div className="bg-white rounded-xl shadow-xs p-4">
             <h2 className="text-lg font-semibold text-gray-800 mb-4">Assignments</h2>
             {loading ? (
               <p className="text-sm text-gray-500">Loading...</p>
@@ -175,9 +175,9 @@ const StudentDetail = ({ onBack }) => {
                 return (
                   <div
                     key={assignment._id || idx}
-                    className="flex flex-col sm:flex-row items-start sm:items-center gap-4 border rounded-2xl p-4 bg-white shadow-sm mb-4"
+                    className="flex flex-col sm:flex-row items-start sm:items-center gap-4 border rounded-2xl p-4 bg-white shadow-xs mb-4"
                   >
-                    <div className="flex-shrink-0">
+                    <div className="shrink-0">
                       <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center">
                         <svg
                           xmlns="http://www.w3.org/2000/svg"
@@ -240,7 +240,7 @@ const StudentDetail = ({ onBack }) => {
         );
       case "Schedules":
         return (
-          <div className="bg-white rounded-xl shadow-sm p-4">
+          <div className="bg-white rounded-xl shadow-xs p-4">
             <h2 className="text-lg font-semibold text-gray-800 mb-4">Schedules</h2>
             {fullStudentData.courses && fullStudentData.courses.length > 0 ? (
               <div className="space-y-3">
@@ -272,7 +272,7 @@ const StudentDetail = ({ onBack }) => {
 
       case "Certifications":
         return (
-          <div className="bg-white rounded-xl shadow-sm p-4">
+          <div className="bg-white rounded-xl shadow-xs p-4">
             <h2 className="text-lg font-semibold text-gray-800 mb-4">Certifications</h2>
             {enrolledCourses && enrolledCourses.some((c) => c.certification === "certification") ? (
               enrolledCourses
@@ -280,7 +280,7 @@ const StudentDetail = ({ onBack }) => {
                 .map((course, idx) => (
                   <div
                     key={idx}
-                    className="bg-yellow-50 border border-yellow-100 rounded-xl p-6 text-center shadow-sm mb-4"
+                    className="bg-yellow-50 border border-yellow-100 rounded-xl p-6 text-center shadow-xs mb-4"
                   >
                     <div className="flex justify-center mb-3">
                       <span className="text-3xl">🏅</span>
@@ -357,16 +357,16 @@ const StudentDetail = ({ onBack }) => {
         </div>
       </div>
       <div className="grid md:grid-cols-2 gap-6 mb-6">
-        <div className="w-full bg-white p-4 rounded-xl shadow-sm">
+        <div className="w-full bg-white p-4 rounded-xl shadow-xs">
           <h2 className="text-lg font-semibold text-gray-800 mb-4">Recent Activity</h2>
           <div className="text-center py-8 text-gray-500">
             <p>No recent activity</p>
           </div>
         </div>
-        <div className="w-full bg-white p-4 rounded-xl shadow-sm">
+        <div className="w-full bg-white p-4 rounded-xl shadow-xs">
           <h2 className="text-lg font-semibold text-gray-800 mb-3">Class Schedule</h2>
           {student.time && student.time !== "Schedule not set" ? (
-            <div className="p-4 border rounded-xl shadow-sm bg-white">
+            <div className="p-4 border rounded-xl shadow-xs bg-white">
               <p className="font-semibold flex items-center gap-2">
                 <span className="ml-auto text-xs text-gray-400">{student.time}</span>
               </p>
@@ -403,7 +403,7 @@ const StudentDetail = ({ onBack }) => {
           ))}
         </div>
       </div>
-      <div className="bg-white rounded-xl shadow-sm mt-4">{renderTabContent()}</div>
+      <div className="bg-white rounded-xl shadow-xs mt-4">{renderTabContent()}</div>
     </div>
   );
 };

@@ -18,14 +18,14 @@ export default function DashboardContent() {
 
       {/* Charts Section (using Images) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-        <div className="bg-white rounded-2xl shadow p-4 h-72 flex items-center justify-center">
+        <div className="bg-white rounded-2xl shadow-sm p-4 h-72 flex items-center justify-center">
           <img
             src="/images/monthly-revenue.png"
             alt="Monthly Revenue"
             className="h-full object-contain"
           />
         </div>
-        <div className="bg-white rounded-2xl shadow p-4 h-72 flex items-center justify-center">
+        <div className="bg-white rounded-2xl shadow-sm p-4 h-72 flex items-center justify-center">
           <img
             src="/images/student-enrollment.png"
             alt="Student Enrollment"
@@ -43,19 +43,19 @@ export default function DashboardContent() {
 
       {/* Tasks & Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white p-4 rounded-2xl shadow">
+        <div className="bg-white p-4 rounded-2xl shadow-sm">
           <h3 className="text-lg font-semibold mb-3">Upcoming Tasks</h3>
           <div className="p-3 border rounded-lg bg-yellow-50">
             <p className="font-medium">Review music instructor application</p>
             <p className="text-sm text-gray-600">
               8 new Carnatic music teacher applications pending
             </p>
-            <span className="text-xs bg-yellow-200 px-2 py-1 rounded mt-2 inline-block">
+            <span className="text-xs bg-yellow-200 px-2 py-1 rounded-sm mt-2 inline-block">
               Due Today
             </span>
           </div>
         </div>
-        <div className="bg-white p-4 rounded-2xl shadow">
+        <div className="bg-white p-4 rounded-2xl shadow-sm">
           <h3 className="text-lg font-semibold mb-3">Recent Activity</h3>
           <ul className="space-y-3">
             <li className="text-sm">
@@ -75,7 +75,7 @@ export default function DashboardContent() {
 
 function StatCard({ title, value, subtitle }) {
   return (
-    <div className="bg-white p-4 rounded-2xl shadow">
+    <div className="bg-white p-4 rounded-2xl shadow-sm">
       <h4 className="text-gray-500 text-sm">{title}</h4>
       <p className="text-xl md:text-2xl font-semibold">{value}</p>
       <p className="text-xs text-green-600 mt-1">{subtitle}</p>
@@ -85,7 +85,7 @@ function StatCard({ title, value, subtitle }) {
 
 function SmallCard({ icon, title, value, subtitle }) {
   return (
-    <div className="bg-white p-4 rounded-2xl shadow flex items-center space-x-4">
+    <div className="bg-white p-4 rounded-2xl shadow-sm flex items-center space-x-4">
       <div className="p-3 bg-gray-100 rounded-xl">{icon}</div>
       <div>
         <h4 className="font-semibold">{title}</h4>

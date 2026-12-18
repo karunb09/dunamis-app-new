@@ -208,7 +208,7 @@ const NeedsAttentionTab = () => {
               setIncludeAbandoned(e.target.checked);
               setPage(1);
             }}
-            className="rounded border-slate-300 text-orange-500 focus:ring-2 focus:ring-orange-100"
+            className="rounded-sm border-slate-300 text-orange-500 focus:ring-2 focus:ring-orange-100"
           />
           Show abandoned checkouts
         </label>

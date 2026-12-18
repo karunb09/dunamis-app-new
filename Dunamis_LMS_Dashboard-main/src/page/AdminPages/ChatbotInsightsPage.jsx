@@ -67,7 +67,7 @@ const MODES = [
 const whenLabel = (value) => (value ? dayjs(value).format("D MMM, h:mm A") : "");
 
 const inputClass =
-  "w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100";
+  "w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm outline-hidden focus:border-orange-400 focus:ring-2 focus:ring-orange-100";
 
 const Pill = ({ className, children }) => (
   <span className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${className}`}>
@@ -341,7 +341,7 @@ export default function ChatbotInsightsPage() {
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search questions"
-            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm outline-hidden focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
           />
         </div>
       </div>
@@ -440,7 +440,7 @@ export default function ChatbotInsightsPage() {
       >
         {row && (
           <div className="space-y-6">
-            <div className="bg-gradient-to-br from-[#FF6B35] to-[#fd8c5f] px-6 py-8 text-white">
+            <div className="bg-linear-to-br from-[#FF6B35] to-[#fd8c5f] px-6 py-8 text-white">
               <p className="text-xs font-semibold uppercase tracking-widest text-white/80">
                 {TABS.find((tab) => tab.id === kind)?.label}
               </p>

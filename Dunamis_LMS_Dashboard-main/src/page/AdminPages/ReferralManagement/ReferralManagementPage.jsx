@@ -270,7 +270,7 @@ const ReferralManagementPage = () => {
                         value={searchTerm}
                         onChange={(event) => setSearchTerm(event.target.value)}
                         placeholder={activeTab === "Referrals" ? "Search referrer, code, student, course..." : "Search name, code, city..."}
-                        className="w-72 rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                        className="w-72 rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                     />
                 </div>
 
@@ -279,7 +279,7 @@ const ReferralManagementPage = () => {
                         <select
                             value={rewardFilter}
                             onChange={(event) => setRewardFilter(event.target.value)}
-                            className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                            className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                         >
                             <option value="">All statuses</option>
                             <option value="pending">Pending</option>
@@ -288,7 +288,7 @@ const ReferralManagementPage = () => {
                         <select
                             value={typeFilter}
                             onChange={(event) => setTypeFilter(event.target.value)}
-                            className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                            className="rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                         >
                             <option value="">All referrers</option>
                             <option value="employee">Employees</option>
@@ -403,7 +403,7 @@ const ReferralManagementPage = () => {
                                     value={partnerForm.name}
                                     onChange={handlePartnerField("name")}
                                     placeholder="e.g. Fathima Begum"
-                                    className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                    className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                 />
                             </div>
                             <div className="grid grid-cols-2 gap-3">
@@ -414,7 +414,7 @@ const ReferralManagementPage = () => {
                                         value={partnerForm.city}
                                         onChange={handlePartnerField("city")}
                                         placeholder="e.g. Bangalore"
-                                        className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                        className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                     />
                                 </div>
                                 <div>
@@ -424,7 +424,7 @@ const ReferralManagementPage = () => {
                                         value={partnerForm.area}
                                         onChange={handlePartnerField("area")}
                                         placeholder="e.g. Kasturi Nagar"
-                                        className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                        className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                     />
                                 </div>
                             </div>
@@ -436,7 +436,7 @@ const ReferralManagementPage = () => {
                                         value={partnerForm.phone}
                                         onChange={handlePartnerField("phone")}
                                         placeholder="Optional"
-                                        className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                        className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                     />
                                 </div>
                                 <div>
@@ -446,7 +446,7 @@ const ReferralManagementPage = () => {
                                         value={partnerForm.email}
                                         onChange={handlePartnerField("email")}
                                         placeholder="Optional"
-                                        className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                        className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                     />
                                 </div>
                             </div>
@@ -461,7 +461,7 @@ const ReferralManagementPage = () => {
                                         setPartnerCode(event.target.value.toUpperCase().replace(/[^A-Z]/g, ""));
                                     }}
                                     placeholder="e.g. BLRKSNFTM"
-                                    className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 font-mono text-sm uppercase tracking-widest focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                    className="w-full rounded-2xl border border-slate-200 px-4 py-2.5 font-mono text-sm uppercase tracking-widest focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                 />
                                 <p className="mt-1 text-xs text-slate-500">
                                     9 letters — city (3) + area (3) + name (3). Auto-suggested, edit if needed.
@@ -473,7 +473,7 @@ const ReferralManagementPage = () => {
                                     <select
                                         value={partnerForm.discountType}
                                         onChange={(event) => setPartnerForm((prev) => ({ ...prev, discountType: event.target.value }))}
-                                        className="rounded-2xl border border-slate-200 px-4 py-2.5 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                        className="rounded-2xl border border-slate-200 px-4 py-2.5 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                     >
                                         <option value="">No discount</option>
                                         <option value="percent">Percent (%)</option>
@@ -487,7 +487,7 @@ const ReferralManagementPage = () => {
                                         onChange={(event) => setPartnerForm((prev) => ({ ...prev, discountValue: event.target.value }))}
                                         disabled={!partnerForm.discountType}
                                         placeholder={partnerForm.discountType === "flat" ? "e.g. 500" : "e.g. 10"}
-                                        className="rounded-2xl border border-slate-200 px-4 py-2.5 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100 disabled:bg-slate-50 disabled:text-slate-400"
+                                        className="rounded-2xl border border-slate-200 px-4 py-2.5 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100 disabled:bg-slate-50 disabled:text-slate-400"
                                     />
                                 </div>
                                 <p className="mt-1 text-xs text-slate-500">

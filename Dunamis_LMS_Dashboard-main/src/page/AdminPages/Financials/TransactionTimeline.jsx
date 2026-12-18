@@ -36,7 +36,7 @@ const ACTOR_LABELS = {
 
 const Row = ({ label, children }) => (
   <div className="flex items-start justify-between gap-4 py-2">
-    <dt className="flex-shrink-0 text-xs text-slate-500">{label}</dt>
+    <dt className="shrink-0 text-xs text-slate-500">{label}</dt>
     <dd className="text-right text-sm font-medium text-slate-800">{children}</dd>
   </div>
 );
@@ -60,7 +60,7 @@ const TransactionTimeline = ({ open, transactionId, onClose }) => {
         </button>
       }
     >
-      <div className="bg-gradient-to-br from-[#FF6B35] to-[#fd5a1f] px-6 py-6 text-white">
+      <div className="bg-linear-to-br from-[#FF6B35] to-[#fd5a1f] px-6 py-6 text-white">
         <p className="text-xs font-semibold uppercase tracking-widest text-white/70">
           Payment audit trail
         </p>
@@ -174,7 +174,7 @@ const TransactionTimeline = ({ open, transactionId, onClose }) => {
                     const meta = EVENT_META[event.type] || { label: event.type, tone: "slate" };
                     return (
                       <li key={`${event.type}-${index}`} className="relative">
-                        <span className="absolute -left-[1.6rem] top-1.5 h-2.5 w-2.5 rounded-full bg-orange-400 ring-2 ring-white" />
+                        <span className="absolute left-[-1.6rem] top-1.5 h-2.5 w-2.5 rounded-full bg-orange-400 ring-2 ring-white" />
                         <div className="flex flex-wrap items-center gap-2">
                           <Pill tone={meta.tone}>{meta.label}</Pill>
                           <span className="text-[11px] text-slate-400">

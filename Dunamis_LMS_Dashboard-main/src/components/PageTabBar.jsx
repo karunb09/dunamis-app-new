@@ -27,7 +27,7 @@ const PageTabBar = ({ tabs, activeTab, onChange }) => {
         <div
             ref={barRef}
             role="tablist"
-            className="relative flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1.5 shadow-sm ring-1 ring-slate-200/70 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="relative flex w-fit max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1.5 shadow-xs ring-1 ring-slate-200/70 scrollbar-none [&::-webkit-scrollbar]:hidden"
         >
             {pill && (
                 <span

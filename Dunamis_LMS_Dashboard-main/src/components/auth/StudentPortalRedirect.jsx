@@ -10,7 +10,7 @@ export default function StudentPortalRedirect() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-100 px-6 text-center">
-      <div className="rounded-2xl bg-white p-8 shadow-sm">
+      <div className="rounded-2xl bg-white p-8 shadow-xs">
         <p className="text-sm font-semibold uppercase tracking-[0.24em] text-orange-600">
           Student Portal
         </p>

@@ -304,7 +304,7 @@ const DailyAttendanceReportPage = () => {
               min={bounds.earliest}
               max={bounds.latest}
               onChange={(e) => goToDate(e.target.value)}
-              className="rounded-xl border-0 bg-transparent px-2 py-1.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-100"
+              className="rounded-xl border-0 bg-transparent px-2 py-1.5 text-sm font-medium text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
             />
             <button
               type="button"
@@ -402,7 +402,7 @@ const DailyAttendanceReportPage = () => {
                     value={search}
                     onChange={(e) => setSearch(e.target.value)}
                     placeholder="Instructor, course, branch…"
-                    className="rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                    className="rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                   />
                 </div>
                 {FILTERS.map((item) => (
@@ -442,7 +442,7 @@ const DailyAttendanceReportPage = () => {
       <SlideOver open={slideOpen} onClose={() => setSlideOpen(false)}>
         {selected && (
           <div>
-            <div className="bg-gradient-to-br from-[#FF6B35] to-[#fd8c5f] px-6 py-8 text-white">
+            <div className="bg-linear-to-br from-[#FF6B35] to-[#fd8c5f] px-6 py-8 text-white">
               <p className="text-xs uppercase tracking-widest text-white/70">
                 {timeRange(selected)} · {selected.sessionType}
               </p>

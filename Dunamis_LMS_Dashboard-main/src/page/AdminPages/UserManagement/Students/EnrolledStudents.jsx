@@ -397,7 +397,7 @@ ${courses || "No courses enrolled"}`;
                         placeholder="Search students…"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                        className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                     />
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -483,7 +483,7 @@ ${courses || "No courses enrolled"}`;
 
             {/* Filter modal */}
             {filterOpen && (
-                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4 motion-safe:animate-fade-in">
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-xs sm:items-center sm:p-4 motion-safe:animate-fade-in">
                     <div className="relative max-h-[85vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:max-w-sm sm:rounded-3xl motion-safe:animate-modal-in">
                         <button
                             type="button"
@@ -501,7 +501,7 @@ ${courses || "No courses enrolled"}`;
                                 <select
                                     value={filters.category}
                                     onChange={(e) => setFilters((f) => ({ ...f, category: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                 >
                                     <option value="">All categories</option>
                                     {categoryOptions.map((cat) => (
@@ -514,7 +514,7 @@ ${courses || "No courses enrolled"}`;
                                 <select
                                     value={filters.feeStatus}
                                     onChange={(e) => setFilters((f) => ({ ...f, feeStatus: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                 >
                                     <option value="">All</option>
                                     <option value="paid">Paid</option>
@@ -535,7 +535,7 @@ ${courses || "No courses enrolled"}`;
                                             branch: e.target.value === "offline" ? f.branch : "",
                                         }))
                                     }
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                 >
                                     <option value="">All</option>
                                     <option value="online">Online</option>
@@ -549,7 +549,7 @@ ${courses || "No courses enrolled"}`;
                                     value={filters.branch}
                                     disabled={filters.mode !== "offline"}
                                     onChange={(e) => setFilters((f) => ({ ...f, branch: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
+                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
                                 >
                                     <option value="">All branches</option>
                                     {branchOptions.map((branch) => (
@@ -566,7 +566,7 @@ ${courses || "No courses enrolled"}`;
                                     type="date"
                                     value={filters.joinFrom}
                                     onChange={(e) => setFilters((f) => ({ ...f, joinFrom: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                 />
                             </div>
                             <div>
@@ -575,7 +575,7 @@ ${courses || "No courses enrolled"}`;
                                     type="date"
                                     value={filters.joinTo}
                                     onChange={(e) => setFilters((f) => ({ ...f, joinTo: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                 />
                             </div>
                         </div>

@@ -30,7 +30,7 @@ const HistoryPanel = () => {
         >
           <FiChevronLeft />
         </button>
-        <span className="min-w-[9rem] px-2 text-center text-sm font-medium text-slate-700">
+        <span className="min-w-36 px-2 text-center text-sm font-medium text-slate-700">
           {formatMonth(month)}
         </span>
         <button

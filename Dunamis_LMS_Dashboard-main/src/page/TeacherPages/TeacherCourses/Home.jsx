@@ -170,9 +170,9 @@ const Dashboard = () => {
   };
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-b from-[#fff4ec] via-[#fffaf6] to-white">
+    <div className="min-h-screen w-full bg-linear-to-b from-[#fff4ec] via-[#fffaf6] to-white">
       <div className="mx-auto max-w-7xl space-y-6 p-4 md:p-6 lg:space-y-8">
-        <section className="relative isolate overflow-hidden rounded-[30px] bg-gradient-to-br from-[#0f172a] via-[#1e1b3a] to-[#3b1d0f] px-6 py-8 text-white sm:px-8 sm:py-10">
+        <section className="relative isolate overflow-hidden rounded-[30px] bg-linear-to-br from-[#0f172a] via-[#1e1b3a] to-[#3b1d0f] px-6 py-8 text-white sm:px-8 sm:py-10">
           <div className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full bg-[#FF6B35]/30 blur-3xl motion-safe:animate-drift" />
           <div
             className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-[#47c9c4]/20 blur-3xl motion-safe:animate-drift"
@@ -218,7 +218,7 @@ const Dashboard = () => {
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="group relative rounded-2xl border border-orange-100/70 bg-white/80 p-4 shadow-sm backdrop-blur transition duration-300 ease-out-expo hover:-translate-y-1 hover:border-orange-200 hover:shadow-lg motion-safe:animate-fade-in-up sm:rounded-3xl sm:p-5"
+                  className="group relative rounded-2xl border border-orange-100/70 bg-white/80 p-4 shadow-xs backdrop-blur-sm transition duration-300 ease-out-expo hover:-translate-y-1 hover:border-orange-200 hover:shadow-lg motion-safe:animate-fade-in-up sm:rounded-3xl sm:p-5"
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
                   <FiArrowUpRight className="absolute right-4 top-4 text-slate-300 transition duration-300 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#FF6B35]" />

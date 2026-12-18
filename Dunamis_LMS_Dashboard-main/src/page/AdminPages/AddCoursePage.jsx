@@ -441,7 +441,7 @@ const AddCoursePage = () => {
     );
 
     return (
-        <div className="p-6 bg-white rounded shadow">
+        <div className="p-6 bg-white rounded-sm shadow-sm">
             <div className="mb-6">
                 <h1 className="text-xl font-semibold text-gray-800">
                     {courseId ? "Edit Course" : "Create New Course"}

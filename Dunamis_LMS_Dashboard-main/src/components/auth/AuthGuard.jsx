@@ -7,7 +7,7 @@ import { hasPermission } from "../../utils/permissions";
 
 const CheckingSession = () => (
   <div className="flex min-h-[60vh] items-center justify-center px-6 text-center">
-    <div className="rounded-2xl bg-white p-8 shadow-sm">
+    <div className="rounded-2xl bg-white p-8 shadow-xs">
       <p className="text-sm font-semibold uppercase tracking-[0.24em] text-slate-500">
         Dashboard
       </p>

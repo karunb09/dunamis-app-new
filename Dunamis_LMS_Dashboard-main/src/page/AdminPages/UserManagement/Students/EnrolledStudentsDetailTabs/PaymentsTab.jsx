@@ -348,7 +348,7 @@ const PaymentsTab = ({ student, onRefresh }) => {
                         placeholder="Search payments..."
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full border rounded-2xl py-2 pl-10 pr-4 focus:outline-none focus:ring-2 focus:ring-black"
+                        className="w-full border rounded-2xl py-2 pl-10 pr-4 focus:outline-hidden focus:ring-2 focus:ring-black"
                     />
                     <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
                 </div>
@@ -393,7 +393,7 @@ const PaymentsTab = ({ student, onRefresh }) => {
 
             {/* Filter Modal */}
             {filterOpen && (
-                <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-40 px-3 py-4 backdrop-blur-sm sm:items-center sm:px-4 motion-safe:animate-fade-in">
+                <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-40 px-3 py-4 backdrop-blur-xs sm:items-center sm:px-4 motion-safe:animate-fade-in">
                     <div className="relative my-auto max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-lg bg-white p-4 sm:p-6 motion-safe:animate-modal-in">
                         <button
                             onClick={() => setFilterOpen(false)}
@@ -407,7 +407,7 @@ const PaymentsTab = ({ student, onRefresh }) => {
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
-                            className="w-full mb-4 border rounded px-3 py-2"
+                            className="w-full mb-4 border rounded-sm px-3 py-2"
                         >
                             <option value="">All Status</option>
                             {STATUS_OPTIONS.map((opt) => (
@@ -421,7 +421,7 @@ const PaymentsTab = ({ student, onRefresh }) => {
                         <select
                             value={paymentTypeFilter}
                             onChange={(e) => setPaymentTypeFilter(e.target.value)}
-                            className="w-full mb-4 border rounded px-3 py-2"
+                            className="w-full mb-4 border rounded-sm px-3 py-2"
                         >
                             <option value="">All Types</option>
                             {PAYMENT_TYPE_OPTIONS.map((opt) => (
@@ -449,7 +449,7 @@ const PaymentsTab = ({ student, onRefresh }) => {
                 </div>
             )}
 
-            <div className="border rounded-2xl p-4 bg-white shadow-sm">
+            <div className="border rounded-2xl p-4 bg-white shadow-xs">
                 <div className="flex justify-between items-center mb-4">
                     <h3 className="text-sm font-medium">
                         Payment History ({filteredPayments.length} {filteredPayments.length === 1 ? 'payment' : 'payments'})

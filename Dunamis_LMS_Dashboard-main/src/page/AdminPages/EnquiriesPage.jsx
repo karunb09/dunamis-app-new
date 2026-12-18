@@ -150,7 +150,7 @@ const EnquiriesPage = () => {
                         placeholder="Search by name…"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                        className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                     />
                 </div>
 
@@ -200,7 +200,7 @@ const EnquiriesPage = () => {
 
             {/* Filter modal */}
             {filterOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm motion-safe:animate-fade-in">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs motion-safe:animate-fade-in">
                     <div className="relative w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl motion-safe:animate-modal-in">
                         <button
                             type="button"
@@ -217,7 +217,7 @@ const EnquiriesPage = () => {
                             <select
                                 value={statusFilter}
                                 onChange={(e) => setStatusFilter(e.target.value)}
-                                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                             >
                                 <option value="">All Status</option>
                                 {FILTER_OPTIONS.map((opt) => (
@@ -364,7 +364,7 @@ const EnquiriesPage = () => {
                             <select
                                 value={assignTo}
                                 onChange={(e) => setAssignTo(e.target.value)}
-                                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                             >
                                 <option value="">Select admin</option>
                                 {admins?.map((admin) => (
@@ -382,7 +382,7 @@ const EnquiriesPage = () => {
                                 onChange={(e) => setResponse(e.target.value)}
                                 rows={4}
                                 placeholder="Enter your response here"
-                                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                             />
                         </div>
 

@@ -57,13 +57,13 @@ const BranchCard = ({ branch, selected, onSelect, onView, onEdit, onDelete }) =>
                     alt={branch.branchName || "Branch"}
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/55 via-black/10 to-transparent" />
 
                 <input
                     type="checkbox"
                     checked={selected}
                     onChange={onSelect}
-                    className="absolute left-4 top-4 z-10 h-4 w-4 cursor-pointer rounded border-white/60 accent-orange-500"
+                    className="absolute left-4 top-4 z-10 h-4 w-4 cursor-pointer rounded-sm border-white/60 accent-orange-500"
                     aria-label={`Select ${branch.branchName || "branch"}`}
                 />
 
@@ -72,7 +72,7 @@ const BranchCard = ({ branch, selected, onSelect, onView, onEdit, onDelete }) =>
                         type="button"
                         onClick={() => setMenuOpen((o) => !o)}
                         aria-label="More actions"
-                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-slate-600 shadow-sm transition hover:bg-white hover:text-slate-900"
+                        className="flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-slate-600 shadow-xs transition hover:bg-white hover:text-slate-900"
                     >
                         <FiMoreVertical size={16} />
                     </button>
@@ -279,7 +279,7 @@ const OfflineCentersPage = () => {
                         placeholder="Search branches…"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                        className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                     />
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -335,7 +335,7 @@ const OfflineCentersPage = () => {
 
             {/* Filter modal */}
             {filterOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm motion-safe:animate-fade-in">
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs motion-safe:animate-fade-in">
                     <div className="relative w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl motion-safe:animate-modal-in">
                         <button
                             type="button"
@@ -352,7 +352,7 @@ const OfflineCentersPage = () => {
                             <select
                                 value={filters.city}
                                 onChange={(e) => setFilters({ ...filters, city: e.target.value })}
-                                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                             >
                                 <option value="">All Cities</option>
                                 {uniqueCities.map((city) => (

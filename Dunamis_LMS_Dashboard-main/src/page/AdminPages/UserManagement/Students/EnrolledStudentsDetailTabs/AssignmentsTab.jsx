@@ -48,7 +48,7 @@ const AssignmentsTab = ({ student }) => {
                 return (
                     <div
                         key={assignment._id}
-                        className="bg-white border border-gray-200 rounded-xl p-4 hover:shadow-sm transition-shadow"
+                        className="bg-white border border-gray-200 rounded-xl p-4 hover:shadow-xs transition-shadow"
                     >
                         <div className="flex items-start justify-between">
                             <div className="flex-1">
@@ -71,7 +71,7 @@ const AssignmentsTab = ({ student }) => {
 
                                 {/* Category badge with dynamic color */}
                                 <div
-                                    className="flex items-center gap-1 mb-2 text-xs rounded w-fit px-2 py-0.5"
+                                    className="flex items-center gap-1 mb-2 text-xs rounded-sm w-fit px-2 py-0.5"
                                     style={{
                                         backgroundColor: categoryBgColor,
                                         color: categoryColor

@@ -89,7 +89,7 @@ const SessionTimeout = () => {
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[100] flex items-end justify-center bg-slate-950/50 p-4 backdrop-blur-sm motion-safe:animate-fade-in sm:items-center">
+    <div className="fixed inset-0 z-100 flex items-end justify-center bg-slate-950/50 p-4 backdrop-blur-xs motion-safe:animate-fade-in sm:items-center">
       <div
         role="alertdialog"
         aria-modal="true"
@@ -117,7 +117,7 @@ const SessionTimeout = () => {
             type="button"
             onClick={stay}
             disabled={extending}
-            className="min-h-12 w-full rounded-2xl bg-[#FF6B35] text-sm font-semibold text-white transition hover:bg-[#fd5a1f] focus:outline-none focus:ring-2 focus:ring-orange-200 active:scale-[0.97] disabled:opacity-70"
+            className="min-h-12 w-full rounded-2xl bg-[#FF6B35] text-sm font-semibold text-white transition hover:bg-[#fd5a1f] focus:outline-hidden focus:ring-2 focus:ring-orange-200 active:scale-[0.97] disabled:opacity-70"
           >
             {extending ? "One moment…" : "Stay signed in"}
           </button>

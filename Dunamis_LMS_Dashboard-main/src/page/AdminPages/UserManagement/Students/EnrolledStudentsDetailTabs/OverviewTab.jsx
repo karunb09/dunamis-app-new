@@ -11,7 +11,7 @@ import { getStoredUser } from "../../../../../utils/authSession";
 import { hasPermission } from "../../../../../utils/permissions";
 
 const Panel = ({ icon, title, children, className = "" }) => (
-    <div className={`rounded-2xl border border-slate-100 bg-white p-5 shadow-sm ${className}`}>
+    <div className={`rounded-2xl border border-slate-100 bg-white p-5 shadow-xs ${className}`}>
         <div className="mb-4 flex items-center gap-2.5">
             <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-orange-50 text-[#FF6B35]">
                 {icon}

@@ -107,7 +107,7 @@ const CenterDetailsPage = () => {
             <h1 className="text-2xl font-medium leading-snug mb-3 text-gray-900">
               {branchName}
             </h1>
-            <p className="text-gray-700 text-sm leading-relaxed max-w-3xl break-words">
+            <p className="text-gray-700 text-sm leading-relaxed max-w-3xl wrap-break-word">
               {branchManager?.name?.firstName} {branchManager?.name?.lastName}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -127,7 +127,7 @@ const CenterDetailsPage = () => {
               )}
             </div>
             <button
-              className="mt-4 px-5 py-2 bg-gray-700 text-white rounded-xl text-sm font-medium shadow hover:bg-gray-800 transition"
+              className="mt-4 px-5 py-2 bg-gray-700 text-white rounded-xl text-sm font-medium shadow-sm hover:bg-gray-800 transition"
               onClick={() => toast.success("Viewing all courses")}
             >
               View All Courses
@@ -167,7 +167,7 @@ const CenterDetailsPage = () => {
             value: branchCapacity,
           },
         ].map(({ icon, title, value }, idx) => (
-          <div key={idx} className="p-4 bg-gray-50 rounded-xl shadow-sm hover:shadow transition">
+          <div key={idx} className="p-4 bg-gray-50 rounded-xl shadow-xs hover:shadow-sm transition">
             <h4 className="font-semibold mb-1 flex items-center gap-2 text-gray-700 text-sm">
               {icon} {title}
             </h4>
@@ -183,7 +183,7 @@ const CenterDetailsPage = () => {
         </div>
         <div className="flex items-center gap-3">
           <FaEnvelope className="text-gray-700 w-5 h-5" />
-          <span className="text-black font-medium break-words">{branchAdminEmail || "N/A"}</span>
+          <span className="text-black font-medium wrap-break-word">{branchAdminEmail || "N/A"}</span>
         </div>
       </div>
 
@@ -194,7 +194,7 @@ const CenterDetailsPage = () => {
             facilities.map((f, i) => (
               <span
                 key={i}
-                className="flex items-center gap-2 px-3 py-1.5 bg-gray-100 text-black rounded-xl font-normal shadow-sm text-sm"
+                className="flex items-center gap-2 px-3 py-1.5 bg-gray-100 text-black rounded-xl font-normal shadow-xs text-sm"
               >
                 {facilityIcons[f]} {f}
               </span>
@@ -280,7 +280,7 @@ const CenterDetailsPage = () => {
                   </div>
 
                   <button
-                    className="mt-4 px-5 py-2 w-full bg-gray-700 text-white rounded-xl font-medium shadow hover:bg-gray-800 transition"
+                    className="mt-4 px-5 py-2 w-full bg-gray-700 text-white rounded-xl font-medium shadow-sm hover:bg-gray-800 transition"
                     onClick={() => navigate(`/course/${course._id}`)}
                   >
                     View Details

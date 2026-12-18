@@ -113,7 +113,7 @@ const FeedbackInput = ({ value = "", saving = false, onCommit }) => {
       onChange={(e) => setDraft(e.target.value)}
       onBlur={commit}
       placeholder="How did the demo go? What should the team know before calling?"
-      className="w-full resize-y rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none transition-colors focus:border-orange-400 focus:ring-2 focus:ring-orange-100 disabled:opacity-50"
+      className="w-full resize-y rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-hidden transition-colors focus:border-orange-400 focus:ring-2 focus:ring-orange-100 disabled:opacity-50"
     />
   );
 };
@@ -184,7 +184,7 @@ const DemoBookingsPanel = ({
   );
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+    <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
       <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.24em] text-orange-500">
@@ -284,7 +284,7 @@ const DemoBookingsPanel = ({
             return (
               <article
                 key={booking?._id || booking?.id}
-                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition hover:border-orange-200 hover:shadow-md"
+                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-orange-200 hover:shadow-md"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
@@ -363,7 +363,7 @@ const DemoBookingsPanel = ({
                       value={booking?.demoStatus || "Booked"}
                       disabled={updatingId === bookingId}
                       onChange={(e) => onUpdateStatus(bookingId, e.target.value)}
-                      className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none transition-colors focus:border-orange-400 disabled:opacity-50"
+                      className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-hidden transition-colors focus:border-orange-400 disabled:opacity-50"
                     >
                       {DEMO_STATUS_OPTIONS.map((option) => (
                         <option key={option} value={option}>

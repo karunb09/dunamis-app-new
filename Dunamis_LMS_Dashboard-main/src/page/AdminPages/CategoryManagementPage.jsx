@@ -157,7 +157,7 @@ const CategoryManagement = () => {
 
   return (
     <div className="p-4 md:p-6 bg-[#f6f3ee] min-h-screen">
-      <div className="mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#181512] via-[#3d3026] to-[#8b5e34] p-6 text-white shadow-lg">
+      <div className="mb-6 overflow-hidden rounded-3xl bg-linear-to-br from-[#181512] via-[#3d3026] to-[#8b5e34] p-6 text-white shadow-lg">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.28em] text-orange-200">
@@ -201,7 +201,7 @@ const CategoryManagement = () => {
             placeholder="Search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 gap-1 rounded-2xl border focus:outline-none focus:ring-2 focus:ring-black"
+            className="w-full pl-10 pr-4 py-2 gap-1 rounded-2xl border focus:outline-hidden focus:ring-2 focus:ring-black"
           />
           <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
         </div>
@@ -244,7 +244,7 @@ const CategoryManagement = () => {
 
           {/* Filter Modal */}
           {filterOpen && (
-            <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-40 px-3 py-4 backdrop-blur-sm sm:items-center sm:px-4 motion-safe:animate-fade-in">
+            <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-40 px-3 py-4 backdrop-blur-xs sm:items-center sm:px-4 motion-safe:animate-fade-in">
               <div className="relative my-auto max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-lg bg-white p-4 sm:p-6 motion-safe:animate-modal-in">
                 <button
                   onClick={() => setFilterOpen(false)}
@@ -252,14 +252,14 @@ const CategoryManagement = () => {
                 >
                   <FiX />
                 </button>
-                <h2 className="text-xl [font-weight:300] mb-4">Filter Categories</h2>
+                <h2 className="text-xl font-light mb-4">Filter Categories</h2>
 
                 {/* Status Filter */}
                 <label className="block mb-2 font-medium">Status</label>
                 <select
                   value={filters.status || ""}
                   onChange={(e) => onFilterChange("status", e.target.value)}
-                  className="w-full mb-4 border rounded px-3 py-2"
+                  className="w-full mb-4 border rounded-sm px-3 py-2"
                 >
                   <option value="">All</option>
                   <option value="published">Active</option>
@@ -271,7 +271,7 @@ const CategoryManagement = () => {
                 <select
                   value={filters.subcategory || ""}
                   onChange={(e) => onFilterChange("subcategory", e.target.value)}
-                  className="w-full mb-4 border rounded px-3 py-2"
+                  className="w-full mb-4 border rounded-sm px-3 py-2"
                 >
                   <option value="">All</option>
                   {allSubcategories.map((sub, idx) => (
@@ -285,14 +285,14 @@ const CategoryManagement = () => {
                   type="date"
                   value={filters.dateFrom || ""}
                   onChange={(e) => onFilterChange("dateFrom", e.target.value)}
-                  className="w-full mb-4 border rounded px-3 py-2"
+                  className="w-full mb-4 border rounded-sm px-3 py-2"
                 />
                 <label className="block mb-2 font-medium">Created To</label>
                 <input
                   type="date"
                   value={filters.dateTo || ""}
                   onChange={(e) => onFilterChange("dateTo", e.target.value)}
-                  className="w-full mb-4 border rounded px-3 py-2"
+                  className="w-full mb-4 border rounded-sm px-3 py-2"
                 />
 
                 {/* Buttons */}
@@ -334,7 +334,7 @@ const CategoryManagement = () => {
             <div
               key={category._id}
               onClick={() => handleEdit(category)}
-              className="group relative cursor-pointer overflow-hidden rounded-3xl border border-orange-100 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl"
+              className="group relative cursor-pointer overflow-hidden rounded-3xl border border-orange-100 bg-white p-5 shadow-xs transition duration-200 hover:-translate-y-1 hover:shadow-xl"
             >
               <div
                 className="absolute inset-x-0 top-0 h-1.5"

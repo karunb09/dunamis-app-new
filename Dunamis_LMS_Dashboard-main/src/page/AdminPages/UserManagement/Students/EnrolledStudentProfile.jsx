@@ -69,7 +69,7 @@ const StudentProfile = () => {
 
   return (
     <div className="min-w-0 space-y-6 p-4 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3 rounded-[30px] border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+      <div className="flex flex-wrap items-start justify-between gap-3 rounded-[30px] border border-slate-200 bg-white p-4 shadow-xs sm:p-6">
         <div className="flex min-w-0 items-center gap-4">
           {profileImage ? (
             <img
@@ -78,7 +78,7 @@ const StudentProfile = () => {
               className="h-14 w-14 shrink-0 rounded-full object-cover sm:h-16 sm:w-16"
             />
           ) : (
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#FFD9C7] to-[#FFF1EB] text-lg font-semibold text-[#FF6B35] sm:h-16 sm:w-16">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-[#FFD9C7] to-[#FFF1EB] text-lg font-semibold text-[#FF6B35] sm:h-16 sm:w-16">
               {initials}
             </div>
           )}
@@ -120,7 +120,7 @@ const StudentProfile = () => {
         ].map(({ icon: Icon, tone, label, value }) => (
           <div
             key={label}
-            className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-3 text-center shadow-sm sm:flex-row sm:gap-3 sm:p-4 sm:text-left"
+            className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border border-slate-200 bg-white p-3 text-center shadow-xs sm:flex-row sm:gap-3 sm:p-4 sm:text-left"
           >
             <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${tone}`}>
               <Icon className="text-base sm:text-lg" />

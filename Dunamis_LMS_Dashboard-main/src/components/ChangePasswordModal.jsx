@@ -100,7 +100,7 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
     if (!isOpen) return null;
 
     return (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-3 py-4 backdrop-blur-sm sm:items-center sm:px-4 motion-safe:animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-3 py-4 backdrop-blur-xs sm:items-center sm:px-4 motion-safe:animate-fade-in">
             <div className="my-auto max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-gray-200 bg-white shadow-xl motion-safe:animate-modal-in">
                 {/* Header */}
                 <div className="px-6 py-4 border-b border-gray-200 flex justify-between items-center">
@@ -131,7 +131,7 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
                                 name="oldPassword"
                                 value={formData.oldPassword}
                                 onChange={handleChange}
-                                className={`w-full px-3 py-2.5 pr-10 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white ${errors.oldPassword ? "border-red-500" : "border-gray-300"
+                                className={`w-full px-3 py-2.5 pr-10 border rounded-2xl text-sm focus:outline-hidden focus:ring-2 focus:ring-gray-900 bg-white ${errors.oldPassword ? "border-red-500" : "border-gray-300"
                                     }`}
                                 placeholder="Enter current password"
                             />
@@ -163,7 +163,7 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
                                 name="newPassword"
                                 value={formData.newPassword}
                                 onChange={handleChange}
-                                className={`w-full px-3 py-2.5 pr-10 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white ${errors.newPassword ? "border-red-500" : "border-gray-300"
+                                className={`w-full px-3 py-2.5 pr-10 border rounded-2xl text-sm focus:outline-hidden focus:ring-2 focus:ring-gray-900 bg-white ${errors.newPassword ? "border-red-500" : "border-gray-300"
                                     }`}
                                 placeholder="Enter new password"
                             />
@@ -198,7 +198,7 @@ const ChangePasswordModal = ({ isOpen, onClose }) => {
                                 name="confirmPassword"
                                 value={formData.confirmPassword}
                                 onChange={handleChange}
-                                className={`w-full px-3 py-2.5 pr-10 border rounded-2xl text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 bg-white ${errors.confirmPassword ? "border-red-500" : "border-gray-300"
+                                className={`w-full px-3 py-2.5 pr-10 border rounded-2xl text-sm focus:outline-hidden focus:ring-2 focus:ring-gray-900 bg-white ${errors.confirmPassword ? "border-red-500" : "border-gray-300"
                                     }`}
                                 placeholder="Confirm new password"
                             />

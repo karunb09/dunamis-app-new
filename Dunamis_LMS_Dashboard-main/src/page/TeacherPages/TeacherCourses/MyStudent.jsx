@@ -119,7 +119,7 @@ const MyStudent = () => {
                 placeholder="Search students…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
               />
             </div>
 
@@ -190,7 +190,7 @@ const MyStudent = () => {
                   key={s.id}
                   type="button"
                   onClick={() => handleStudentClick(s)}
-                  className="rounded-[24px] border border-slate-200 bg-white p-4 text-left transition hover:shadow-sm"
+                  className="rounded-[24px] border border-slate-200 bg-white p-4 text-left transition hover:shadow-xs"
                 >
                   <div className="mb-3 flex items-center gap-3">
                     <img
@@ -289,7 +289,7 @@ const MyStudent = () => {
                     key={s.id}
                     type="button"
                     onClick={() => handleStudentClick(s)}
-                    className="rounded-[24px] border border-amber-100 bg-amber-50 p-4 text-left transition hover:shadow-sm"
+                    className="rounded-[24px] border border-amber-100 bg-amber-50 p-4 text-left transition hover:shadow-xs"
                   >
                     <div className="mb-2 flex items-center gap-3">
                       <img loading="lazy" decoding="async" src={s.avatar} alt={s.name} className="h-10 w-10 rounded-full border border-slate-200 object-cover object-top" />

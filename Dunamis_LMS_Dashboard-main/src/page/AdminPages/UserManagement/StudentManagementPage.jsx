@@ -52,7 +52,7 @@ const StudentManagementPage = () => {
                 {canManualEnroll && (
                     <button
                         onClick={() => setEnrollModalOpen(true)}
-                        className="w-full shrink-0 rounded-2xl bg-[#FF6B35] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#fd5a1f] focus:outline-none focus:ring-2 focus:ring-orange-300 sm:w-auto"
+                        className="w-full shrink-0 rounded-2xl bg-[#FF6B35] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#fd5a1f] focus:outline-hidden focus:ring-2 focus:ring-orange-300 sm:w-auto"
                     >
                         + Manual Enroll
                     </button>

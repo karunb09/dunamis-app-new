@@ -196,7 +196,7 @@ const TodayPanel = () => {
           )}
         </OpenVisitCard>
       ) : (
-        <div className="rounded-[30px] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+        <div className="rounded-[30px] border border-slate-200 bg-white p-5 shadow-xs sm:p-6">
           <p className="text-xs font-semibold uppercase tracking-widest text-orange-500">Not checked in</p>
           <h2 className="mt-1 text-xl font-bold text-slate-900">Where are you checking in?</h2>
           <p className="mt-1 text-sm text-slate-500">
@@ -220,7 +220,7 @@ const TodayPanel = () => {
             type="button"
             onClick={handleCheckIn}
             disabled={!branch || busy}
-            className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF6B35] px-5 py-4 text-base font-semibold text-white shadow-sm transition hover:bg-[#fd5a1f] active:scale-[0.97] disabled:opacity-60 sm:w-auto"
+            className="mt-5 flex w-full items-center justify-center gap-2 rounded-2xl bg-[#FF6B35] px-5 py-4 text-base font-semibold text-white shadow-xs transition hover:bg-[#fd5a1f] active:scale-[0.97] disabled:opacity-60 sm:w-auto"
           >
             <FiLogIn />
             {checkInMutation.isPending

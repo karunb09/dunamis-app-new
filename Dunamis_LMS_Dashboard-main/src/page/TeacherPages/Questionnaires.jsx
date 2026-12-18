@@ -21,7 +21,7 @@ import {
 } from "../../hooks/useQuestionnaires";
 
 const inputClass =
-  "w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100";
+  "w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100";
 
 const blankQuestion = () => ({ prompt: "", type: "fill_blank", options: [], required: false });
 
@@ -272,7 +272,7 @@ const Builder = ({ initial, onClose }) => {
                   options: e.target.value === "checkbox" && !q.options.length ? [""] : q.options,
                 })
               }
-              className="rounded-2xl border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-orange-400 focus:outline-none"
+              className="rounded-2xl border border-slate-200 bg-white px-3 py-1.5 text-xs focus:border-orange-400 focus:outline-hidden"
             >
               <option value="fill_blank">Fill in the blank</option>
               <option value="checkbox">Checkboxes</option>
@@ -316,7 +316,7 @@ const Builder = ({ initial, onClose }) => {
             <div className="space-y-2 pl-4">
               {q.options.map((option, optionIndex) => (
                 <div key={optionIndex} className="flex items-center gap-2">
-                  <span className="h-3.5 w-3.5 shrink-0 rounded border border-slate-300" />
+                  <span className="h-3.5 w-3.5 shrink-0 rounded-sm border border-slate-300" />
                   <input
                     value={option}
                     onChange={(e) =>
@@ -326,7 +326,7 @@ const Builder = ({ initial, onClose }) => {
                     }
                     placeholder={`Option ${optionIndex + 1}`}
                     maxLength={200}
-                    className="flex-1 rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-orange-400 focus:outline-none"
+                    className="flex-1 rounded-xl border border-slate-200 px-3 py-1.5 text-sm focus:border-orange-400 focus:outline-hidden"
                   />
                   <button
                     type="button"

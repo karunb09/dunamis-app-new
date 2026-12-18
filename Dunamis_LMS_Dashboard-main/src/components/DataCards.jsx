@@ -91,7 +91,7 @@ const DataCards = ({
                                         onItemsPerPageChange(Number(e.target.value));
                                         setCurrentPage(1);
                                     }}
-                                    className="rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-600 focus:border-orange-400 focus:outline-none"
+                                    className="rounded-xl border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-600 focus:border-orange-400 focus:outline-hidden"
                                 >
                                     {itemsPerPageOptions.map((n) => (
                                         <option key={n} value={n}>{n}</option>
@@ -105,7 +105,7 @@ const DataCards = ({
                                     type="checkbox"
                                     checked={isAllSelected}
                                     onChange={handleSelectAll}
-                                    className="h-4 w-4 cursor-pointer rounded border-slate-200 accent-orange-500 focus:ring-orange-300"
+                                    className="h-4 w-4 cursor-pointer rounded-sm border-slate-200 accent-orange-500 focus:ring-orange-300"
                                 />
                                 <span className="text-xs font-medium text-slate-500">
                                     Select all ({data.length})

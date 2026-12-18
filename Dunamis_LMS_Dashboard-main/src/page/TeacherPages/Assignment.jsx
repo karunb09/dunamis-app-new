@@ -11,7 +11,7 @@ import { sessionStateKey } from "../../utils/authSession";
 const Tabs = ["All", "Pending", "Reviewed", "Overdue", "Reminders"];
 
 const inputClass =
-  "w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100";
+  "w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100";
 
 function Assignments() {
   const dispatch = useDispatch();
@@ -189,7 +189,7 @@ function Assignments() {
             placeholder="Search assignments..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-8 pr-3 py-2 border rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-gray-200"
+            className="w-full pl-8 pr-3 py-2 border rounded-full text-sm focus:outline-hidden focus:ring-2 focus:ring-gray-200"
           />
           <svg
             className="absolute left-2 top-2.5 w-4 h-4 text-gray-600"
@@ -322,7 +322,7 @@ function Assignments() {
       )}
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-50 px-3 py-4 backdrop-blur-sm sm:items-center sm:px-4 motion-safe:animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-50 px-3 py-4 backdrop-blur-xs sm:items-center sm:px-4 motion-safe:animate-fade-in">
           <div className="relative my-auto max-h-[calc(100vh-2rem)] w-full max-w-lg overflow-y-auto rounded-xl bg-white p-4 shadow-lg sm:p-6 motion-safe:animate-modal-in">
             <button
               onClick={() => setShowModal(false)}
@@ -641,7 +641,7 @@ function ReviewAssignment({ assignment, student, onCancel, onSubmit }) {
           placeholder="Enter rating (1-5)"
           value={grade}
           onChange={(e) => setGrade(e.target.value)}
-          className="w-full border rounded-lg p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full border rounded-lg p-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
         />
       </div>
 
@@ -653,7 +653,7 @@ function ReviewAssignment({ assignment, student, onCancel, onSubmit }) {
           placeholder="Enter your feedback here..."
           value={feedback}
           onChange={(e) => setFeedback(e.target.value)}
-          className="w-full border rounded-lg p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="w-full border rounded-lg p-2 text-sm focus:outline-hidden focus:ring-2 focus:ring-blue-500"
           rows="4"
         />
       </div>
@@ -823,7 +823,7 @@ function SendReminderModal({ assignment, student, onCancel, onSend }) {
           placeholder="Enter a reminder message for the student..."
           value={message}
           onChange={(e) => setMessage(e.target.value)}
-          className="w-full border rounded-lg p-3 text-sm focus:outline-none focus:ring-2 focus:ring-red-500"
+          className="w-full border rounded-lg p-3 text-sm focus:outline-hidden focus:ring-2 focus:ring-red-500"
           rows="4"
         />
       </div>

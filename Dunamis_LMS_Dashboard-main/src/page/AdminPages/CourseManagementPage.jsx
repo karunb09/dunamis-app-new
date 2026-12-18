@@ -250,7 +250,7 @@ const CourseManagement = () => {
 
     return (
         <div className="p-4 md:p-6 bg-[#f7f4ef] min-h-screen">
-            <div className="mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#111827] via-[#213547] to-[#b45309] p-6 text-white shadow-lg">
+            <div className="mb-6 overflow-hidden rounded-3xl bg-linear-to-br from-[#111827] via-[#213547] to-[#b45309] p-6 text-white shadow-lg">
                 <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
                     <div>
                         <p className="text-xs font-semibold uppercase tracking-[0.28em] text-orange-200">
@@ -297,7 +297,7 @@ const CourseManagement = () => {
                         placeholder="Search courses"
                         value={searchTerm}
                         onChange={e => onSearchChange(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 gap-1 rounded-2xl border focus:outline-none focus:ring-2 focus:ring-black"
+                        className="w-full pl-10 pr-4 py-2 gap-1 rounded-2xl border focus:outline-hidden focus:ring-2 focus:ring-black"
                     />
                     <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
                 </div>
@@ -306,14 +306,14 @@ const CourseManagement = () => {
                 <div className="flex flex-wrap items-center gap-2">
                     <button
                         onClick={() => setIsGridView(true)}
-                        className={`p-2 border rounded ${isGridView ? 'bg-gray-200' : ''}`}
+                        className={`p-2 border rounded-sm ${isGridView ? 'bg-gray-200' : ''}`}
                         title="Grid View"
                     >
                         <FaTh />
                     </button>
                     <button
                         onClick={() => setIsGridView(false)}
-                        className={`p-2 border rounded ${!isGridView ? 'bg-gray-200' : ''}`}
+                        className={`p-2 border rounded-sm ${!isGridView ? 'bg-gray-200' : ''}`}
                         title="List View"
                     >
                         <FaList />
@@ -375,7 +375,7 @@ const CourseManagement = () => {
 
                     {/* Filter Modal */}
                     {filterOpen && (
-                        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-40 px-3 py-4 backdrop-blur-sm sm:items-center sm:px-4 motion-safe:animate-fade-in">
+                        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-40 px-3 py-4 backdrop-blur-xs sm:items-center sm:px-4 motion-safe:animate-fade-in">
                             <div className="relative my-auto max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-lg bg-white p-4 sm:p-6 motion-safe:animate-modal-in">
                                 {/* Close button */}
                                 <button
@@ -393,7 +393,7 @@ const CourseManagement = () => {
                                 <select
                                     value={filters.category}
                                     onChange={e => onFilterChange('category', e.target.value)}
-                                    className="w-full mb-4 border rounded px-3 py-2"
+                                    className="w-full mb-4 border rounded-sm px-3 py-2"
                                 >
                                     <option value="">All Categories</option>
                                     {categories.map(cat => (
@@ -406,7 +406,7 @@ const CourseManagement = () => {
                                 <select
                                     value={filters.level}
                                     onChange={e => onFilterChange('level', e.target.value)}
-                                    className="w-full mb-4 border rounded px-3 py-2"
+                                    className="w-full mb-4 border rounded-sm px-3 py-2"
                                 >
                                     <option value="">All Levels</option>
                                     {levels.map(level => (
@@ -419,7 +419,7 @@ const CourseManagement = () => {
                                 <select
                                     value={filters.mode}
                                     onChange={e => onFilterChange('mode', e.target.value)}
-                                    className="w-full mb-4 border rounded px-3 py-2"
+                                    className="w-full mb-4 border rounded-sm px-3 py-2"
                                 >
                                     <option value="">All Modes</option>
                                     {modes.map(mode => (
@@ -432,7 +432,7 @@ const CourseManagement = () => {
                                 <select
                                     value={filters.status}
                                     onChange={e => onFilterChange('status', e.target.value)}
-                                    className="w-full mb-4 border rounded px-3 py-2"
+                                    className="w-full mb-4 border rounded-sm px-3 py-2"
                                 >
                                     <option value="">All Status</option>
                                     <option value="published">Published</option>
@@ -449,7 +449,7 @@ const CourseManagement = () => {
                                             placeholder="Min"
                                             value={filters.priceMin}
                                             onChange={e => onFilterChange('priceMin', e.target.value)}
-                                            className="w-1/2 border rounded px-3 py-2"
+                                            className="w-1/2 border rounded-sm px-3 py-2"
                                         />
                                         <input
                                             type="number"
@@ -457,7 +457,7 @@ const CourseManagement = () => {
                                             placeholder="Max"
                                             value={filters.priceMax}
                                             onChange={e => onFilterChange('priceMax', e.target.value)}
-                                            className="w-1/2 border rounded px-3 py-2"
+                                            className="w-1/2 border rounded-sm px-3 py-2"
                                         />
                                     </div>
                                 </div>
@@ -534,7 +534,7 @@ const CourseManagement = () => {
                 </>
             ) : (
                 <>
-                    <div className="relative mt-4 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+                    <div className="relative mt-4 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-xs">
                         <div className="overflow-x-auto">
                         <table className="min-w-[1120px] w-full text-left text-sm">
                             <thead className="bg-gray-100 text-gray-700 font-semibold">

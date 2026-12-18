@@ -117,7 +117,7 @@ const EditInstructorModal = ({ open, onClose, data, onSave, saving = false }) =>
                     <select
                         value={form.mode || "online"}
                         onChange={(e) => handleChange('mode', e.target.value)}
-                        className="w-full border rounded-2xl border-gray-300 rounded px-3 py-2"
+                        className="w-full border rounded-2xl border-gray-300 rounded-sm px-3 py-2"
                     >
                         <option value="online">Online</option>
                         <option value="offline">Offline</option>
@@ -175,14 +175,14 @@ const EditInstructorModal = ({ open, onClose, data, onSave, saving = false }) =>
                     <button
                         onClick={onClose}
                         disabled={saving}
-                        className="px-4 py-2 rounded-2xl bg-gray-200 text-gray-800 rounded hover:bg-gray-300"
+                        className="px-4 py-2 rounded-2xl bg-gray-200 text-gray-800 rounded-sm hover:bg-gray-300"
                     >
                         Cancel
                     </button>
                     <button
                         onClick={handleSubmit}
                         disabled={saving}
-                        className="px-4 py-2 rounded-2xl bg-blue-600 text-white rounded hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                        className="px-4 py-2 rounded-2xl bg-blue-600 text-white rounded-sm hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         {saving ? "Saving..." : "Save"}
                     </button>

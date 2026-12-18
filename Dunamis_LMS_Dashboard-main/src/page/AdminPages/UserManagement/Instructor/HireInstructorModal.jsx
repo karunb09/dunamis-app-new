@@ -4,7 +4,7 @@ import InstructorPlacementFields from "../../../../components/org/InstructorPlac
 import EmployeeUnitSelect from "../../../../components/org/EmployeeUnitSelect";
 
 const FIELD =
-  "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100";
+  "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100";
 
 const fullName = (name) =>
   typeof name === "object" ? `${name?.firstName || ""} ${name?.lastName || ""}`.trim() : name || "";
@@ -25,7 +25,7 @@ const HireInstructorModal = ({ application, submitting, onCancel, onConfirm }) =
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-sm sm:items-center motion-safe:animate-fade-in"
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 p-4 backdrop-blur-xs sm:items-center motion-safe:animate-fade-in"
       onClick={onCancel}
     >
       <div

@@ -124,7 +124,7 @@ const CourseMediaForm = ({
                         <img
                             src={previewUrl}
                             alt={file ? file.name : "Course image"}
-                            className="w-10 h-10 object-cover rounded mr-2"
+                            className="w-10 h-10 object-cover rounded-sm mr-2"
                             onError={(e) => {
                                 e.target.src = "https://via.placeholder.com/40?text=Error";
                             }}

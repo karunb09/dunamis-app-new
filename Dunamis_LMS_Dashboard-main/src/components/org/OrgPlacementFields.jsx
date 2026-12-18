@@ -23,7 +23,7 @@ const capitalize = (text) => text.charAt(0).toUpperCase() + text.slice(1);
 const idOf = (value) => String(value?._id || value || "");
 
 const FIELD =
-  "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100";
+  "w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100";
 
 const personName = (person) =>
   `${person.name?.firstName || ""} ${person.name?.lastName || ""}`.trim() || person.email;

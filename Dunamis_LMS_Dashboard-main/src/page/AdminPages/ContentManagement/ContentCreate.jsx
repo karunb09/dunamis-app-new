@@ -252,7 +252,7 @@ const ContentForm = () => {
 
   return (
     <div className="bg-[#F9F9F9] p-6">
-      <div className="bg-gray-200/50 p-6 rounded-lg shadow-sm">
+      <div className="bg-gray-200/50 p-6 rounded-lg shadow-xs">
         <h2 className="text-lg font-semibold mb-6">
           {id ? "Edit Content" : "Create New Content"}
         </h2>
@@ -317,7 +317,7 @@ const ContentForm = () => {
         </div>
       </div>
 
-      <div className="bg-gray-200/50 p-6 rounded-lg shadow-sm mt-5">
+      <div className="bg-gray-200/50 p-6 rounded-lg shadow-xs mt-5">
         <h3 className="text-lg font-semibold">Curriculum</h3>
 
         {curriculum.length > 0 &&

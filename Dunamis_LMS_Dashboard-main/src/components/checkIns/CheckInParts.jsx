@@ -152,7 +152,7 @@ export const BranchOption = ({ branch, fix, selected, onSelect, children }) => {
 };
 
 export const OpenVisitCard = ({ visit, note, footnote, onCheckOut, busy, children }) => (
-  <div className="relative overflow-hidden rounded-[30px] bg-gradient-to-br from-emerald-600 to-teal-500 p-6 text-white shadow-lg shadow-emerald-900/10 motion-safe:animate-fade-in-up">
+  <div className="relative overflow-hidden rounded-[30px] bg-linear-to-br from-emerald-600 to-teal-500 p-6 text-white shadow-lg shadow-emerald-900/10 motion-safe:animate-fade-in-up">
     <p className="text-xs font-semibold uppercase tracking-widest text-white/70">You're checked in</p>
     <h2 className="mt-1 text-2xl font-bold">{visit.branch.branchName}</h2>
     <p className="mt-1 text-sm text-white/85">
@@ -165,7 +165,7 @@ export const OpenVisitCard = ({ visit, note, footnote, onCheckOut, busy, childre
       type="button"
       onClick={onCheckOut}
       disabled={busy}
-      className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 py-4 text-base font-semibold text-emerald-700 shadow-sm transition hover:bg-emerald-50 active:scale-[0.97] disabled:opacity-60 sm:w-auto"
+      className="mt-6 flex w-full items-center justify-center gap-2 rounded-2xl bg-white px-5 py-4 text-base font-semibold text-emerald-700 shadow-xs transition hover:bg-emerald-50 active:scale-[0.97] disabled:opacity-60 sm:w-auto"
     >
       <FiLogOut />
       {busy ? "Checking out…" : "Check out"}

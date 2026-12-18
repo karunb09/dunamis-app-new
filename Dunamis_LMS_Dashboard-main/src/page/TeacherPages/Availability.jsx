@@ -889,7 +889,7 @@ const Availability = ({
     const selectedPair = getDayPairForDays(draftSlot.days);
 
     return (
-      <div className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
+      <div className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-xs">
         <div className="grid gap-4 xl:grid-cols-2">
           <div className="relative block" ref={dayPairDropdownRef}>
             <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
@@ -913,7 +913,7 @@ const Availability = ({
                         onClick={() => changeDayMode(mode.id)}
                         className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                           isActive
-                            ? "bg-white text-orange-700 shadow-sm ring-1 ring-orange-200"
+                            ? "bg-white text-orange-700 shadow-xs ring-1 ring-orange-200"
                             : "text-slate-500 hover:text-slate-700"
                         }`}
                       >
@@ -935,7 +935,7 @@ const Availability = ({
                         type="button"
                         aria-pressed={isChecked}
                         onClick={() => toggleCustomDay(day)}
-                        className={`min-w-[3.25rem] rounded-2xl border px-3 py-2.5 text-sm font-medium transition ${
+                        className={`min-w-13 rounded-2xl border px-3 py-2.5 text-sm font-medium transition ${
                           isChecked
                             ? "border-orange-300 bg-orange-50 text-orange-700"
                             : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
@@ -957,7 +957,7 @@ const Availability = ({
                 <button
                   type="button"
                   onClick={() => setDayPairDropdownOpen((prev) => !prev)}
-                  className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-slate-300"
+                  className="flex w-full items-center justify-between rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm outline-hidden transition focus:border-slate-300"
                 >
                   <span className={selectedPair ? "text-slate-700" : "text-slate-400"}>
                     {selectedPair ? selectedPair.label : "Select a day pair"}
@@ -1024,7 +1024,7 @@ const Availability = ({
                 <select
                   value={draftSlot.branchId}
                   onChange={(event) => updateDraft({ branchId: event.target.value })}
-                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-none transition focus:border-slate-300"
+                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700 outline-hidden transition focus:border-slate-300"
                 >
                   <option value="">Choose branch</option>
                   {branchOptions.map((branch) => (
@@ -1212,7 +1212,7 @@ const Availability = ({
         show={isSaving}
         label="Saving your schedule and rebuilding upcoming classes…"
       />
-      <section className="rounded-[32px] border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:p-8">
+      <section className="rounded-[32px] border border-slate-200 bg-white p-5 shadow-xs sm:p-6 lg:p-8">
         <h2 className="text-3xl font-semibold tracking-tight text-slate-950">{title}</h2>
         <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-500">{description}</p>
 
@@ -1242,7 +1242,7 @@ const Availability = ({
                     type="button"
                     onClick={() => setSelectedCourseId(course.id)}
                     className={`flex overflow-hidden rounded-[24px] border-2 text-left transition ${
-                      isSelected ? "border-orange-300 shadow-sm" : "border-slate-200 hover:border-slate-300"
+                      isSelected ? "border-orange-300 shadow-xs" : "border-slate-200 hover:border-slate-300"
                     }`}
                   >
                     <img
@@ -1274,7 +1274,7 @@ const Availability = ({
       </section>
 
       {selectedCourse && (
-      <section className="rounded-[32px] border border-slate-200 bg-white p-5 shadow-sm sm:p-6 lg:p-8">
+      <section className="rounded-[32px] border border-slate-200 bg-white p-5 shadow-xs sm:p-6 lg:p-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
           <div className="max-w-3xl">
             <p className="text-xs font-semibold uppercase tracking-widest text-orange-500">Schedule</p>
@@ -1387,7 +1387,7 @@ const Availability = ({
                             ? "border-amber-200 bg-amber-50/60"
                             : slot.isActive === false
                               ? "border-slate-200 bg-slate-50 opacity-70"
-                              : "border-slate-200 bg-white shadow-sm"
+                              : "border-slate-200 bg-white shadow-xs"
                         }`}
                       >
                         <div className="flex items-start justify-between gap-3">

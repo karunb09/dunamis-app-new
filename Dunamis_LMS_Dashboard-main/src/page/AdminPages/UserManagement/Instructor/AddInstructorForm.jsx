@@ -163,7 +163,7 @@ const AddInstructorForm = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto bg-gray-100 p-6 rounded-xl shadow">
+    <div className="max-w-7xl mx-auto bg-gray-100 p-6 rounded-xl shadow-sm">
       <BackButton className="mb-4" />
       <div className="flex items-center justify-between mb-6">
         <div>
@@ -185,7 +185,7 @@ const AddInstructorForm = () => {
                 name="firstName"
                 value={formData.firstName}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
                 placeholder="Enter first name"
                 required
               />
@@ -197,7 +197,7 @@ const AddInstructorForm = () => {
                 name="lastName"
                 value={formData.lastName}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
                 placeholder="Enter last name"
                 required
               />
@@ -208,7 +208,7 @@ const AddInstructorForm = () => {
                 name="gender"
                 value={formData.gender}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
               >
                 <option value="female">Female</option>
                 <option value="male">Male</option>
@@ -221,7 +221,7 @@ const AddInstructorForm = () => {
                 name="mode"
                 value={formData.mode}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
               >
                 <option value="online">Online</option>
                 <option value="offline">Offline</option>
@@ -233,7 +233,7 @@ const AddInstructorForm = () => {
               <EmployeeUnitSelect
                 value={formData.employeeUnit}
                 onChange={setEmployeeUnit}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
               />
               <p className="mt-1 text-xs text-gray-500">
                 The employee ID (e.g. {formData.employeeUnit}I001) is generated from this unit.
@@ -267,7 +267,7 @@ const AddInstructorForm = () => {
                 name="email"
                 value={formData.email}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
                 placeholder="Enter email address"
                 required
               />
@@ -279,7 +279,7 @@ const AddInstructorForm = () => {
                 name="mobileNo"
                 value={formData.mobileNo}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
                 placeholder="Enter 10-digit mobile number"
                 required
               />
@@ -293,7 +293,7 @@ const AddInstructorForm = () => {
                 name="readLanguage"
                 value={formData.readLanguage}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
                 placeholder="English, Hindi"
                 required
               />
@@ -307,7 +307,7 @@ const AddInstructorForm = () => {
                 name="speakLanguage"
                 value={formData.speakLanguage}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
                 placeholder="English, Hindi"
                 required
               />
@@ -337,7 +337,7 @@ const AddInstructorForm = () => {
                 name="currentState"
                 value={formData.currentState}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
                 placeholder="Enter state"
                 required
               />
@@ -349,7 +349,7 @@ const AddInstructorForm = () => {
                 name="currentCity"
                 value={formData.currentCity}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
                 placeholder="Enter city"
                 required
               />
@@ -360,7 +360,7 @@ const AddInstructorForm = () => {
                 name="currentAddress"
                 value={formData.currentAddress}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black min-h-28"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black min-h-28"
                 placeholder="Enter full address"
                 required
               />
@@ -380,7 +380,7 @@ const AddInstructorForm = () => {
                 name="areaOfExpertise"
                 value={formData.areaOfExpertise}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
                 placeholder="Carnatic Music"
                 required
               />
@@ -394,7 +394,7 @@ const AddInstructorForm = () => {
                 name="highestQualification"
                 value={formData.highestQualification}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
                 placeholder="Enter qualification"
                 required
               />
@@ -409,7 +409,7 @@ const AddInstructorForm = () => {
                 name="yearOfExperience"
                 value={formData.yearOfExperience}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
                 placeholder="Enter years of experience"
                 required
               />
@@ -421,7 +421,7 @@ const AddInstructorForm = () => {
                 name="specialization"
                 value={formData.specialization}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
                 placeholder="Optional specialization"
               />
             </div>
@@ -432,7 +432,7 @@ const AddInstructorForm = () => {
                 name="currentCTC"
                 value={formData.currentCTC}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
                 placeholder="Enter current CTC"
                 required
               />
@@ -444,7 +444,7 @@ const AddInstructorForm = () => {
                 name="expectedCTC"
                 value={formData.expectedCTC}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
                 placeholder="Enter expected CTC"
                 required
               />
@@ -459,7 +459,7 @@ const AddInstructorForm = () => {
                 value={formData.noticePeriod}
                 onChange={handleChange}
                 min={getTodayDateString()}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
                 required
               />
             </div>
@@ -469,7 +469,7 @@ const AddInstructorForm = () => {
                 name="availability"
                 value={formData.availability}
                 onChange={handleChange}
-                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-black"
+                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-black"
               >
                 <option value="Flexible">Flexible</option>
                 <option value="Week Days">Week Days</option>
