@@ -16,6 +16,10 @@ flock -w 300 9
 # must still build what a timed-out attempt already pulled.
 DEPLOYED_FILE=.git/deployed-head
 LAST_DEPLOYED=$(cat "$DEPLOYED_FILE" 2>/dev/null || git rev-parse HEAD)
+
+# npm 11 here drops the "libc" fields npm 10 writes, so each install leaves the lockfiles
+# modified and the next pull that changes them aborts. The committed lockfile is the source of truth.
+git checkout -- '*/package-lock.json'
 git pull origin main
 
 CHANGED=$(git diff "$LAST_DEPLOYED" HEAD --name-only 2>/dev/null) ||
