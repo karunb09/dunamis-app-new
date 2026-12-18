@@ -49,7 +49,7 @@ const CredentialModal = ({ instructor, password, employeeId, onClose }) => {
                         <label className="block text-sm font-semibold text-gray-700 mb-1">
                             Employee ID
                         </label>
-                        <p className="font-mono bg-gray-100 rounded px-3 py-2 select-all cursor-pointer">
+                        <p className="font-mono bg-gray-100 rounded-sm px-3 py-2 select-all cursor-pointer">
                             {employeeId}
                         </p>
                     </div>
@@ -66,7 +66,7 @@ const CredentialModal = ({ instructor, password, employeeId, onClose }) => {
                     <label className="block text-sm font-semibold text-gray-700 mb-1">
                         Password
                     </label>
-                    <p className="font-mono bg-gray-100 rounded px-3 py-2 select-all cursor-pointer">
+                    <p className="font-mono bg-gray-100 rounded-sm px-3 py-2 select-all cursor-pointer">
                         {password}
                     </p>
                 </div>
@@ -82,13 +82,13 @@ const CredentialModal = ({ instructor, password, employeeId, onClose }) => {
                 <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <button
                         onClick={handleCopy}
-                        className="px-4 py-2 border rounded hover:bg-gray-100"
+                        className="px-4 py-2 border rounded-sm hover:bg-gray-100"
                     >
                         Copy
                     </button>
                     <button
                         onClick={onClose}
-                        className="px-4 py-2 rounded text-white bg-black hover:bg-gray-800"
+                        className="px-4 py-2 rounded-sm text-white bg-black hover:bg-gray-800"
                     >
                         Done
                     </button>

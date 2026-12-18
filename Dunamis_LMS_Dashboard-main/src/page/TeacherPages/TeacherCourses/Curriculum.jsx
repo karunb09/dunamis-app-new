@@ -23,7 +23,7 @@ const Curriculum = ({ modules = [] }) => {
   };
 
   return (
-    <div className="bg-white rounded-lg p-4 shadow-sm">
+    <div className="bg-white rounded-lg p-4 shadow-xs">
       {/* Header */}
       <div className="flex justify-between items-center mb-4">
         <h3 className="text-lg font-semibold text-gray-900">Curriculum</h3>
@@ -45,7 +45,7 @@ const Curriculum = ({ modules = [] }) => {
             <div key={module._id || mIndex} className="mb-4 last:mb-0 p-2 rounded-lg border border-gray-200">
               <button
                 onClick={() => toggleModule(mIndex)}
-                className="w-full flex items-center py-2 text-left text-gray-900 font-medium hover:bg-gray-50 rounded transition"
+                className="w-full flex items-center py-2 text-left text-gray-900 font-medium hover:bg-gray-50 rounded-sm transition"
               >
                 <span className="mr-2 text-gray-600">
                   {expandedModules.includes(mIndex) ? (
@@ -54,7 +54,7 @@ const Curriculum = ({ modules = [] }) => {
                     <HiChevronRight className="w-6 h-6" />
                   )}
                 </span>
-                <span className="bg-yellow-100 text-gray-900 px-2 py-1 rounded mr-2">
+                <span className="bg-yellow-100 text-gray-900 px-2 py-1 rounded-sm mr-2">
                   <VscFileSubmodule />
                 </span>
                 <span className="flex-1">{module.title || `Module ${mIndex + 1}`}</span>
@@ -70,7 +70,7 @@ const Curriculum = ({ modules = [] }) => {
                       <div key={lesson._id || lIndex} className="mb-2 last:mb-0">
                         <button
                           onClick={() => toggleLesson(mIndex, lIndex)}
-                          className="w-full flex items-center py-2 text-left text-cyan-600 font-medium hover:bg-cyan-50 rounded transition"
+                          className="w-full flex items-center py-2 text-left text-cyan-600 font-medium hover:bg-cyan-50 rounded-sm transition"
                         >
                           <span className="mr-2 text-gray-600">
                             {expandedLessons.includes(`${mIndex}-${lIndex}`) ? (
@@ -79,7 +79,7 @@ const Curriculum = ({ modules = [] }) => {
                               <HiChevronRight className="w-5 h-5" />
                             )}
                           </span>
-                          <span className="bg-cyan-100 text-gray-900 px-2 py-1 rounded mr-2 text-sm">
+                          <span className="bg-cyan-100 text-gray-900 px-2 py-1 rounded-sm mr-2 text-sm">
                             <GoFileDirectory />
                           </span>
                           {lesson.title || `Lesson ${lIndex + 1}`}
@@ -89,9 +89,9 @@ const Curriculum = ({ modules = [] }) => {
                           <div className="pl-6 mt-2">
                             {lesson.topics && lesson.topics.length > 0 ? (
                               lesson.topics.map((topic, tIndex) => (
-                                <div key={topic._id || tIndex} className="mb-3 last:mb-0 p-2 bg-gray-50 rounded">
+                                <div key={topic._id || tIndex} className="mb-3 last:mb-0 p-2 bg-gray-50 rounded-sm">
                                   <div className="flex items-start text-gray-700">
-                                    <span className="bg-gray-200 text-gray-600 px-2 py-1 rounded mr-2 text-xs mt-0.5">
+                                    <span className="bg-gray-200 text-gray-600 px-2 py-1 rounded-sm mr-2 text-xs mt-0.5">
                                       <MdOutlineTopic />
                                     </span>
                                     <div className="flex-1">

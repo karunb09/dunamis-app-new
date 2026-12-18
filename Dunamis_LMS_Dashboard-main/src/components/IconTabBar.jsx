@@ -8,8 +8,8 @@ const IconTabBar = ({ tabs, activeTab, onChange, orientation = "horizontal" }) =
     const vertical = orientation === "vertical";
 
     const outerClass = vertical
-        ? "overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:overflow-x-visible md:w-60 md:shrink-0 md:rounded-2xl md:border md:border-slate-200 md:bg-white md:p-2.5 md:shadow-sm"
-        : "overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+        ? "overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden md:overflow-x-visible md:w-60 md:shrink-0 md:rounded-2xl md:border md:border-slate-200 md:bg-white md:p-2.5 md:shadow-xs"
+        : "overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden";
 
     const innerClass = vertical
         ? "flex min-w-max items-stretch gap-1 border-b border-slate-200 md:min-w-0 md:flex-col md:gap-0.5 md:border-b-0"
@@ -26,7 +26,7 @@ const IconTabBar = ({ tabs, activeTab, onChange, orientation = "horizontal" }) =
                             type="button"
                             onClick={() => onChange(id)}
                             aria-current={isActive ? "page" : undefined}
-                            className={`group relative flex shrink-0 items-center gap-2 px-4 py-3 text-sm font-medium outline-none ${
+                            className={`group relative flex shrink-0 items-center gap-2 px-4 py-3 text-sm font-medium outline-hidden ${
                                 vertical
                                     ? `md:w-full md:justify-start md:gap-2.5 md:rounded-xl md:px-3 md:py-2.5 ${
                                           isActive ? "md:bg-orange-50" : "md:hover:bg-slate-50"
@@ -61,7 +61,7 @@ const IconTabBar = ({ tabs, activeTab, onChange, orientation = "horizontal" }) =
                                         : ""
                                 } ${
                                     isActive
-                                        ? `scale-100 bg-gradient-to-r from-[#FF6B35] to-[#ff8c5f] opacity-100 ${vertical ? "md:bg-gradient-to-b" : ""}`
+                                        ? `scale-100 bg-linear-to-r from-[#FF6B35] to-[#ff8c5f] opacity-100 ${vertical ? "md:bg-linear-to-b" : ""}`
                                         : `scale-x-50 bg-slate-300 opacity-0 group-hover:opacity-40 ${vertical ? "md:scale-x-100 md:scale-y-50 md:group-hover:opacity-0" : ""}`
                                 }`}
                             />

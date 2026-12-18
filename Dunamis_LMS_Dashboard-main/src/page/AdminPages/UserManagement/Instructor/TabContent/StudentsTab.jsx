@@ -58,7 +58,7 @@ export default function StudentsTab({ instructor }) {
                 transformedStudents.map((s) => (
                     <div
                         key={s.id}
-                        className="bg-white rounded-xl shadow-sm p-5 border hover:shadow-md transition"
+                        className="bg-white rounded-xl shadow-xs p-5 border hover:shadow-md transition"
                     >
                         <div className="flex items-center gap-3 mb-3">
                             <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center font-semibold text-gray-700">
@@ -99,7 +99,7 @@ export default function StudentsTab({ instructor }) {
                     </div>
                 ))
             ) : (
-                <div className="col-span-full bg-white rounded-xl shadow-sm p-10 text-center border">
+                <div className="col-span-full bg-white rounded-xl shadow-xs p-10 text-center border">
                     <p className="text-gray-500">🚫 No students enrolled yet.</p>
                 </div>
             )}

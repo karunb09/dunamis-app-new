@@ -8,7 +8,7 @@ import { useRecordCashInstallment } from "../../../hooks/usePayments";
 import { formatInr } from "./financeFormat";
 
 const inputClass =
-  "w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100";
+  "w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100";
 
 const labelClass = "mb-1.5 block text-xs font-semibold text-slate-600";
 
@@ -122,7 +122,7 @@ const RecordCashModal = ({ open, due, onClose, onRecorded }) => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 px-3 py-6 backdrop-blur-sm sm:items-center motion-safe:animate-fade-in">
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/40 px-3 py-6 backdrop-blur-xs sm:items-center motion-safe:animate-fade-in">
       <form
         onSubmit={submit}
         className="relative my-auto w-full max-w-md rounded-3xl bg-white p-6 shadow-xl motion-safe:animate-modal-in"
@@ -147,7 +147,7 @@ const RecordCashModal = ({ open, due, onClose, onRecorded }) => {
               <p className="font-semibold text-slate-900">{studentName}</p>
               <p className="truncate text-xs text-slate-500">{due.student?.email || "—"}</p>
             </div>
-            <p className="flex-shrink-0 text-right text-lg font-bold text-slate-900">
+            <p className="shrink-0 text-right text-lg font-bold text-slate-900">
               {formatInr(collectAmount)}
               {discountAmount > 0 && (
                 <span className="block text-xs font-medium text-slate-400 line-through">

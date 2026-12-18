@@ -94,7 +94,7 @@ const BookingSelect = ({ value, options, saving, onChange }) => (
         disabled={saving}
         onChange={(e) => onChange(e.target.value)}
         onClick={(e) => e.stopPropagation()}
-        className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none transition-colors focus:border-orange-400 disabled:opacity-50"
+        className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-hidden transition-colors focus:border-orange-400 disabled:opacity-50"
     >
         {options.map((o) => (
             <option key={o} value={o}>{o}</option>
@@ -123,7 +123,7 @@ const BookingResponseInput = ({ value, saving, onCommit }) => {
             onBlur={commit}
             onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none transition-colors placeholder:text-slate-300 focus:border-orange-400 disabled:opacity-50"
+            className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-hidden transition-colors placeholder:text-slate-300 focus:border-orange-400 disabled:opacity-50"
         />
     );
 };
@@ -180,7 +180,7 @@ const BookingLinkField = ({ booking, saving, onCommit }) => {
                     }}
                     onBlur={commit}
                     onClick={(e) => e.stopPropagation()}
-                    className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none transition-colors placeholder:text-slate-300 focus:border-orange-400 disabled:opacity-50"
+                    className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-hidden transition-colors placeholder:text-slate-300 focus:border-orange-400 disabled:opacity-50"
                 />
                 {!savedLink && getBookingMode(booking) !== "offline" && isDemoUpcoming(booking) ? (
                     <span className="shrink-0 rounded-full bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-700 ring-1 ring-amber-100">
@@ -595,7 +595,7 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
                         placeholder="Search by learner, email, course, or instructor…"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                        className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                     />
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -686,7 +686,7 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
 
             {/* Filter modal */}
             {filterOpen && (
-                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4 motion-safe:animate-fade-in">
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-xs sm:items-center sm:p-4 motion-safe:animate-fade-in">
                     <div className="relative max-h-[85vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:max-w-sm sm:rounded-3xl motion-safe:animate-modal-in">
                         <button
                             type="button"
@@ -709,7 +709,7 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
                                     <select
                                         value={filters[key] || ""}
                                         onChange={(e) => setFilters((f) => ({ ...f, [key]: e.target.value }))}
-                                        className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                        className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                     >
                                         <option value="">All</option>
                                         {options.map((o) => <option key={o} value={o}>{o}</option>)}
@@ -721,7 +721,7 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
                                 <select
                                     value={filters.mode}
                                     onChange={(e) => setFilters((f) => ({ ...f, mode: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                 >
                                     <option value="">All</option>
                                     <option value="online">Online</option>
@@ -733,7 +733,7 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
                                 <select
                                     value={filters.feedback}
                                     onChange={(e) => setFilters((f) => ({ ...f, feedback: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                 >
                                     <option value="">All</option>
                                     <option value="followUpPending">Feedback received, follow-up pending</option>
@@ -747,7 +747,7 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
                                     type="date"
                                     value={filters.bookedFrom}
                                     onChange={(e) => setFilters((f) => ({ ...f, bookedFrom: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                 />
                             </div>
                             <div>
@@ -756,7 +756,7 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
                                     type="date"
                                     value={filters.bookedTo}
                                     onChange={(e) => setFilters((f) => ({ ...f, bookedTo: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                 />
                             </div>
                         </div>

@@ -109,7 +109,7 @@ export default function UpdatesPage() {
             value={search}
             onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             placeholder="Search updates..."
-            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
           />
         </div>
 
@@ -182,7 +182,7 @@ export default function UpdatesPage() {
           {paginated.map((u) => (
             <article
               key={u.id}
-              className="rounded-[24px] border border-slate-200 bg-white p-4 transition hover:shadow-sm"
+              className="rounded-[24px] border border-slate-200 bg-white p-4 transition hover:shadow-xs"
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex min-w-0 gap-3">
@@ -249,7 +249,7 @@ export default function UpdatesPage() {
       )}
 
       {filterOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center motion-safe:animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-xs sm:items-center motion-safe:animate-fade-in">
           <div className="w-full max-w-md rounded-t-[32px] bg-white p-6 sm:rounded-[32px] motion-safe:animate-modal-in">
             <div className="mb-5 flex items-center justify-between">
               <h2 className="text-lg font-semibold text-slate-900">Filter Updates</h2>
@@ -267,7 +267,7 @@ export default function UpdatesPage() {
                 <select
                   value={filters.status}
                   onChange={(e) => setFilters((p) => ({ ...p, status: e.target.value }))}
-                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
                 >
                   <option value="">All statuses</option>
                   {uniqueStatuses.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -279,7 +279,7 @@ export default function UpdatesPage() {
                 <select
                   value={filters.sentTo}
                   onChange={(e) => setFilters((p) => ({ ...p, sentTo: e.target.value }))}
-                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
                 >
                   <option value="">All recipients</option>
                   {uniqueSentTo.map((r) => <option key={r} value={r}>{r}</option>)}
@@ -293,7 +293,7 @@ export default function UpdatesPage() {
                     type="date"
                     value={filters.dateFrom}
                     onChange={(e) => setFilters((p) => ({ ...p, dateFrom: e.target.value }))}
-                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
                   />
                 </label>
                 <label className="block">
@@ -302,7 +302,7 @@ export default function UpdatesPage() {
                     type="date"
                     value={filters.dateTo}
                     onChange={(e) => setFilters((p) => ({ ...p, dateTo: e.target.value }))}
-                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
                   />
                 </label>
               </div>

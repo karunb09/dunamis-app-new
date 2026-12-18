@@ -124,7 +124,7 @@ const CourseCard = ({ course }) => {
 
     return (
         <div
-            className="group cursor-pointer relative overflow-hidden bg-white rounded-3xl border border-orange-100 shadow-sm w-full
+            className="group cursor-pointer relative overflow-hidden bg-white rounded-3xl border border-orange-100 shadow-xs w-full
         hover:-translate-y-1 hover:shadow-xl transition duration-300 ease-out-expo"
             onClick={handleCardClick}
         >
@@ -135,7 +135,7 @@ const CourseCard = ({ course }) => {
                     className="h-full w-full object-cover transition duration-700 ease-out-expo group-hover:scale-105"
                     draggable={false}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent" />
+                <div className="absolute inset-0 bg-linear-to-t from-black/60 via-black/10 to-transparent" />
                 <span className={`absolute bottom-4 left-4 text-xs font-semibold px-3 py-1 rounded-full select-none 
                     ${mode === 'online' ? 'bg-emerald-100 text-emerald-800'
                         : mode === 'offline' ? 'bg-orange-100 text-orange-800'

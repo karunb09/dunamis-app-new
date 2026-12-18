@@ -180,7 +180,7 @@ export default function ReassignEnrollmentModal({ enrollment, studentId, onClose
                 setChangeCourse(e.target.checked);
                 if (!e.target.checked) setSelectedCourseId(currentCourseId || "");
               }}
-              className="h-4 w-4 rounded border-gray-300 text-orange-500 focus:ring-orange-400"
+              className="h-4 w-4 rounded-sm border-gray-300 text-orange-500 focus:ring-orange-400"
             />
             Change course too (uncommon — leave off to only switch instructor)
           </label>
@@ -194,7 +194,7 @@ export default function ReassignEnrollmentModal({ enrollment, studentId, onClose
                 <select
                   value={selectedCourseId}
                   onChange={(e) => setSelectedCourseId(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-orange-400"
+                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-hidden focus:border-orange-400"
                 >
                   <option value="">— Choose a course —</option>
                   {courses.map((c) => (
@@ -222,7 +222,7 @@ export default function ReassignEnrollmentModal({ enrollment, studentId, onClose
                         setSelectedBranchId(e.target.value);
                         setSelectedSlotId("");
                       }}
-                      className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-orange-400"
+                      className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-hidden focus:border-orange-400"
                     >
                       <option value="">— Select branch —</option>
                       {branchOptions.map((b) => {
@@ -250,7 +250,7 @@ export default function ReassignEnrollmentModal({ enrollment, studentId, onClose
                       setSelectedTeacherId(e.target.value);
                       setSelectedSlotId("");
                     }}
-                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-orange-400"
+                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-hidden focus:border-orange-400"
                   >
                     <option value="">— Select instructor —</option>
                     {teacherOptions.map((t) => {

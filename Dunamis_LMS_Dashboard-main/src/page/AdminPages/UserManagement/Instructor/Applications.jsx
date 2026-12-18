@@ -195,7 +195,7 @@ const Applications = () => {
                         {stats.map((item) => (
                             <div
                                 key={item.label}
-                                className={`rounded-2xl border border-slate-200 bg-gradient-to-br ${item.tone} px-4 py-4 shadow-[0_18px_40px_-32px_rgba(15,23,42,0.45)] sm:rounded-[28px] sm:px-5 sm:py-5`}
+                                className={`rounded-2xl border border-slate-200 bg-linear-to-br ${item.tone} px-4 py-4 shadow-[0_18px_40px_-32px_rgba(15,23,42,0.45)] sm:rounded-[28px] sm:px-5 sm:py-5`}
                             >
                                 <p className="text-xs font-medium opacity-80 sm:text-sm">{item.label}</p>
                                 <p className="mt-2 text-2xl font-semibold sm:mt-3 sm:text-3xl">{item.value}</p>
@@ -213,7 +213,7 @@ const Applications = () => {
                                     placeholder="Search by instructor, email, or application ID"
                                     value={searchTerm}
                                     onChange={(e) => setSearchTerm(e.target.value)}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-700 outline-none transition focus:border-orange-400 focus:bg-white focus:ring-2 focus:ring-orange-100"
+                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-700 outline-hidden transition focus:border-orange-400 focus:bg-white focus:ring-2 focus:ring-orange-100"
                                 />
                             </div>
 
@@ -280,7 +280,7 @@ const Applications = () => {
 
                     {/* Filter modal */}
                     {filterOpen && (
-                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm motion-safe:animate-fade-in">
+                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs motion-safe:animate-fade-in">
                             <div className="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl motion-safe:animate-modal-in">
                                 <button
                                     onClick={() => setFilterOpen(false)}
@@ -298,7 +298,7 @@ const Applications = () => {
                                         <select
                                             value={filters.status}
                                             onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-                                            className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                                            className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
                                         >
                                             <option value="">All</option>
                                             {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
@@ -309,7 +309,7 @@ const Applications = () => {
                                         <select
                                             value={filters.mode}
                                             onChange={(e) => setFilters({ ...filters, mode: e.target.value })}
-                                            className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                                            className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
                                         >
                                             <option value="">All</option>
                                             <option value="online">Online</option>
@@ -390,7 +390,7 @@ const Applications = () => {
                                             title={row.status === "selected" ? "Instructor selected — application cycle complete" : undefined}
                                             onClick={(e) => e.stopPropagation()}
                                             onChange={(e) => handleStatusChange(row._id, e.target.value)}
-                                            className={`w-full rounded-xl border px-3 py-2 text-xs font-medium capitalize outline-none transition focus:ring-1 disabled:cursor-not-allowed ${
+                                            className={`w-full rounded-xl border px-3 py-2 text-xs font-medium capitalize outline-hidden transition focus:ring-1 disabled:cursor-not-allowed ${
                                                 statusSelectClasses[row.status] || "border-slate-200 bg-white text-slate-700"
                                             }`}
                                         >

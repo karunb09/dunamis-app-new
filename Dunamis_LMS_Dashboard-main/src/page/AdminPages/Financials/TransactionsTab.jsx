@@ -50,7 +50,7 @@ const NO_SAVED_FILTERS = {
 };
 
 const inputClass =
-  "rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100";
+  "rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100";
 
 const exportColumns = [
   { header: "Date", value: (r) => dayjs(r.paidAt || r.createdAt).format("YYYY-MM-DD HH:mm") },

@@ -66,7 +66,7 @@ const MeetingLinkBlock = ({
                 setEditing(!savedLink);
               }
             }}
-            className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-none transition-colors placeholder:text-slate-300 focus:border-orange-400 disabled:opacity-50"
+            className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-hidden transition-colors placeholder:text-slate-300 focus:border-orange-400 disabled:opacity-50"
           />
           <button
             type="button"

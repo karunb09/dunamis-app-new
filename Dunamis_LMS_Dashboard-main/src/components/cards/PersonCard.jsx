@@ -47,7 +47,7 @@ const PersonCard = ({
                         checked={selected}
                         onChange={onSelect}
                         onClick={(e) => e.stopPropagation()}
-                        className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded border-slate-200 accent-orange-500 focus:ring-orange-300"
+                        className="mt-1 h-4 w-4 shrink-0 cursor-pointer rounded-sm border-slate-200 accent-orange-500 focus:ring-orange-300"
                     />
                 )}
                 <div className="shrink-0">
@@ -64,7 +64,7 @@ const PersonCard = ({
                             }}
                         />
                     ) : (
-                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-[#FFD9C7] to-[#FFF1EB] text-sm font-bold text-[#FF6B35] transition-transform duration-500 ease-out-expo group-hover/card:scale-105">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-linear-to-br from-[#FFD9C7] to-[#FFF1EB] text-sm font-bold text-[#FF6B35] transition-transform duration-500 ease-out-expo group-hover/card:scale-105">
                             {getInitials(name)}
                         </div>
                     )}
@@ -120,7 +120,7 @@ const PersonCard = ({
                         <button
                             type="button"
                             onClick={(e) => { e.stopPropagation(); onView(); }}
-                            className="group/btn inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#FF6B35] px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-orange-500/20 transition duration-300 hover:bg-[#fd5a1f] hover:shadow-md hover:shadow-orange-500/30 active:scale-[0.97]"
+                            className="group/btn inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#FF6B35] px-4 py-2.5 text-sm font-semibold text-white shadow-xs shadow-orange-500/20 transition duration-300 hover:bg-[#fd5a1f] hover:shadow-md hover:shadow-orange-500/30 active:scale-[0.97]"
                         >
                             {primaryLabel}
                             <FaArrowRight className="text-[10px] transition-transform duration-300 ease-out-expo group-hover/btn:translate-x-1" />

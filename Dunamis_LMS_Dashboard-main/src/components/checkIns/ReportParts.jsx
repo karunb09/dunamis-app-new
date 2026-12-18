@@ -73,7 +73,7 @@ export const RangePicker = ({ from, to, today, onChange }) => {
           value={from}
           max={to}
           onChange={(e) => e.target.value && onChange({ from: e.target.value, to })}
-          className="rounded-xl border-0 bg-transparent px-1 py-1.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-100"
+          className="rounded-xl border-0 bg-transparent px-1 py-1.5 text-sm text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
           aria-label="From"
         />
         <span className="text-slate-400">–</span>
@@ -83,7 +83,7 @@ export const RangePicker = ({ from, to, today, onChange }) => {
           min={from}
           max={today}
           onChange={(e) => e.target.value && onChange({ from, to: e.target.value })}
-          className="rounded-xl border-0 bg-transparent px-1 py-1.5 text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-100"
+          className="rounded-xl border-0 bg-transparent px-1 py-1.5 text-sm text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
           aria-label="To"
         />
       </div>
@@ -190,7 +190,7 @@ export const NoteForm = ({ visit, mutation, who = "The instructor" }) => {
         rows={3}
         maxLength={500}
         placeholder="e.g. Confirmed by phone — left at 5:05 pm"
-        className="w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+        className="w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
       />
       <label className="block text-xs font-medium text-slate-600">
         Corrected check-out time (IST, optional)
@@ -201,7 +201,7 @@ export const NoteForm = ({ visit, mutation, who = "The instructor" }) => {
           disabled={visit.isOpen}
           min={toIstInputValue(visit.checkIn.at)}
           max={toIstInputValue(new Date())}
-          className="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100 disabled:bg-slate-50"
+          className="mt-1 block w-full rounded-2xl border border-slate-200 px-3 py-2 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100 disabled:bg-slate-50"
         />
       </label>
       {visit.isOpen && (

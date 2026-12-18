@@ -176,7 +176,7 @@ const FilterSelect = ({ label, value, onChange, choices, allLabel }) => (
     aria-label={label}
     value={value}
     onChange={(e) => onChange(e.target.value)}
-    className={`max-w-full rounded-2xl border px-4 py-2.5 text-sm font-medium transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100 ${
+    className={`max-w-full rounded-2xl border px-4 py-2.5 text-sm font-medium transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100 ${
       value === "all" ? "border-slate-200 bg-white text-slate-700" : "border-orange-300 bg-orange-50 text-orange-700"
     }`}
   >
@@ -421,7 +421,7 @@ export default function TodaySchedulePage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search name, course or branch"
-            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">

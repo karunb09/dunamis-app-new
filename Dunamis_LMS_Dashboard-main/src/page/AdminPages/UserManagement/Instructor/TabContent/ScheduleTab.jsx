@@ -172,7 +172,7 @@ export default function ScheduleTab({ teacher }) {
                     {card.category.icon} {card.category.name}
                   </span>
                 )}
-                <h3 className="text-sm font-semibold break-words text-slate-800">{card.name}</h3>
+                <h3 className="text-sm font-semibold wrap-break-word text-slate-800">{card.name}</h3>
               </div>
 
               {/* Session-type sections */}

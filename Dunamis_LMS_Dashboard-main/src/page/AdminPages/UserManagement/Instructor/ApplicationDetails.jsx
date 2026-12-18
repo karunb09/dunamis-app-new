@@ -170,7 +170,7 @@ const ApplicationDetails = () => {
                 <button
                     type="button"
                     onClick={onPreview}
-                    className="inline-flex items-center gap-2 rounded text-blue-600 hover:text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                    className="inline-flex items-center gap-2 rounded-sm text-blue-600 hover:text-blue-900 focus:outline-hidden focus:ring-2 focus:ring-blue-400"
                 >
                     {icon}
                     <span>{label}</span>
@@ -331,7 +331,7 @@ const ApplicationDetails = () => {
                                         onClick={() =>
                                             openPreview("image", profilePictureUrl, "Profile Picture")
                                         }
-                                        className="inline-flex items-center gap-2 rounded text-blue-600 hover:text-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-400"
+                                        className="inline-flex items-center gap-2 rounded-sm text-blue-600 hover:text-blue-900 focus:outline-hidden focus:ring-2 focus:ring-blue-400"
                                     >
                                         <PiFileDoc className="text-black text-2xl" />
                                         <span>View Profile Picture</span>
@@ -461,7 +461,7 @@ const ApplicationDetails = () => {
 const ModalWrapper = ({ onClose, children, title }) => {
     return (
         <div
-            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-80 px-3 py-4 backdrop-blur-sm sm:items-center sm:px-4 motion-safe:animate-fade-in"
+            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-80 px-3 py-4 backdrop-blur-xs sm:items-center sm:px-4 motion-safe:animate-fade-in"
             onClick={onClose}
             aria-modal="true"
             role="dialog"
@@ -496,7 +496,7 @@ const ImageModal = ({ src, onClose, title }) => {
             <img
                 src={src}
                 alt={title}
-                className="max-w-full max-h-[70vh] object-contain rounded"
+                className="max-w-full max-h-[70vh] object-contain rounded-sm"
                 loading="lazy"
             />
         </ModalWrapper>
@@ -509,7 +509,7 @@ const PdfModal = ({ src, onClose, title }) => {
             <iframe
                 src={src}
                 title={title}
-                className="w-full h-[70vh] rounded border"
+                className="w-full h-[70vh] rounded-sm border"
                 frameBorder="0"
             >
                 Your browser does not support iframes.
@@ -524,7 +524,7 @@ const VideoModal = ({ src, onClose, title }) => {
             <video
                 controls
                 src={src}
-                className="w-full max-h-[70vh] rounded"
+                className="w-full max-h-[70vh] rounded-sm"
                 aria-label={title}
             >
                 Your browser does not support the video tag.

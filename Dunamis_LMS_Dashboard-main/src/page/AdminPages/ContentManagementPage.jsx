@@ -164,7 +164,7 @@ const ContentManagementPage = () => {
 
   return (
     <div className="p-4 md:p-6 bg-[#f5f7fb] min-h-screen">
-      <div className="mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f172a] via-[#1e3a5f] to-[#0f766e] p-6 text-white shadow-lg">
+      <div className="mb-6 overflow-hidden rounded-3xl bg-linear-to-br from-[#0f172a] via-[#1e3a5f] to-[#0f766e] p-6 text-white shadow-lg">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.28em] text-cyan-200">
@@ -208,7 +208,7 @@ const ContentManagementPage = () => {
             placeholder="Search"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 gap-1 rounded-2xl border focus:outline-none focus:ring-2 focus:ring-black"
+            className="w-full pl-10 pr-4 py-2 gap-1 rounded-2xl border focus:outline-hidden focus:ring-2 focus:ring-black"
           />
           <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
         </div>
@@ -250,7 +250,7 @@ const ContentManagementPage = () => {
 
           {/* Filter Modal */}
           {filterOpen && (
-            <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-40 px-3 py-4 backdrop-blur-sm sm:items-center sm:px-4 motion-safe:animate-fade-in">
+            <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-40 px-3 py-4 backdrop-blur-xs sm:items-center sm:px-4 motion-safe:animate-fade-in">
               <div className="relative my-auto max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-lg bg-white p-4 sm:p-6 motion-safe:animate-modal-in">
                 <button
                   onClick={() => setFilterOpen(false)}
@@ -265,7 +265,7 @@ const ContentManagementPage = () => {
                 <select
                   value={filters.category}
                   onChange={(e) => onFilterChange("category", e.target.value)}
-                  className="w-full mb-4 border rounded px-3 py-2"
+                  className="w-full mb-4 border rounded-sm px-3 py-2"
                 >
                   <option value="">All</option>
                   {allCategories.map((cat, idx) => (
@@ -278,7 +278,7 @@ const ContentManagementPage = () => {
                 <select
                   value={filters.subcategory}
                   onChange={(e) => onFilterChange("subcategory", e.target.value)}
-                  className="w-full mb-4 border rounded px-3 py-2"
+                  className="w-full mb-4 border rounded-sm px-3 py-2"
                   disabled={!filters.category}
                 >
                   <option value="">All</option>
@@ -293,7 +293,7 @@ const ContentManagementPage = () => {
                   type="number"
                   value={filters.minModules || ""}
                   onChange={(e) => onFilterChange("minModules", e.target.value)}
-                  className="w-full mb-4 border rounded px-3 py-2"
+                  className="w-full mb-4 border rounded-sm px-3 py-2"
                   placeholder="Enter minimum number of modules"
                 />
 
@@ -339,7 +339,7 @@ const ContentManagementPage = () => {
 
             return (
               <Link to={`/admin/content/details/${course._id}`} key={course._id} className="block">
-                <div className="group h-full overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col">
+                <div className="group h-full overflow-hidden rounded-3xl border border-slate-200 bg-white p-5 shadow-xs transition duration-200 hover:-translate-y-1 hover:shadow-xl flex flex-col">
                   <div className="flex flex-col items-start">
                     <span
                       className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-medium ${style.class}`}
@@ -348,7 +348,7 @@ const ContentManagementPage = () => {
                     </span>
                     <h3 className="text-xl font-semibold text-gray-950 mt-4">{course.courseName}</h3>
                   </div>
-                  <p className="text-sm text-gray-600 mt-2 flex-grow line-clamp-3">
+                  <p className="text-sm text-gray-600 mt-2 grow line-clamp-3">
                     {course.courseDescription || "No description provided."}
                   </p>
                   <div className="mt-5 grid grid-cols-2 gap-3 text-xs text-gray-600">

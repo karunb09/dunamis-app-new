@@ -56,7 +56,7 @@ const CategoryForm = ({
                     <button
                         type="button"
                         onClick={() => setShowIconPicker(!showIconPicker)}
-                        className="flex items-center gap-2 px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
+                        className="flex items-center gap-2 px-4 py-2 bg-gray-200 rounded-sm hover:bg-gray-300"
                     >
                         <FaPlus /> {selectedIcon ? "Change Icon" : "Add Icon"}
                     </button>
@@ -84,7 +84,7 @@ const CategoryForm = ({
                     <button
                         type="button"
                         onClick={() => setShowColorPicker(!showColorPicker)}
-                        className="flex items-center gap-2 px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
+                        className="flex items-center gap-2 px-4 py-2 bg-gray-200 rounded-sm hover:bg-gray-300"
                     >
                         <FaPlus />
                         {selectedColor ? "Change Color" : "Add Color"}
@@ -92,7 +92,7 @@ const CategoryForm = ({
 
                     {showColorPicker && (
                         <Suspense fallback={pickerFallback}>
-                            <div className="mt-2 p-2 border rounded bg-gray-50 flex gap-2">
+                            <div className="mt-2 p-2 border rounded-sm bg-gray-50 flex gap-2">
                                 <div className="mt-2">
                                     <ChromePicker
                                         color={selectedColor}
@@ -126,7 +126,7 @@ const CategoryForm = ({
                     <button
                         type="button"
                         onClick={handleAddSubCategory}
-                        className="flex items-center gap-2 px-4 py-2 bg-gray-200 rounded hover:bg-gray-300"
+                        className="flex items-center gap-2 px-4 py-2 bg-gray-200 rounded-sm hover:bg-gray-300"
                     >
                         <FaPlus /> Add
                     </button>

@@ -43,7 +43,7 @@ const Pagination = ({ currentPage, totalPages, onPageChange }) => {
                 Previous
             </button>
 
-            <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-2 py-2 shadow-sm">
+            <div className="flex items-center gap-2 rounded-full border border-slate-200 bg-white px-2 py-2 shadow-xs">
                 {generatePages().map((page, idx) =>
                     page === "..." ? (
                         <span

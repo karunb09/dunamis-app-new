@@ -62,7 +62,7 @@ const buildPayload = (form, imageFile) => {
   return payload;
 };
 
-const FIELD_INPUT = "mt-1 w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100";
+const FIELD_INPUT = "mt-1 w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100";
 
 export default function SiteContentPage() {
   const dispatch = useDispatch();
@@ -359,7 +359,7 @@ export default function SiteContentPage() {
               {visibleItems.map((item) => {
                 const youtubeUrl = getYoutubeUrl(item.youtubeUrl) || getYoutubeUrl(item.subtitle);
                 return (
-                  <article key={item._id} className="rounded-[20px] border border-slate-200 bg-slate-50 p-4 transition hover:shadow-sm">
+                  <article key={item._id} className="rounded-[20px] border border-slate-200 bg-slate-50 p-4 transition hover:shadow-xs">
                     <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">

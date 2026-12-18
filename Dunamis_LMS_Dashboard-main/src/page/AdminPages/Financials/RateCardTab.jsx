@@ -21,7 +21,7 @@ const SESSION_TYPES = [
 ];
 
 const inputClass =
-  "rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100";
+  "rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100";
 
 const titleCase = (value) => value.charAt(0).toUpperCase() + value.slice(1);
 
@@ -186,7 +186,7 @@ const RateRow = ({ rate, saving, onSave, onDelete }) => {
           type="number"
           value={amount}
           onChange={(e) => setAmount(e.target.value)}
-          className="w-28 rounded-xl border border-slate-200 px-2.5 py-1.5 text-sm focus:border-orange-400 focus:outline-none"
+          className="w-28 rounded-xl border border-slate-200 px-2.5 py-1.5 text-sm focus:border-orange-400 focus:outline-hidden"
         />
       </td>
       <td className="px-5 py-2.5">
@@ -194,7 +194,7 @@ const RateRow = ({ rate, saving, onSave, onDelete }) => {
           type="number"
           value={sessions}
           onChange={(e) => setSessions(e.target.value)}
-          className="w-20 rounded-xl border border-slate-200 px-2.5 py-1.5 text-sm focus:border-orange-400 focus:outline-none"
+          className="w-20 rounded-xl border border-slate-200 px-2.5 py-1.5 text-sm focus:border-orange-400 focus:outline-hidden"
         />
       </td>
       <td className="px-5 py-2.5 text-slate-500">{formatInr(perSession)}</td>

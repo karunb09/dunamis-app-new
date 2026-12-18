@@ -21,7 +21,7 @@ const getFirstName = (user) => {
 
 // Mirrors the post-login dashboard's input/button/link conventions.
 const inputClass =
-  "w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-2 focus:ring-orange-100";
+  "w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-slate-900 outline-hidden transition placeholder:text-slate-400 focus:border-orange-400 focus:ring-2 focus:ring-orange-100";
 const primaryButtonClass =
   "w-full rounded-2xl bg-orange-500 py-2.5 text-sm font-semibold text-white shadow-[0_18px_40px_-22px_rgba(239,106,50,0.95)] transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50";
 const linkClass = "cursor-pointer font-medium text-orange-600 hover:text-orange-700";
@@ -196,9 +196,9 @@ const SignIn = () => {
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-72px)] items-center bg-gradient-to-b from-[#fff4ec] via-[#fffaf6] to-white px-4 py-6 sm:px-6 sm:py-10">
+    <div className="flex min-h-[calc(100vh-72px)] items-center bg-linear-to-b from-[#fff4ec] via-[#fffaf6] to-white px-4 py-6 sm:px-6 sm:py-10">
       {signedInAs !== null ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/85 px-6 backdrop-blur-sm motion-safe:animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-white/85 px-6 backdrop-blur-xs motion-safe:animate-fade-in">
           <SuccessCheck
             title="Signed in"
             message={
@@ -211,7 +211,7 @@ const SignIn = () => {
       ) : null}
 
       <div className="mx-auto grid w-full max-w-6xl gap-6 lg:min-h-[560px] lg:grid-cols-[1.1fr_1fr] lg:gap-8">
-        <section className="relative isolate overflow-hidden rounded-[30px] bg-gradient-to-br from-[#0f172a] via-[#1e1b3a] to-[#3b1d0f] px-6 py-8 text-white sm:px-8 sm:py-10 lg:flex lg:flex-col lg:justify-between lg:p-12">
+        <section className="relative isolate overflow-hidden rounded-[30px] bg-linear-to-br from-[#0f172a] via-[#1e1b3a] to-[#3b1d0f] px-6 py-8 text-white sm:px-8 sm:py-10 lg:flex lg:flex-col lg:justify-between lg:p-12">
           <div className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full bg-[#FF6B35]/30 blur-3xl motion-safe:animate-drift" />
           <div
             className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-[#47c9c4]/20 blur-3xl motion-safe:animate-drift"
@@ -243,10 +243,10 @@ const SignIn = () => {
             {workspaceTiles.map(({ label, icon: Icon, chip }) => (
               <div
                 key={label}
-                className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur"
+                className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/5 p-3 backdrop-blur-sm"
               >
                 <span
-                  className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-sm ${chip}`}
+                  className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-linear-to-br text-white shadow-xs ${chip}`}
                 >
                   <Icon />
                 </span>
@@ -254,7 +254,7 @@ const SignIn = () => {
               </div>
             ))}
           </div>
-          <div className="relative mt-3 hidden rounded-3xl border border-white/10 bg-gradient-to-br from-orange-500/20 via-orange-500/8 to-transparent px-5 py-4 lg:block">
+          <div className="relative mt-3 hidden rounded-3xl border border-white/10 bg-linear-to-br from-orange-500/20 via-orange-500/8 to-transparent px-5 py-4 lg:block">
             <p className="text-xs font-medium uppercase tracking-[0.2em] text-orange-200/80">
               Workspace
             </p>
@@ -265,7 +265,7 @@ const SignIn = () => {
         </section>
 
         <div className="flex items-center justify-center">
-          <div className="w-full max-w-md rounded-3xl border border-orange-100/70 bg-white/80 p-6 shadow-sm backdrop-blur motion-safe:animate-fade-in-up sm:p-8">
+          <div className="w-full max-w-md rounded-3xl border border-orange-100/70 bg-white/80 p-6 shadow-xs backdrop-blur-sm motion-safe:animate-fade-in-up sm:p-8">
             <p className="text-xs font-semibold uppercase tracking-widest text-orange-500">
               Dunamis Dashboard
             </p>

@@ -173,7 +173,7 @@ const AddCategory = () => {
   };
 
   return (
-    <div className="max-w-7xl mx-auto bg-gray-100 p-6 rounded-xl shadow">
+    <div className="max-w-7xl mx-auto bg-gray-100 p-6 rounded-xl shadow-sm">
       <BackButton fallback="/admin/category-management" className="mb-4" />
       <h2 className="text-lg font-semibold mb-6">
         {editingCategory ? "Edit Category" : "Add New Category"}

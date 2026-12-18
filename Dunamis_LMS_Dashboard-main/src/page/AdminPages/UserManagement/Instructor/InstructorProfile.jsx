@@ -226,12 +226,12 @@ const InstructorProfile = () => {
   return (
     <div className="p-4 sm:p-6 space-y-6">
       {/* Header */}
-      <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-sm flex flex-col md:flex-row gap-4 sm:gap-6 items-start md:items-center">
+      <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-xs flex flex-col md:flex-row gap-4 sm:gap-6 items-start md:items-center">
         <div className="flex flex-row items-start gap-3 sm:gap-4 w-full">
           <img
             src={instructorAvatar}
             alt={instructor.name?.firstName}
-            className="w-16 h-16 sm:w-28 sm:h-28 rounded-full object-cover object-top flex-shrink-0"
+            className="w-16 h-16 sm:w-28 sm:h-28 rounded-full object-cover object-top shrink-0"
           />
           <div className="min-w-0 flex-1">
             <div className="flex items-start justify-between gap-4">
@@ -362,7 +362,7 @@ const InstructorProfile = () => {
         ].map((stat) => (
           <div
             key={stat.label}
-            className="flex flex-col items-center gap-1.5 rounded-xl border border-cyan-200 bg-cyan-50 p-4 text-center shadow-sm sm:p-6 sm:gap-2"
+            className="flex flex-col items-center gap-1.5 rounded-xl border border-cyan-200 bg-cyan-50 p-4 text-center shadow-xs sm:p-6 sm:gap-2"
           >
             {stat.icon}
             <p className="text-lg font-bold sm:text-2xl">{stat.value}</p>

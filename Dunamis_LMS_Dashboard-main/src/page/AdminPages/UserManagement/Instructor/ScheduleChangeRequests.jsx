@@ -202,7 +202,7 @@ const ScheduleChangeRequests = () => {
             <article
               key={request._id}
               style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}
-              className="motion-safe:animate-fade-in-up rounded-[30px] border border-slate-200 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+              className="motion-safe:animate-fade-in-up rounded-[30px] border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -323,7 +323,7 @@ const ScheduleChangeRequests = () => {
       >
         {liveRequest ? (
           <div>
-            <div className="rounded-b-[30px] bg-gradient-to-br from-[#FF6B35] to-[#fd8a4f] px-6 py-8 text-white">
+            <div className="rounded-b-[30px] bg-linear-to-br from-[#FF6B35] to-[#fd8a4f] px-6 py-8 text-white">
               <p className="text-xs font-semibold uppercase tracking-widest text-white/80">
                 Schedule change
               </p>

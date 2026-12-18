@@ -345,7 +345,7 @@ const CreateUpdateForm = () => {
                       <img
                         src={URL.createObjectURL(file)}
                         alt={file.name}
-                        className="w-24 h-24 object-cover rounded"
+                        className="w-24 h-24 object-cover rounded-sm"
                       />
                     )}
                     {!isImage && (
@@ -355,7 +355,7 @@ const CreateUpdateForm = () => {
                     <button
                       type="button"
                       onClick={() => handleRemoveAttachment(index)}
-                      className="absolute top-1 right-1 bg-white rounded-full p-1 shadow hover:bg-red-100"
+                      className="absolute top-1 right-1 bg-white rounded-full p-1 shadow-sm hover:bg-red-100"
                     >
                       <FaTimes className="text-red-500" />
                     </button>

@@ -35,7 +35,7 @@ const ContentCreate = ({ isEdit, initialCourse }) => {
   };
 
   return (
-    <div className="bg-white p-6 rounded-lg shadow-sm">
+    <div className="bg-white p-6 rounded-lg shadow-xs">
       <h2 className="text-xl font-semibold mb-4">{isEdit ? "Edit Course" : "Create Course"}</h2>
       <form onSubmit={handleSubmit}>
         {/* Course Title */}

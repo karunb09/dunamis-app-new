@@ -474,7 +474,7 @@ const Navigation = ({ onMenuClick }) => {
   };
 
   return (
-    <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-white/90 backdrop-blur-sm">
       <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-3">
           <button
@@ -502,7 +502,7 @@ const Navigation = ({ onMenuClick }) => {
             <button
               type="button"
               onClick={handleNotificationsClick}
-              className="group relative hidden h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 shadow-sm transition hover:border-orange-200 hover:text-orange-500 active:scale-95 sm:inline-flex"
+              className="group relative hidden h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 shadow-xs transition hover:border-orange-200 hover:text-orange-500 active:scale-95 sm:inline-flex"
               aria-label="Notifications"
             >
               <FiBell className="origin-top text-lg motion-safe:group-hover:animate-wiggle" />
@@ -692,7 +692,7 @@ const Navigation = ({ onMenuClick }) => {
           <div className="relative" ref={profileMenuRef}>
             <button
               type="button"
-              className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-2 py-2 text-left shadow-sm transition hover:border-orange-200"
+              className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-2 py-2 text-left shadow-xs transition hover:border-orange-200"
               onClick={() => setIsProfileMenuOpen((open) => !open)}
               aria-expanded={isProfileMenuOpen}
               aria-haspopup="menu"

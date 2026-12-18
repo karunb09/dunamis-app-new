@@ -33,7 +33,7 @@ const Profile = () => {
 
   return (
     <div className="p-2 md:p-6">
-      <div className="bg-white shadow rounded-2xl p-2 md:p-6">
+      <div className="bg-white shadow-sm rounded-2xl p-2 md:p-6">
         <div className="flex flex-wrap gap-4 border-b">
           <button
             onClick={() => setActiveTab("personal")}

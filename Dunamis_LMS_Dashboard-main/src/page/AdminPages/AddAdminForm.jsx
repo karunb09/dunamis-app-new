@@ -313,14 +313,14 @@ const AddAdminForm = () => {
 
     if (loading && id) {
         return (
-            <div className="max-w-7xl mx-auto bg-gray-100 p-6 rounded-xl shadow">
+            <div className="max-w-7xl mx-auto bg-gray-100 p-6 rounded-xl shadow-sm">
                 <p className="text-center text-gray-500">Loading admin details...</p>
             </div>
         );
     }
 
     return (
-        <div className="max-w-7xl mx-auto bg-gray-100 p-6 rounded-xl shadow">
+        <div className="max-w-7xl mx-auto bg-gray-100 p-6 rounded-xl shadow-sm">
             <div className="flex justify-between items-center mb-6">
                 <h2 className="text-2xl font-semibold">
                     {id ? "Edit Admin" : "Create New Admin"}
@@ -341,7 +341,7 @@ const AddAdminForm = () => {
                                 placeholder="Enter first name"
                                 value={formData.firstName}
                                 onChange={handleChange}
-                                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                                 required
                             />
                         </div>
@@ -355,7 +355,7 @@ const AddAdminForm = () => {
                                 placeholder="Enter last name"
                                 value={formData.lastName}
                                 onChange={handleChange}
-                                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                                 required
                             />
                         </div>
@@ -370,7 +370,7 @@ const AddAdminForm = () => {
                                 value={formData.mobileNo}
                                 onChange={handleChange}
                                 maxLength={10}
-                                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                                 required
                             />
                         </div>
@@ -384,7 +384,7 @@ const AddAdminForm = () => {
                                 placeholder="Enter email address"
                                 value={formData.email}
                                 onChange={handleChange}
-                                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                                 required
                             />
                         </div>
@@ -406,7 +406,7 @@ const AddAdminForm = () => {
                                 name="dateOfJoining"
                                 value={formData.dateOfJoining}
                                 onChange={handleChange}
-                                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                             />
                         </div>
                         <div>
@@ -417,7 +417,7 @@ const AddAdminForm = () => {
                                 value={formData.dateOfBirth}
                                 max={new Date().toISOString().slice(0, 10)}
                                 onChange={handleChange}
-                                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                             />
                         </div>
                         <div>
@@ -427,7 +427,7 @@ const AddAdminForm = () => {
                                 name="emergencyName"
                                 value={formData.emergencyName}
                                 onChange={handleChange}
-                                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                             />
                         </div>
                         <div className="grid grid-cols-2 gap-4">
@@ -439,7 +439,7 @@ const AddAdminForm = () => {
                                     placeholder="e.g. Spouse"
                                     value={formData.emergencyRelation}
                                     onChange={handleChange}
-                                    className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                                 />
                             </div>
                             <div>
@@ -450,7 +450,7 @@ const AddAdminForm = () => {
                                     maxLength={10}
                                     value={formData.emergencyPhone}
                                     onChange={handleChange}
-                                    className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                                 />
                             </div>
                         </div>
@@ -461,7 +461,7 @@ const AddAdminForm = () => {
                                 rows={2}
                                 value={formData.address}
                                 onChange={handleChange}
-                                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                             />
                         </div>
                     </div>
@@ -489,7 +489,7 @@ const AddAdminForm = () => {
                                     setTitleTouched(true);
                                     handleChange(e);
                                 }}
-                                className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                                 required
                             />
                             <datalist id="admin-job-titles">
@@ -507,7 +507,7 @@ const AddAdminForm = () => {
                                     placeholder="e.g. DSMA001"
                                     value={formData.employeeId}
                                     onChange={handleChange}
-                                    className="w-full p-3 border rounded-2xl font-mono uppercase focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="w-full p-3 border rounded-2xl font-mono uppercase focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                                 />
                             </div>
                         ) : (
@@ -517,7 +517,7 @@ const AddAdminForm = () => {
                                     name="employeePrefix"
                                     value={formData.employeePrefix}
                                     onChange={handleChange}
-                                    className="w-full p-3 border rounded-2xl focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                    className="w-full p-3 border rounded-2xl focus:outline-hidden focus:ring-2 focus:ring-blue-500"
                                 >
                                     {employeePrefixOptions(units).map(({ value, label }) => (
                                         <option key={value} value={value}>{label}</option>
@@ -569,7 +569,7 @@ const AddAdminForm = () => {
                                     name={key}
                                     checked={formData.permissions[key]}
                                     onChange={handleChange}
-                                    className="w-4 h-4 text-blue-600 rounded focus:ring-2 focus:ring-blue-500"
+                                    className="w-4 h-4 text-blue-600 rounded-sm focus:ring-2 focus:ring-blue-500"
                                 />
                                 <span className="ml-3 text-sm font-medium">{label}</span>
                             </label>

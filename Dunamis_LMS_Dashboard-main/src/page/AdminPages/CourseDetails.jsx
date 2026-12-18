@@ -112,8 +112,8 @@ const CourseDetailPage = () => {
     if (!courseData?._id) return <div className="p-6 text-gray-600">Course not found!</div>;
 
     return (
-        <section className="min-h-screen rounded-[2rem] bg-[#f6f3ee] p-4 sm:p-6">
-            <div className="overflow-hidden rounded-[2rem] bg-white shadow-sm ring-1 ring-orange-100">
+        <section className="min-h-screen rounded-4xl bg-[#f6f3ee] p-4 sm:p-6">
+            <div className="overflow-hidden rounded-4xl bg-white shadow-xs ring-1 ring-orange-100">
                 <div className="grid gap-0 lg:grid-cols-[1.05fr_0.95fr]">
                     <div className="relative min-h-[320px] overflow-hidden bg-gray-900">
                         <img
@@ -121,7 +121,7 @@ const CourseDetailPage = () => {
                             alt={courseData.name}
                             className="absolute inset-0 h-full w-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
+                        <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/25 to-transparent" />
                         <div className="absolute bottom-6 left-6 right-6 flex flex-wrap items-center gap-2">
                             <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-gray-950">
                                 {courseData.category?.icon} {courseData.category?.name || "Uncategorized"}
@@ -196,7 +196,7 @@ const CourseDetailPage = () => {
             </div>
 
             {courseData.mode === "offline" && (
-                <div className="mt-5 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-orange-100">
+                <div className="mt-5 rounded-3xl bg-white p-5 shadow-xs ring-1 ring-orange-100">
                     <div className="mb-4 flex items-center justify-between gap-3">
                         <div>
                             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-orange-500">Offline Availability</p>
@@ -225,11 +225,11 @@ const CourseDetailPage = () => {
             )}
 
             {/* Tabs */}
-            <div className="mt-6 flex gap-2 overflow-x-auto rounded-3xl bg-white p-2 text-xs font-semibold shadow-sm ring-1 ring-orange-100 sm:text-sm">
+            <div className="mt-6 flex gap-2 overflow-x-auto rounded-3xl bg-white p-2 text-xs font-semibold shadow-xs ring-1 ring-orange-100 sm:text-sm">
                 {["Overview", "Curriculum", "Instructors", "Fee Structure"].map((tab) => (
                     <button
                         key={tab}
-                        className={`shrink-0 rounded-2xl px-4 py-3 transition ${activeTab === tab ? "bg-gray-950 text-white shadow-sm" : "text-gray-500 hover:bg-gray-50"
+                        className={`shrink-0 rounded-2xl px-4 py-3 transition ${activeTab === tab ? "bg-gray-950 text-white shadow-xs" : "text-gray-500 hover:bg-gray-50"
                             }`}
                         onClick={() => setActiveTab(tab)}
                     >
@@ -239,7 +239,7 @@ const CourseDetailPage = () => {
             </div>
 
             {/* Tab Content */}
-            <div className="mt-5 rounded-3xl bg-white p-5 shadow-sm ring-1 ring-orange-100 sm:p-6">
+            <div className="mt-5 rounded-3xl bg-white p-5 shadow-xs ring-1 ring-orange-100 sm:p-6">
                 {/* Overview */}
                 {activeTab === "Overview" && (
                     <div>
@@ -364,7 +364,7 @@ const CourseDetailPage = () => {
                                 {prices.map((plan) => (
                                     <div
                                         key={plan._id}
-                                        className="rounded-3xl border border-orange-100 bg-[#fbfaf7] p-5 shadow-sm"
+                                        className="rounded-3xl border border-orange-100 bg-[#fbfaf7] p-5 shadow-xs"
                                     >
                                         <h4 className="font-semibold capitalize text-gray-950">
                                             {plan.sessionType} Plan

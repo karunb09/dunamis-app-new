@@ -365,7 +365,7 @@ export default function ManualEnrollForm({ onSuccess }) {
             onChange={(e) => setSearchInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), handleStudentSearch())}
             placeholder="Email or phone number"
-            className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-none focus:border-orange-400"
+            className="flex-1 rounded-xl border border-gray-200 px-4 py-2.5 text-sm outline-hidden focus:border-orange-400"
           />
           <button
             type="button"
@@ -428,7 +428,7 @@ export default function ManualEnrollForm({ onSuccess }) {
           <select
             value={selectedCourseId}
             onChange={(e) => setSelectedCourseId(e.target.value)}
-            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-orange-400"
+            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-hidden focus:border-orange-400"
           >
             <option value="">— Choose a course —</option>
             {courses.map((c) => (
@@ -460,7 +460,7 @@ export default function ManualEnrollForm({ onSuccess }) {
                   <select
                     value={selectedBranchId}
                     onChange={(e) => { setSelectedBranchId(e.target.value); setSelectedSlotId(""); }}
-                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-orange-400"
+                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-hidden focus:border-orange-400"
                   >
                     <option value="">— Select branch —</option>
                     {branchOptions.map((b) => {
@@ -488,7 +488,7 @@ export default function ManualEnrollForm({ onSuccess }) {
                 <select
                   value={selectedTeacherId}
                   onChange={(e) => { setSelectedTeacherId(e.target.value); setSelectedSlotId(""); }}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-orange-400"
+                  className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-hidden focus:border-orange-400"
                 >
                   <option value="">— Select instructor —</option>
                   {teacherOptions.map((t) => {
@@ -699,7 +699,7 @@ export default function ManualEnrollForm({ onSuccess }) {
                     value={discountValue}
                     onChange={(e) => setDiscountValue(e.target.value)}
                     placeholder={discountType === "percent" ? "e.g. 10" : "e.g. 1000"}
-                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 pr-9 text-sm outline-none focus:border-orange-400"
+                    className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 pr-9 text-sm outline-hidden focus:border-orange-400"
                   />
                   <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-gray-400">
                     {discountType === "percent" ? "%" : "₹"}
@@ -746,7 +746,7 @@ export default function ManualEnrollForm({ onSuccess }) {
                   setAmount(e.target.value);
                 }}
                 placeholder="e.g. 5000"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-orange-400"
+                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-hidden focus:border-orange-400"
               />
               {payableAmount > 0 && Number(amount) !== payableAmount && (
                 <p className="mt-1.5 text-xs text-amber-600">
@@ -765,7 +765,7 @@ export default function ManualEnrollForm({ onSuccess }) {
                 value={paymentDate}
                 max={new Date().toISOString().slice(0, 10)}
                 onChange={(e) => setPaymentDate(e.target.value)}
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-orange-400"
+                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-hidden focus:border-orange-400"
               />
             </div>
 
@@ -778,7 +778,7 @@ export default function ManualEnrollForm({ onSuccess }) {
                 value={receiptRef}
                 onChange={(e) => setReceiptRef(e.target.value)}
                 placeholder="Cash receipt number"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-orange-400"
+                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm outline-hidden focus:border-orange-400"
               />
             </div>
 
@@ -791,7 +791,7 @@ export default function ManualEnrollForm({ onSuccess }) {
                 value={referralCode}
                 onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
                 placeholder="Freelancer code, e.g. BLRKSNFTM"
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 font-mono text-sm uppercase outline-none focus:border-orange-400"
+                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 font-mono text-sm uppercase outline-hidden focus:border-orange-400"
               />
             </div>
           </div>

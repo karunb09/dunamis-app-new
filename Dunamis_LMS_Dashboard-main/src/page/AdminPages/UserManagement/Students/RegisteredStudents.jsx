@@ -47,7 +47,7 @@ const FollowUpSelect = ({ value, locked, saving, onChange }) => (
         disabled={locked || saving}
         onChange={(e) => onChange(e.target.value)}
         onClick={(e) => e.stopPropagation()}
-        className={`w-full rounded-xl border px-2 py-2 text-xs font-medium transition-colors focus:outline-none ${
+        className={`w-full rounded-xl border px-2 py-2 text-xs font-medium transition-colors focus:outline-hidden ${
             locked
                 ? "cursor-not-allowed border-slate-100 bg-slate-50 text-slate-400"
                 : "border-slate-200 bg-white text-slate-700 focus:border-orange-400"
@@ -80,7 +80,7 @@ const ResponseInput = ({ value, saving, onCommit }) => {
             onBlur={commit}
             onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
             onClick={(e) => e.stopPropagation()}
-            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 transition-colors placeholder:text-slate-300 focus:border-orange-400 focus:outline-none disabled:opacity-50"
+            className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 transition-colors placeholder:text-slate-300 focus:border-orange-400 focus:outline-hidden disabled:opacity-50"
         />
     );
 };
@@ -530,7 +530,7 @@ Status: ${s.accountStatus === "active" ? "Active" : "Inactive"}`
                         placeholder="Search students…"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                        className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                     />
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -614,7 +614,7 @@ Status: ${s.accountStatus === "active" ? "Active" : "Inactive"}`
 
             {/* Filter modal */}
             {filterOpen && (
-                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center sm:p-4 motion-safe:animate-fade-in">
+                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-xs sm:items-center sm:p-4 motion-safe:animate-fade-in">
                     <div className="relative max-h-[85vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:max-w-sm sm:rounded-3xl motion-safe:animate-modal-in">
                         <button
                             type="button"
@@ -632,7 +632,7 @@ Status: ${s.accountStatus === "active" ? "Active" : "Inactive"}`
                                 <select
                                     value={filters.status || ""}
                                     onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                 >
                                     <option value="">All</option>
                                     <option value="Active">Active</option>
@@ -644,7 +644,7 @@ Status: ${s.accountStatus === "active" ? "Active" : "Inactive"}`
                                 <select
                                     value={filters.followUp || ""}
                                     onChange={(e) => setFilters((f) => ({ ...f, followUp: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                 >
                                     <option value="">All</option>
                                     {FOLLOW_UP_OPTIONS.map((o) => (
@@ -658,7 +658,7 @@ Status: ${s.accountStatus === "active" ? "Active" : "Inactive"}`
                                     type="date"
                                     value={filters.dateFrom || ""}
                                     onChange={(e) => setFilters((f) => ({ ...f, dateFrom: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                 />
                             </div>
                             <div>
@@ -667,7 +667,7 @@ Status: ${s.accountStatus === "active" ? "Active" : "Inactive"}`
                                     type="date"
                                     value={filters.dateTo || ""}
                                     onChange={(e) => setFilters((f) => ({ ...f, dateTo: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                                 />
                             </div>
                         </div>

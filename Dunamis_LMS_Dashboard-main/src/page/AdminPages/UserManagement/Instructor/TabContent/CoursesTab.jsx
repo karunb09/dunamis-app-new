@@ -17,7 +17,7 @@ export default function CoursesTab({ instructor }) {
     const instructorName = `${instructor.teacherDetails.name.firstName} ${instructor.teacherDetails.name.lastName}`;
 
     return (
-        <div className="mt-4 bg-white rounded-xl shadow-sm p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div className="mt-4 bg-white rounded-xl shadow-xs p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
             {instructor.courses?.map((course) => {
                 const mainContent = course.content?.[0] || {};
                 const description = mainContent.courseDescription || "";
@@ -30,7 +30,7 @@ export default function CoursesTab({ instructor }) {
                 return (
                     <div
                         key={course._id}
-                        className="flex w-full bg-white rounded-xl overflow-hidden shadow-sm border border-gray-200"
+                        className="flex w-full bg-white rounded-xl overflow-hidden shadow-xs border border-gray-200"
                     >
                         <img
                             src={resolveImageUrl(course.image, course.category?.icon || "")}
@@ -63,7 +63,7 @@ export default function CoursesTab({ instructor }) {
                                     )}
                                 </div>
 
-                                <h3 className="text-sm font-semibold text-gray-900 break-words">{course.name}</h3>
+                                <h3 className="text-sm font-semibold text-gray-900 wrap-break-word">{course.name}</h3>
                                 <p className="text-xs text-gray-500 mb-1.5">by {instructorName}</p>
                                 <p className="text-xs text-gray-600 line-clamp-2">{description}</p>
                             </div>

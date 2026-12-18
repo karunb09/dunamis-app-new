@@ -137,7 +137,7 @@ const CourseAttendanceCard = ({ group, onOpen }) => {
   const lastDate = held[0]?.latestClass?.date;
 
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm">
+    <div className="flex flex-col gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-xs">
       <div className="flex items-start gap-3">
         <div className="mt-0.5 rounded-xl bg-orange-50 p-2.5">
           <HiOutlineCalendar className="h-5 w-5 text-orange-500" />
@@ -449,7 +449,7 @@ const AttendanceSlideOver = ({ course, onClose, onSuccess }) => {
               <select
                 value={activeKey}
                 onChange={(e) => switchSection(e.target.value)}
-                className="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-xs text-gray-700 outline-none focus:border-orange-400"
+                className="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-xs text-gray-700 outline-hidden focus:border-orange-400"
               >
                 {sections.map((s) => (
                   <option key={sectionKey(s)} value={sectionKey(s)} disabled={!s.latestClass}>
@@ -507,7 +507,7 @@ const AttendanceSlideOver = ({ course, onClose, onSuccess }) => {
                       <select
                         value={s.attendanceStatus}
                         onChange={(e) => updateStudent(index, "attendanceStatus", e.target.value)}
-                        className={`ml-auto shrink-0 rounded-lg border px-2.5 py-1.5 text-xs font-medium outline-none focus:border-orange-400 ${
+                        className={`ml-auto shrink-0 rounded-lg border px-2.5 py-1.5 text-xs font-medium outline-hidden focus:border-orange-400 ${
                           s.attendanceStatus === "Present"
                             ? "border-emerald-200 bg-emerald-50 text-emerald-700"
                             : "border-rose-200 bg-rose-50 text-rose-600"
@@ -526,7 +526,7 @@ const AttendanceSlideOver = ({ course, onClose, onSuccess }) => {
                       value={s.homework}
                       onChange={(e) => updateHomework(index, e.target.value)}
                       rows={2}
-                      className={`w-full resize-none rounded-lg border px-3 py-2 text-sm text-gray-700 placeholder:text-gray-400 focus:outline-none ${
+                      className={`w-full resize-none rounded-lg border px-3 py-2 text-sm text-gray-700 placeholder:text-gray-400 focus:outline-hidden ${
                         isOver
                           ? "border-rose-300 focus:border-rose-400"
                           : "border-gray-200 focus:border-orange-400"
@@ -562,7 +562,7 @@ const AttendanceSlideOver = ({ course, onClose, onSuccess }) => {
                         <select
                           value={s.contentKey}
                           onChange={(e) => updateStudent(index, "contentKey", e.target.value)}
-                          className="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-xs text-gray-700 outline-none focus:border-orange-400"
+                          className="w-full rounded-lg border border-gray-200 bg-white px-2.5 py-2 text-xs text-gray-700 outline-hidden focus:border-orange-400"
                         >
                           <option value="">Select module · lesson · topic</option>
                           {contentOptions.groups.map((group) => (
@@ -762,7 +762,7 @@ const Attendance = () => {
               placeholder="Search records"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-full border py-2 pl-10 pr-3 text-sm focus:outline-none"
+              className="w-full rounded-full border py-2 pl-10 pr-3 text-sm focus:outline-hidden"
             />
           </div>
           <button
@@ -1022,7 +1022,7 @@ const Attendance = () => {
               return (
                 <article
                   key={row?._id || index}
-                  className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm"
+                  className="rounded-xl border border-gray-200 bg-white p-4 shadow-xs"
                 >
                   <div className="mb-3 flex items-center gap-3">
                     <Avatar name={studentName} src={row?.studentProfile} />

@@ -302,7 +302,7 @@ const Sidebar = ({ isOpen, onClose }) => {
     <>
       <div
         className={clsx(
-          "fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-sm transition-[opacity,visibility] duration-300 lg:hidden",
+          "fixed inset-0 z-30 bg-slate-950/60 backdrop-blur-xs transition-[opacity,visibility] duration-300 lg:hidden",
           isOpen ? "visible opacity-100" : "invisible opacity-0"
         )}
         onClick={onClose}
@@ -370,7 +370,7 @@ const Sidebar = ({ isOpen, onClose }) => {
 
             <div className="px-4 py-5 pb-6">
               {isExpanded && (
-                <div className="mb-5 rounded-3xl border border-white/10 bg-gradient-to-br from-orange-500/20 via-orange-500/8 to-transparent px-4 py-4 motion-safe:animate-fade-in-up">
+                <div className="mb-5 rounded-3xl border border-white/10 bg-linear-to-br from-orange-500/20 via-orange-500/8 to-transparent px-4 py-4 motion-safe:animate-fade-in-up">
                   <p className="text-xs font-medium uppercase tracking-[0.2em] text-orange-200/80">
                     Workspace
                   </p>

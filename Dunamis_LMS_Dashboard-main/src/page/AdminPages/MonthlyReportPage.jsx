@@ -305,7 +305,7 @@ const MonthlyReportPage = () => {
             <select
               value={month}
               onChange={(e) => goToMonth(e.target.value)}
-              className="rounded-xl border-0 bg-transparent px-2 py-1.5 text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-orange-100"
+              className="rounded-xl border-0 bg-transparent px-2 py-1.5 text-sm font-medium text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
             >
               {(availableMonths.length ? availableMonths : [month]).map((m) => (
                 <option key={m} value={m}>

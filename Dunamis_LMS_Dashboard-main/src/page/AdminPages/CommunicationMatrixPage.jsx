@@ -61,7 +61,7 @@ const MatrixRow = ({ row, index, savingEvent, onChange, onReset }) => {
                 checked={row.current[key]}
                 disabled={saving}
                 onChange={(e) => onChange(row, { [key]: e.target.checked })}
-                className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-[#FF6B35] disabled:cursor-wait"
+                className="h-4 w-4 cursor-pointer rounded-sm border-slate-300 accent-[#FF6B35] disabled:cursor-wait"
               />
             )}
           </td>
@@ -73,7 +73,7 @@ const MatrixRow = ({ row, index, savingEvent, onChange, onReset }) => {
           value={row.current.channel}
           disabled={saving}
           onChange={(e) => onChange(row, { channel: e.target.value })}
-          className="rounded-2xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+          className="rounded-2xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
         >
           <option value="email">Email</option>
           <option value="notification">Notification</option>
@@ -145,7 +145,7 @@ const CommunicationMatrixPage = () => {
             return (
               <section
                 key={section.id}
-                className="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-sm motion-safe:animate-fade-in-up"
+                className="overflow-hidden rounded-[30px] border border-slate-200 bg-white shadow-xs motion-safe:animate-fade-in-up"
               >
                 <div className="px-5 pt-5">
                   <h2 className="text-sm font-semibold text-slate-900">{section.title}</h2>

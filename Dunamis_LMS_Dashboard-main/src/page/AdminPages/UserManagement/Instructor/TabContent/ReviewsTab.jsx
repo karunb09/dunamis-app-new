@@ -32,7 +32,7 @@ export default function ReviewsTab({ instructor }) {
                     return (
                         <div
                             key={review._id}
-                            className="bg-white rounded-xl shadow-sm p-5 border hover:shadow-md transition"
+                            className="bg-white rounded-xl shadow-xs p-5 border hover:shadow-md transition"
                         >
                             <div className="flex items-center gap-2 mb-3">
                                 <PiStar className="text-yellow-500" />
@@ -62,7 +62,7 @@ export default function ReviewsTab({ instructor }) {
                     );
                 })
             ) : (
-                <div className="col-span-full bg-white rounded-xl shadow-sm p-10 text-center border">
+                <div className="col-span-full bg-white rounded-xl shadow-xs p-10 text-center border">
                     <p className="text-gray-500">🚫 No reviews yet.</p>
                 </div>
             )}

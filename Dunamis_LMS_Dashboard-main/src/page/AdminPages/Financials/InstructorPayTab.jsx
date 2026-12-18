@@ -23,7 +23,7 @@ import usePersistedState from "../../../hooks/usePersistedState";
 import { sessionStateKey } from "../../../utils/authSession";
 
 const inputClass =
-  "rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100";
+  "rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100";
 
 const instructorName = (record) => {
   const name = record.teacherId?.userId?.name;
@@ -467,14 +467,14 @@ const AdjustmentsEditor = ({ record, saving, onSave }) => {
                 disabled={locked}
                 placeholder="Level upgrade bonus"
                 onChange={(e) => update(index, "label", e.target.value)}
-                className="min-w-0 flex-1 rounded-2xl border border-slate-200 px-3 py-2 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100 disabled:bg-slate-50"
+                className="min-w-0 flex-1 rounded-2xl border border-slate-200 px-3 py-2 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100 disabled:bg-slate-50"
               />
               <input
                 type="number"
                 value={row.amount}
                 disabled={locked}
                 onChange={(e) => update(index, "amount", e.target.value)}
-                className="w-28 rounded-2xl border border-slate-200 px-3 py-2 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100 disabled:bg-slate-50"
+                className="w-28 rounded-2xl border border-slate-200 px-3 py-2 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100 disabled:bg-slate-50"
               />
               {!locked && (
                 <button

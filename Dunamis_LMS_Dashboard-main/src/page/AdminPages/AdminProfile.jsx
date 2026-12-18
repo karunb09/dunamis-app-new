@@ -8,7 +8,7 @@ import { resolveImageUrl } from "../../utils/resolveImageUrl";
 import ProfileImageCropper from "../../components/ProfileImageCropper";
 import OrgPlacementSummary from "../../components/org/OrgPlacementSummary";
 
-const FIELD_INPUT = "w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500";
+const FIELD_INPUT = "w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500";
 
 const formatDay = (value) =>
   value ? new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }) : null;
@@ -192,7 +192,7 @@ const AdminProfile = () => {
           {isEditing && (
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full bg-[#FF6B35] text-white shadow transition hover:bg-[#fd5a1f]"
+              className="absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-full bg-[#FF6B35] text-white shadow-sm transition hover:bg-[#fd5a1f]"
               title="Change photo"
             >
               <FiCamera className="h-4 w-4" />

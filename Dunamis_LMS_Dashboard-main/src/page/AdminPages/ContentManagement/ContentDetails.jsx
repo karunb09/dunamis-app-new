@@ -91,10 +91,10 @@ const ContentDetails = () => {
   const style = getCategoryStyle(content.category);
 
   return (
-    <div className="min-h-screen rounded-[2rem] bg-[#f6f3ee] p-4 sm:p-6">
+    <div className="min-h-screen rounded-4xl bg-[#f6f3ee] p-4 sm:p-6">
       <BackButton fallback="/admin/content-management" className="mb-4" />
       {/* Top Action Buttons */}
-      <div className="mb-5 overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#181512] via-[#3d3026] to-[#8b5e34] p-6 text-white shadow-lg">
+      <div className="mb-5 overflow-hidden rounded-4xl bg-linear-to-br from-[#181512] via-[#3d3026] to-[#8b5e34] p-6 text-white shadow-lg">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.28em] text-orange-200">
@@ -146,7 +146,7 @@ const ContentDetails = () => {
       </div>
 
       {/* Main Content Area */}
-      <div className="bg-white rounded-[2rem] p-6 shadow-sm ring-1 ring-orange-100">
+      <div className="bg-white rounded-4xl p-6 shadow-xs ring-1 ring-orange-100">
         {/* Category and Subcategory */}
         <div className="flex items-center gap-3 mb-2">
           <span

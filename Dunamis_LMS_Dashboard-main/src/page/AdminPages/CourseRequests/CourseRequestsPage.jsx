@@ -224,7 +224,7 @@ const CourseRequestsPage = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search instructor…"
-            className="rounded-2xl border border-slate-200 bg-white py-2 pl-9 pr-4 text-sm outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+            className="rounded-2xl border border-slate-200 bg-white py-2 pl-9 pr-4 text-sm outline-hidden focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
           />
         </div>
       </div>
@@ -259,7 +259,7 @@ const CourseRequestsPage = () => {
         {liveReq && (
           <div>
             {/* Instructor header */}
-            <div className="bg-gradient-to-br from-[#FF6B35] to-[#fd5a1f] p-5 text-white">
+            <div className="bg-linear-to-br from-[#FF6B35] to-[#fd5a1f] p-5 text-white">
               <div className="flex items-center gap-3">
                 <div className="h-12 w-12 overflow-hidden rounded-full bg-white/20">
                   <img

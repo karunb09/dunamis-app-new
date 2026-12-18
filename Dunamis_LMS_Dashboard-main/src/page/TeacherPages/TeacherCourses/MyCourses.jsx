@@ -278,7 +278,7 @@ const MyCourses = () => {
             onClick={() => setActiveTab(tab.key)}
             className={`rounded-2xl px-4 py-2 text-sm font-medium transition ${
               activeTab === tab.key
-                ? "bg-[#FF6B35] text-white shadow-sm"
+                ? "bg-[#FF6B35] text-white shadow-xs"
                 : "border border-slate-200 text-slate-600 hover:bg-slate-50"
             }`}
           >
@@ -306,7 +306,7 @@ const MyCourses = () => {
                       type="button"
                       onClick={() => setSelectedCourse(course._id)}
                       className={`flex overflow-hidden rounded-[24px] border-2 text-left transition ${
-                        isSelected ? "border-orange-300 shadow-sm" : "border-slate-200 hover:border-slate-300"
+                        isSelected ? "border-orange-300 shadow-xs" : "border-slate-200 hover:border-slate-300"
                       }`}
                     >
                       <img
@@ -694,7 +694,7 @@ const MyCourses = () => {
 
       {/* ── REQUEST MODAL ── */}
       {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-sm sm:items-center motion-safe:animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-xs sm:items-center motion-safe:animate-fade-in">
           <div className="w-full max-w-lg rounded-t-[32px] bg-white p-6 sm:rounded-[32px] motion-safe:animate-modal-in">
             <div className="mb-4 flex items-center justify-between">
               <h2 className="text-lg font-semibold text-slate-900">
@@ -756,7 +756,7 @@ const MyCourses = () => {
                       <select
                         value={item.category}
                         onChange={(e) => { setItem(idx, "category", e.target.value); setItem(idx, "subCategory", ""); }}
-                        className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                        className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-hidden focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
                       >
                         <option value="">Select category</option>
                         {publishedCategories.map((c) => (
@@ -767,7 +767,7 @@ const MyCourses = () => {
                         <select
                           value={item.subCategory}
                           onChange={(e) => setItem(idx, "subCategory", e.target.value)}
-                          className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                          className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-hidden focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
                         >
                           <option value="">Select subcategory (optional)</option>
                           {subCatsFor(item.category).map((s) => (

@@ -4,7 +4,7 @@ import { FiBriefcase, FiCheck, FiHash, FiMapPin } from "react-icons/fi";
 import { addBankDetails } from "../../redux/Intructor/teacherSlice";
 import toast from "react-hot-toast";
 
-const FIELD_INPUT = "w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100 placeholder:text-slate-400";
+const FIELD_INPUT = "w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100 placeholder:text-slate-400";
 
 const BankDetails = ({ user, loading }) => {
   const dispatch = useDispatch();

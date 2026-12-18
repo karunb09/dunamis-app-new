@@ -292,7 +292,7 @@ const PricingForm = ({ pricing: propPricing, setPricing }) => {
 
     return (
         <div className="space-y-6">
-            <section className="overflow-hidden rounded-[32px] border border-slate-200 bg-slate-950 shadow-sm">
+            <section className="overflow-hidden rounded-[32px] border border-slate-200 bg-slate-950 shadow-xs">
                 <div className="relative p-6 text-white sm:p-8">
                     <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-orange-500/30 blur-3xl" />
                     <div className="absolute -bottom-20 left-10 h-56 w-56 rounded-full bg-emerald-400/20 blur-3xl" />
@@ -312,19 +312,19 @@ const PricingForm = ({ pricing: propPricing, setPricing }) => {
                         </div>
 
                         <div className="grid min-w-[280px] grid-cols-3 gap-3">
-                            <div className="rounded-3xl border border-white/10 bg-white/10 p-4 backdrop-blur">
+                            <div className="rounded-3xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
                                 <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
                                     Active rows
                                 </p>
                                 <p className="mt-2 text-3xl font-semibold">{summary.enabledCount}</p>
                             </div>
-                            <div className="rounded-3xl border border-white/10 bg-white/10 p-4 backdrop-blur">
+                            <div className="rounded-3xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
                                 <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
                                     Plans live
                                 </p>
                                 <p className="mt-2 text-3xl font-semibold">{summary.totalPlans}</p>
                             </div>
-                            <div className="rounded-3xl border border-white/10 bg-white/10 p-4 backdrop-blur">
+                            <div className="rounded-3xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
                                 <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
                                     Offers
                                 </p>
@@ -343,7 +343,7 @@ const PricingForm = ({ pricing: propPricing, setPricing }) => {
                     return (
                         <article
                             key={row.type}
-                            className={`rounded-[30px] border bg-white p-5 shadow-sm transition ${
+                            className={`rounded-[30px] border bg-white p-5 shadow-xs transition ${
                                 isEnabled
                                     ? "border-orange-200 ring-4 ring-orange-50"
                                     : "border-slate-200 opacity-80"
@@ -450,7 +450,7 @@ const PricingForm = ({ pricing: propPricing, setPricing }) => {
                                                                         event.target.value
                                                                     )
                                                                 }
-                                                                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-7 pr-3 text-sm font-semibold text-slate-950 outline-none transition focus:border-orange-400 focus:ring-4 focus:ring-orange-50"
+                                                                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-7 pr-3 text-sm font-semibold text-slate-950 outline-hidden transition focus:border-orange-400 focus:ring-4 focus:ring-orange-50"
                                                             />
                                                         </div>
                                                     </label>
@@ -474,7 +474,7 @@ const PricingForm = ({ pricing: propPricing, setPricing }) => {
                                                                         event.target.value
                                                                     )
                                                                 }
-                                                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 pr-8 text-sm font-semibold text-slate-950 outline-none transition focus:border-orange-400 focus:ring-4 focus:ring-orange-50"
+                                                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 pr-8 text-sm font-semibold text-slate-950 outline-hidden transition focus:border-orange-400 focus:ring-4 focus:ring-orange-50"
                                                             />
                                                             <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">
                                                                 %
@@ -482,7 +482,7 @@ const PricingForm = ({ pricing: propPricing, setPricing }) => {
                                                         </div>
                                                     </label>
 
-                                                    <div className="rounded-xl bg-white p-3 shadow-sm ring-1 ring-slate-200">
+                                                    <div className="rounded-xl bg-white p-3 shadow-xs ring-1 ring-slate-200">
                                                         <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-500">
                                                             Total after discount
                                                         </p>
@@ -552,7 +552,7 @@ const PricingForm = ({ pricing: propPricing, setPricing }) => {
                                                                 event.target.value
                                                             )
                                                         }
-                                                        className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-950 outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                                                        className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-950 outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
                                                     />
                                                     <button
                                                         type="button"
@@ -607,7 +607,7 @@ const PricingForm = ({ pricing: propPricing, setPricing }) => {
                                                             event.target.value
                                                         )
                                                     }
-                                                    className="mt-3 w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                                                    className="mt-3 w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
                                                 />
 
                                                 {!offer.isActive && (
@@ -640,7 +640,7 @@ const PricingForm = ({ pricing: propPricing, setPricing }) => {
                                                                         event.target.value
                                                                     )
                                                                 }
-                                                                className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-7 pr-3 text-sm font-semibold text-slate-950 outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                                                                className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-7 pr-3 text-sm font-semibold text-slate-950 outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
                                                             />
                                                         </div>
                                                     </label>
@@ -667,7 +667,7 @@ const PricingForm = ({ pricing: propPricing, setPricing }) => {
                                                                         event.target.value
                                                                     )
                                                                 }
-                                                                className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-7 pr-3 text-sm font-semibold text-slate-950 outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                                                                className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-7 pr-3 text-sm font-semibold text-slate-950 outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
                                                             />
                                                         </div>
                                                     </label>
@@ -690,7 +690,7 @@ const PricingForm = ({ pricing: propPricing, setPricing }) => {
                                                                     event.target.value
                                                                 )
                                                             }
-                                                            className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-950 outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                                                            className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-950 outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
                                                         />
                                                     </label>
                                                 </div>
@@ -735,7 +735,7 @@ const PricingForm = ({ pricing: propPricing, setPricing }) => {
                                                                 event.preventDefault();
                                                                 handlePerkAdd(row.type, offer.uid);
                                                             }}
-                                                            className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
+                                                            className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
                                                         />
                                                         <button
                                                             type="button"
@@ -759,7 +759,7 @@ const PricingForm = ({ pricing: propPricing, setPricing }) => {
                 })}
             </div>
 
-            <div className="rounded-[28px] border border-slate-200 bg-white p-5 text-sm leading-6 text-slate-500 shadow-sm">
+            <div className="rounded-[28px] border border-slate-200 bg-white p-5 text-sm leading-6 text-slate-500 shadow-xs">
                 <span className="font-semibold text-slate-900">Pricing rule:</span>{" "}
                 each plan total = monthly fee x months, minus the discount. Learners
                 choose a plan (3 / 6 / 12 months) at enrollment; the 6-month plan is

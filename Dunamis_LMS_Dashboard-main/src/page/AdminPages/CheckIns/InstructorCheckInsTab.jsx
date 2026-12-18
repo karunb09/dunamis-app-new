@@ -313,13 +313,13 @@ const InstructorCheckInsTab = ({ from, to }) => {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Instructor, ID, branch…"
-                className="rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                className="rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
               />
             </div>
             <select
               value={teacherFilter}
               onChange={(e) => setTeacherFilter(e.target.value)}
-              className="rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+              className="rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
             >
               <option value="">All instructors</option>
               {summary.map((row) => (
@@ -442,7 +442,7 @@ const InstructorCheckInsTab = ({ from, to }) => {
       <SlideOver open={slideOpen} onClose={() => setSlideOpen(false)}>
         {selected && (
           <div>
-            <div className="bg-gradient-to-br from-[#FF6B35] to-[#fd8c5f] px-6 py-8 text-white">
+            <div className="bg-linear-to-br from-[#FF6B35] to-[#fd8c5f] px-6 py-8 text-white">
               <p className="text-xs uppercase tracking-widest text-white/70">{formatDay(selected.dayKey)}</p>
               <h3 className="mt-1 text-xl font-bold">{selected.teacher.name}</h3>
               <p className="text-sm text-white/80">

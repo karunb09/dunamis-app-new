@@ -269,7 +269,7 @@ const Messages = () => {
                   maxLength={2000}
                   onChange={(e) => setDraft(e.target.value)}
                   placeholder="Write a message..."
-                  className="flex-1 rounded-2xl border border-slate-200 px-4 py-2.5 text-sm focus:border-orange-400 focus:outline-none focus:ring-2 focus:ring-orange-100"
+                  className="flex-1 rounded-2xl border border-slate-200 px-4 py-2.5 text-sm focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
                 />
                 <button
                   type="submit"

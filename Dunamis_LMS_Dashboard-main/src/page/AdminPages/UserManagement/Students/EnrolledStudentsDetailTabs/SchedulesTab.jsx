@@ -47,7 +47,7 @@ const SchedulesTab = ({ student }) => {
       {schedules.map((schedule) => (
         <div
           key={schedule.id}
-          className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+          className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs"
         >
           <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2">
             <div className="text-sm font-medium text-slate-800">
