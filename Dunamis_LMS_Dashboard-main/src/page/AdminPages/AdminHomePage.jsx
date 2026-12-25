@@ -17,13 +17,23 @@ import {
   FiUserCheck,
   FiUsers,
 } from "react-icons/fi";
-import { getStoredToken } from "../../utils/authSession";
+import { getStoredToken, sessionStateKey } from "../../utils/authSession";
+import usePersistedState from "../../hooks/usePersistedState";
 import AnimatedNumber from "../../components/AnimatedNumber";
 import { hasPermission } from "../../utils/permissions";
+import AdminHomeMobile from "./AdminHomeMobile";
 
 const BASE_URL = import.meta.env.VITE_BASE_URL;
 
 const ALL_QUICK_LINKS = [
+  {
+    title: "Today's Schedule",
+    description: "See today's classes, demos, and who has checked in.",
+    to: "/admin/schedule/today",
+    permission: ["studentManagement", "instructorManagement", "adminManagement"],
+    icon: FiCalendar,
+    chip: "bg-emerald-100 text-emerald-600",
+  },
   {
     title: "Courses",
     description: "Manage live course records, pricing, content, and media.",
@@ -99,13 +109,17 @@ export default function AdminHomePage() {
   });
 
   const quickLinks = useMemo(
-    () => ALL_QUICK_LINKS.filter((link) => hasPermission(user, link.permission)),
+    () => ALL_QUICK_LINKS.filter((link) => hasPermission(user, ...[].concat(link.permission))),
     [user]
   );
 
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  // The numbers count up on the first visit after signing in, then just show.
+  const [counted, setCounted] = usePersistedState(sessionStateKey("homeCounted"), false);
+  const [countUp] = useState(!counted);
 
   useEffect(() => {
     let isMounted = true;
@@ -122,6 +136,7 @@ export default function AdminHomePage() {
         if (isMounted) {
           setSummary(response.data?.data || {});
           setError("");
+          setCounted(true);
         }
       } catch (err) {
         if (isMounted) {
@@ -139,12 +154,15 @@ export default function AdminHomePage() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [setCounted]);
 
   const metrics = useMemo(
     () => [
       {
         key: "totalStudents",
+        shortLabel: "Students",
+        to: "/admin/student-management",
+        permission: "studentManagement",
         label: "Total Students",
         value: summary?.totalStudents ?? 0,
         icon: FiUsers,
@@ -152,6 +170,9 @@ export default function AdminHomePage() {
       },
       {
         key: "activeCourses",
+        shortLabel: "Courses",
+        to: "/admin/course-management",
+        permission: "courseManagement",
         label: "Active Courses",
         value: summary?.activeCourses ?? 0,
         icon: FiBookOpen,
@@ -159,6 +180,9 @@ export default function AdminHomePage() {
       },
       {
         key: "totalInstructors",
+        shortLabel: "Instructors",
+        to: "/admin/instructor-management",
+        permission: "instructorManagement",
         label: "Instructors",
         value: summary?.totalInstructors ?? 0,
         icon: FiAward,
@@ -166,6 +190,8 @@ export default function AdminHomePage() {
       },
       {
         key: "revenue",
+        to: "/admin/financials",
+        permission: "financials",
         label: "Revenue",
         value: summary?.revenue ?? 0,
         format: formatCurrency,
@@ -174,6 +200,9 @@ export default function AdminHomePage() {
       },
       {
         key: "newEnquiries",
+        hint: "Website messages to answer",
+        to: "/admin/enquiries",
+        permission: "enquiries",
         label: "New Enquiries",
         value: summary?.newEnquiries ?? 0,
         icon: FiMail,
@@ -181,6 +210,9 @@ export default function AdminHomePage() {
       },
       {
         key: "pendingApplications",
+        hint: "People who applied to teach",
+        to: "/admin/instructor-management?tab=Applications",
+        permission: "instructorManagement",
         label: "Pending Applications",
         value: summary?.pendingApplications ?? 0,
         icon: FiFileText,
@@ -188,6 +220,9 @@ export default function AdminHomePage() {
       },
       {
         key: "bookedDemos",
+        hint: "Result not marked yet",
+        to: "/admin/student-management?tab=Demo+Students",
+        permission: "studentManagement",
         label: "Booked Demos",
         value: summary?.bookedDemos ?? 0,
         icon: FiCalendar,
@@ -195,19 +230,27 @@ export default function AdminHomePage() {
       },
       {
         key: "activeBranches",
+        shortLabel: "Branches",
+        to: "/admin/centers",
+        permission: "offlineCenters",
         label: "Active Branches",
         value: summary?.activeBranches ?? 0,
         icon: FiMapPin,
         chip: "from-indigo-500 to-violet-400",
       },
-    ].filter((metric) => summary?.[metric.key] !== null),
-    [summary]
+    ]
+      .filter((metric) => summary?.[metric.key] !== null)
+      .map(({ to, permission, ...metric }) => ({
+        ...metric,
+        to: hasPermission(user, permission) ? to : null,
+      })),
+    [summary, user]
   );
 
   return (
-    <main className="w-full flex-1 overflow-y-auto bg-linear-to-b from-[#fff4ec] via-[#fffaf6] to-white">
-      <div className="mx-auto max-w-7xl space-y-6 p-4 lg:space-y-8 lg:p-6">
-        <section className="relative isolate overflow-hidden rounded-[30px] bg-linear-to-br from-[#0f172a] via-[#1e1b3a] to-[#3b1d0f] px-6 py-8 text-white sm:px-8 sm:py-10">
+    <main className="w-full flex-1 from-[#fff4ec] via-[#fffaf6] to-white sm:overflow-y-auto sm:bg-linear-to-b">
+      <div className="mx-auto max-w-7xl space-y-5 sm:space-y-6 sm:p-4 lg:space-y-8 lg:p-6">
+        <section className="relative isolate hidden overflow-hidden rounded-[30px] bg-linear-to-br from-[#0f172a] via-[#1e1b3a] to-[#3b1d0f] px-8 py-10 text-white sm:block">
           <div className="pointer-events-none absolute -right-12 -top-16 h-64 w-64 rounded-full bg-[#FF6B35]/30 blur-3xl motion-safe:animate-drift" />
           <div
             className="pointer-events-none absolute -bottom-24 left-1/3 h-56 w-56 rounded-full bg-[#47c9c4]/20 blur-3xl motion-safe:animate-drift"
@@ -223,7 +266,7 @@ export default function AdminHomePage() {
               {today}
             </span>
             <h2
-              className="mt-4 text-2xl font-bold motion-safe:animate-fade-in-up sm:text-3xl"
+              className="mt-4 text-3xl font-bold motion-safe:animate-fade-in-up"
               style={{ animationDelay: "80ms" }}
             >
               Welcome back, {firstName}!
@@ -244,7 +287,17 @@ export default function AdminHomePage() {
           </div>
         )}
 
-        <div className="flex flex-col gap-6 lg:gap-8">
+        <AdminHomeMobile
+          firstName={firstName}
+          today={today}
+          metrics={metrics}
+          quickLinks={quickLinks}
+          loading={loading}
+          failed={Boolean(error)}
+          countUp={countUp}
+        />
+
+        <div className="hidden flex-col gap-6 sm:flex lg:gap-8">
           <section className="order-1 lg:order-2">
             <div className="mb-4">
               <p className="text-xs font-semibold uppercase tracking-widest text-orange-500">
@@ -254,24 +307,24 @@ export default function AdminHomePage() {
                 Live Management Areas
               </h3>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
               {quickLinks.map(({ icon: Icon, ...item }, index) => (
                 <Link
                   key={item.to}
                   to={item.to}
-                  className="group relative rounded-2xl border border-orange-100/70 bg-white/80 p-4 shadow-xs backdrop-blur-sm transition duration-300 ease-out-expo hover:-translate-y-1 hover:border-orange-200 hover:shadow-lg motion-safe:animate-fade-in-up sm:rounded-3xl sm:p-5"
+                  className="group relative rounded-3xl border border-orange-100/70 bg-white/80 p-5 shadow-xs backdrop-blur-sm transition duration-300 ease-out-expo hover:-translate-y-1 hover:border-orange-200 hover:shadow-lg motion-safe:animate-fade-in-up"
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
                   <FiArrowUpRight className="absolute right-4 top-4 text-slate-300 transition duration-300 ease-out-expo group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#FF6B35]" />
                   <span
-                    className={`inline-flex h-9 w-9 items-center justify-center rounded-xl transition-transform duration-300 ease-out-expo group-hover:-rotate-6 group-hover:scale-110 sm:h-10 sm:w-10 sm:rounded-2xl ${item.chip}`}
+                    className={`inline-flex h-10 w-10 items-center justify-center rounded-2xl transition-transform duration-300 ease-out-expo group-hover:-rotate-6 group-hover:scale-110 ${item.chip}`}
                   >
                     <Icon size={18} />
                   </span>
-                  <h4 className="mt-3 text-sm font-semibold text-gray-900 sm:text-base">
+                  <h4 className="mt-3 text-base font-semibold text-gray-900">
                     {item.title}
                   </h4>
-                  <p className="mt-1 hidden text-sm leading-6 text-gray-500 sm:block">
+                  <p className="mt-1 text-sm leading-6 text-gray-500">
                     {item.description}
                   </p>
                 </Link>
@@ -288,15 +341,15 @@ export default function AdminHomePage() {
                 Today's Snapshot
               </h3>
             </div>
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
               {metrics.map(({ icon: Icon, format, key, ...metric }, index) => (
                 <div
                   key={key}
-                  className="group rounded-2xl border border-white bg-white/80 p-4 shadow-xs backdrop-blur-sm transition duration-300 ease-out-expo hover:shadow-md motion-safe:animate-fade-in-up sm:rounded-3xl sm:p-5"
+                  className="group rounded-3xl border border-white bg-white/80 p-5 shadow-xs backdrop-blur-sm transition duration-300 ease-out-expo hover:shadow-md motion-safe:animate-fade-in-up"
                   style={{ animationDelay: `${index * 50}ms` }}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs text-gray-500 sm:text-sm">{metric.label}</p>
+                    <p className="text-sm text-gray-500">{metric.label}</p>
                     <span
                       className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-linear-to-br text-white shadow-xs transition-transform duration-300 ease-out-expo group-hover:scale-110 ${metric.chip}`}
                     >
@@ -306,8 +359,8 @@ export default function AdminHomePage() {
                   {loading ? (
                     <div className="mt-3 h-7 w-20 animate-pulse rounded-lg bg-slate-100" />
                   ) : (
-                    <p className="mt-2 truncate text-xl font-bold tabular-nums text-gray-900 sm:text-2xl">
-                      <AnimatedNumber value={metric.value} format={format} />
+                    <p className="mt-2 truncate text-2xl font-bold tabular-nums text-gray-900">
+                      <AnimatedNumber value={metric.value} format={format} countUp={countUp} />
                     </p>
                   )}
                 </div>

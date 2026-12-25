@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import Instructor from './Instructor/Instructor';
 import Applications from './Instructor/Applications';
 import ScheduleChangeRequests from './Instructor/ScheduleChangeRequests';
@@ -8,21 +9,18 @@ const TABS = ['Instructor', 'Applications', 'Schedule Change Requests'];
 const LOCAL_STORAGE_KEY = 'instructorManagementActiveTab';
 
 const InstructorManagementPage = () => {
-    const [activeTab, setActiveTab] = useState('Instructor');
-    // const [searchTerm, setSearchTerm] = useState('');
+    // ?tab= links straight to a tab; otherwise the last one used opens.
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [activeTab, setActiveTab] = useState(
+        () =>
+            [searchParams.get('tab'), localStorage.getItem(LOCAL_STORAGE_KEY)].find((tab) => TABS.includes(tab)) ||
+            'Instructor'
+    );
 
-    // Load saved tab from localStorage
-    useEffect(() => {
-        const savedTab = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (savedTab && TABS.includes(savedTab)) {
-            setActiveTab(savedTab);
-        }
-    }, []);
-
-    // Save tab to localStorage whenever it changes
     const handleTabChange = (tab) => {
         setActiveTab(tab);
         localStorage.setItem(LOCAL_STORAGE_KEY, tab);
+        setSearchParams({}, { replace: true });
     };
 
     const renderTabContent = () => {

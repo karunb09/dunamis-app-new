@@ -3,8 +3,8 @@ import { useEffect, useRef, useState } from "react";
 const prefersReducedMotion = () =>
   window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
-const AnimatedNumber = ({ value, format = (v) => v, duration = 900 }) => {
-  const animate = typeof value === "number" && Number.isFinite(value) && !prefersReducedMotion();
+const AnimatedNumber = ({ value, format = (v) => v, duration = 900, countUp = true }) => {
+  const animate = countUp && typeof value === "number" && Number.isFinite(value) && !prefersReducedMotion();
   const [display, setDisplay] = useState(0);
   const displayRef = useRef(0);
 
@@ -18,7 +18,8 @@ const AnimatedNumber = ({ value, format = (v) => v, duration = 900 }) => {
     let frame;
 
     const tick = (now) => {
-      const progress = Math.min(1, (now - start) / duration);
+      // The first frame's timestamp can be earlier than `start`; unclamped, the count dips below zero.
+      const progress = Math.min(1, Math.max(0, (now - start) / duration));
       const eased = 1 - (1 - progress) ** 3;
       const next =
         progress === 1 ? value : Number((from + (value - from) * eased).toFixed(decimals));

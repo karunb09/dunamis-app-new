@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import { useSearchParams } from 'react-router-dom';
 import EnrolledStudents from './Students/EnrolledStudents';
 import RegisteredStudents from './Students/RegisteredStudents';
 import DemoStudents from './Students/DemoStudents';
@@ -11,8 +12,13 @@ import ScopeBanner from '../../../components/org/ScopeBanner';
 const TABS = ['Enrolled Students', 'Registered Students', 'Demo Students'];
 
 const StudentManagementPage = () => {
-    const savedTab = localStorage.getItem('activeTab2') || 'Enrolled Students';
-    const [activeTab2, setActiveTab] = useState(savedTab);
+    // ?tab= links straight to a tab; otherwise the last one used opens.
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [activeTab2, setActiveTab] = useState(
+        () =>
+            [searchParams.get('tab'), localStorage.getItem('activeTab2')].find((tab) => TABS.includes(tab)) ||
+            'Enrolled Students'
+    );
     const [enrollModalOpen, setEnrollModalOpen] = useState(false);
 
     const { user } = useSelector((state) => state.auth);
@@ -22,7 +28,10 @@ const StudentManagementPage = () => {
         localStorage.setItem('activeTab2', activeTab2);
     }, [activeTab2]);
 
-    const handleTabChange = (tab) => setActiveTab(tab);
+    const handleTabChange = (tab) => {
+        setActiveTab(tab);
+        setSearchParams({}, { replace: true });
+    };
 
     const renderTabContent = () => {
         switch (activeTab2) {
