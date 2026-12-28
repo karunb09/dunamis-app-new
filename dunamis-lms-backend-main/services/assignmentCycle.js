@@ -59,8 +59,8 @@ async function runAssignmentCycle(force = false) {
         status
       );
 
-      if (!courseId || status !== "in-progress") {
-        console.log("Skipping — no courseId or not in-progress");
+      if (!courseId || status !== "in-progress" || enrollment.active === false) {
+        console.log("Skipping — no courseId, not in-progress, or reassigned away");
         continue;
       }
 

@@ -574,6 +574,9 @@ exports.getAllTeachers = asyncHandler(async (req, res) => {
 
             const courses = s.enrolledCourses
               .map((ec) => {
+                // A deactivated enrollment is a course the student was moved
+                // off (reassigned) — never a current course for this teacher.
+                if (ec.active === false) return null;
                 const cid = String(ec.courseId?._id);
                 const resolved = resolveCourse(s._id, cid, paymentByCourse[cid]);
                 if (!resolved) return null;
@@ -924,6 +927,9 @@ exports.getTeacherById = asyncHandler(async (req, res) => {
 
         const courses = s.enrolledCourses
           .map((ec) => {
+            // A deactivated enrollment is a course the student was moved off
+            // (reassigned) — never a current course for this teacher.
+            if (ec.active === false) return null;
             const course = ec.courseId;
             const cid = String(course?._id);
             const resolved = resolveCourse(s._id, cid, paymentByCourse[cid]);

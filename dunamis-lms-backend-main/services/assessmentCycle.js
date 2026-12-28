@@ -43,7 +43,7 @@ async function runAssessmentCycle() {
   for (const student of students) {
     for (const enrollment of student.enrolledCourses) {
       const { courseId, status } = enrollment;
-      if (!courseId || status !== "in-progress") continue;
+      if (!courseId || status !== "in-progress" || enrollment.active === false) continue;
 
       const course = await Course.findById(courseId).select("teacher name mode");
       if (!course) continue;
