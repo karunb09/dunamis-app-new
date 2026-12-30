@@ -1,9 +1,13 @@
 import { useParams, useLocation } from "react-router-dom";
-import { useMemo, useState } from "react";
 import { FiBook, FiCheckCircle, FiAward, FiGrid, FiClipboard, FiEdit3, FiCalendar, FiCreditCard, FiCheckSquare } from "react-icons/fi";
 import { useStudentById } from "../../../../hooks/useStudents";
 import IconTabBar from "../../../../components/IconTabBar";
+import PhoneProfile from "../../../../components/PhoneProfile";
+import PersonAvatar from "../../../../components/cards/PersonAvatar";
+import useSection from "../../../../hooks/useSection";
+import { getPendingInstallments } from "../../../../utils/feeStatus";
 import { formatLastLogin, lastLoginTitle } from "../../../../utils/lastLogin";
+import { resolveImageUrl } from "../../../../utils/resolveImageUrl";
 
 import OverviewTab from "./EnrolledStudentsDetailTabs/OverviewTab";
 import CoursesTab from "./EnrolledStudentsDetailTabs/CourseTab";
@@ -14,24 +18,22 @@ import CertificationsTab from "./EnrolledStudentsDetailTabs/CertificationsTab";
 import PaymentsTab from "./EnrolledStudentsDetailTabs/PaymentsTab";
 import AttendanceHomeworkTab from "./EnrolledStudentsDetailTabs/AttendanceHomeworkTab";
 
+const TABS = [
+  { id: "overview", label: "Overview", icon: FiGrid },
+  { id: "courses", label: "Courses", icon: FiBook },
+  { id: "assessments", label: "Assessments", icon: FiClipboard },
+  { id: "assignments", label: "Assignments", icon: FiEdit3 },
+  { id: "schedules", label: "Schedules", icon: FiCalendar },
+  { id: "attendance", label: "Attendance & Homework", icon: FiCheckSquare },
+  { id: "certifications", label: "Certifications", icon: FiAward },
+  { id: "payments", label: "Payments", icon: FiCreditCard },
+];
+
 const StudentProfile = () => {
   const { id } = useParams();
   const location = useLocation();
 
-  const [activeTab, setActiveTab] = useState("Overview");
-  const tabs = useMemo(
-    () => [
-      { id: "Overview", label: "Overview", icon: FiGrid },
-      { id: "Courses", label: "Courses", icon: FiBook },
-      { id: "Assessments", label: "Assessments", icon: FiClipboard },
-      { id: "Assignments", label: "Assignments", icon: FiEdit3 },
-      { id: "Schedules", label: "Schedules", icon: FiCalendar },
-      { id: "AttendanceHomework", label: "Attendance & Homework", icon: FiCheckSquare },
-      { id: "Certifications", label: "Certifications", icon: FiAward },
-      { id: "Payments", label: "Payments", icon: FiCreditCard },
-    ],
-    []
-  );
+  const { activeTab, section, openSection } = useSection(TABS);
 
   const { data: currentStudent, isLoading: loading, error, refetch } = useStudentById(id);
   const studentFromState = location.state?.student;
@@ -55,10 +57,10 @@ const StudentProfile = () => {
 
   const firstName = student?.userId?.name?.firstName || "";
   const lastName = student?.userId?.name?.lastName || "";
-  const email = student?.userId?.email || "-";
-  const phone = student?.userId?.mobileNo || "-";
-  const profileImage = student?.userId?.image || "";
-  const initials = `${firstName.charAt(0)}${lastName.charAt(0)}`.toUpperCase() || "?";
+  const fullName = `${firstName} ${lastName}`.trim();
+  const { email, mobileNo: phone, lastLoginAt } = student?.userId || {};
+  const photo = resolveImageUrl(student?.userId?.image, "");
+  const statusLabel = student?.userId?.accountStatus === "active" ? "Active" : "Enrolled";
 
   const activeEnrolledCourses = Array.isArray(student?.enrolledCourses)
     ? student.enrolledCourses.filter((course) => course.active !== false)
@@ -67,52 +69,63 @@ const StudentProfile = () => {
   const completedCoursesCount = activeEnrolledCourses.filter(course => course.status === "completed").length;
   const assignmentsCount = Array.isArray(student?.assignment) ? student.assignment.length : 0;
 
+  const pendingCount = getPendingInstallments(student).length;
+  const notes = {
+    courses: enrolledCount,
+    assignments: assignmentsCount,
+    payments: pendingCount ? `${pendingCount} outstanding` : undefined,
+  };
+
   return (
-    <div className="min-w-0 space-y-6 p-4 sm:p-6">
-      <div className="flex flex-wrap items-start justify-between gap-3 rounded-[30px] border border-slate-200 bg-white p-4 shadow-xs sm:p-6">
+    <div className="min-w-0 space-y-4 sm:p-6 md:space-y-6">
+      <PhoneProfile
+        name={fullName}
+        photo={photo}
+        subtitle={`${statusLabel} • Last login: ${formatLastLogin(lastLoginAt)}`}
+        phone={phone}
+        email={email}
+        facts={[
+          { label: "Courses enrolled", value: String(enrolledCount) },
+          { label: "Courses completed", value: String(completedCoursesCount) },
+          { label: "Last login", value: lastLoginTitle(lastLoginAt) },
+        ]}
+        sections={TABS.map((tab) => ({ ...tab, note: notes[tab.id] }))}
+        section={section}
+        onSectionChange={openSection}
+      />
+
+      <div className="hidden items-start justify-between gap-3 rounded-[30px] border border-slate-200 bg-white p-6 shadow-xs md:flex">
         <div className="flex min-w-0 items-center gap-4">
-          {profileImage ? (
-            <img
-              src={profileImage}
-              alt={`${firstName} ${lastName}`}
-              className="h-14 w-14 shrink-0 rounded-full object-cover sm:h-16 sm:w-16"
-            />
-          ) : (
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-linear-to-br from-[#FFD9C7] to-[#FFF1EB] text-lg font-semibold text-[#FF6B35] sm:h-16 sm:w-16">
-              {initials}
-            </div>
-          )}
+          <PersonAvatar src={photo} name={fullName} className="h-16 w-16 rounded-full text-lg" />
           <div className="min-w-0">
             <p className="text-xs font-semibold uppercase tracking-widest text-orange-500">Student</p>
-            <h1 className="truncate text-lg font-semibold text-slate-900 sm:text-xl">
-              {firstName} {lastName}
-            </h1>
-            <p className="truncate text-sm text-slate-600">{email}</p>
-            <p className="text-sm text-slate-500">{phone}</p>
+            <h1 className="truncate text-xl font-semibold text-slate-900">{fullName}</h1>
+            <p className="truncate text-sm text-slate-600">{email || "-"}</p>
+            <p className="text-sm text-slate-500">{phone || "-"}</p>
             <p
               className="mt-1 text-xs text-slate-500"
-              title={lastLoginTitle(student?.userId?.lastLoginAt)}
+              title={lastLoginTitle(lastLoginAt)}
             >
               Last login:{" "}
-              <span className={student?.userId?.lastLoginAt ? "font-medium text-slate-700" : "font-medium text-slate-400"}>
-                {formatLastLogin(student?.userId?.lastLoginAt)}
+              <span className={lastLoginAt ? "font-medium text-slate-700" : "font-medium text-slate-400"}>
+                {formatLastLogin(lastLoginAt)}
               </span>
             </p>
           </div>
         </div>
         <span
           className={`shrink-0 rounded-full px-3 py-1 text-xs font-medium ring-1 ${
-            student?.userId?.accountStatus === "active"
+            statusLabel === "Active"
               ? "bg-emerald-50 text-emerald-700 ring-emerald-200"
               : "bg-sky-50 text-sky-700 ring-sky-200"
           }`}
         >
-          {student?.userId?.accountStatus === "active" ? "Active" : "Enrolled"}
+          {statusLabel}
         </span>
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+      <div className="hidden grid-cols-3 gap-4 md:grid">
         {[
           { icon: FiBook, tone: "bg-sky-50 text-sky-600", label: "Courses Enrolled", value: enrolledCount },
           { icon: FiCheckCircle, tone: "bg-emerald-50 text-emerald-600", label: "Courses Completed", value: completedCoursesCount },
@@ -134,19 +147,20 @@ const StudentProfile = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-start md:gap-6">
-        {/* Already responsive: a scrolling icon row on mobile, a side rail from md up. */}
-        <IconTabBar orientation="vertical" tabs={tabs} activeTab={activeTab} onChange={setActiveTab} />
+      <div className={`${section === "about" ? "hidden" : "block"} md:flex md:items-start md:gap-6`}>
+        <div className="hidden md:block md:shrink-0">
+          <IconTabBar orientation="vertical" tabs={TABS} activeTab={activeTab} onChange={openSection} />
+        </div>
 
         <div className="min-w-0 flex-1">
-          {activeTab === "Overview" && <OverviewTab studentId={id} />}
-          {activeTab === "Courses" && <CoursesTab student={student} onRefresh={refetch} />}
-          {activeTab === "Assessments" && <AssessmentsTab student={student} />}
-          {activeTab === "Assignments" && <AssignmentsTab student={student} />}
-          {activeTab === "Schedules" && <SchedulesTab student={student} />}
-          {activeTab === "AttendanceHomework" && <AttendanceHomeworkTab studentId={id} />}
-          {activeTab === "Certifications" && <CertificationsTab student={student} />}
-          {activeTab === "Payments" && <PaymentsTab student={student} onRefresh={refetch} />}
+          {activeTab === "overview" && <OverviewTab studentId={id} />}
+          {activeTab === "courses" && <CoursesTab student={student} onRefresh={refetch} />}
+          {activeTab === "assessments" && <AssessmentsTab student={student} />}
+          {activeTab === "assignments" && <AssignmentsTab student={student} />}
+          {activeTab === "schedules" && <SchedulesTab student={student} />}
+          {activeTab === "attendance" && <AttendanceHomeworkTab studentId={id} />}
+          {activeTab === "certifications" && <CertificationsTab student={student} />}
+          {activeTab === "payments" && <PaymentsTab student={student} onRefresh={refetch} />}
         </div>
       </div>
     </div>

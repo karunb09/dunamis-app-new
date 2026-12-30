@@ -16,7 +16,7 @@ export default function ReviewsTab({ instructor }) {
     }, [instructor, dispatch]);
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-cards gap-3 md:gap-5">
             {loading ? (
                 <div className="col-span-full text-center text-gray-500">Loading reviews...</div>
             ) : error ? (

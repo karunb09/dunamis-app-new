@@ -461,7 +461,7 @@ const ApplicationDetails = () => {
 const ModalWrapper = ({ onClose, children, title }) => {
     return (
         <div
-            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-80 px-3 py-4 backdrop-blur-xs sm:items-center sm:px-4 motion-safe:animate-fade-in"
+            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 px-3 py-4 backdrop-blur-xs sm:items-center sm:px-4 motion-safe:animate-fade-in"
             onClick={onClose}
             aria-modal="true"
             role="dialog"

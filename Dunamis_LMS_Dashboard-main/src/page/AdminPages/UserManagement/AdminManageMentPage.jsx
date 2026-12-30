@@ -1,18 +1,22 @@
-import React, { useEffect, useState, useRef } from 'react';
-import { FaCheckCircle, FaEdit, FaPlus, FaSearch, FaFilter, FaSortAmountDown, FaTrash, FaUserSlash } from 'react-icons/fa';
-import { FiClipboard } from "react-icons/fi";
+import React, { useEffect, useState } from 'react';
+import { FaCheckCircle, FaPlus, FaTrash, FaUserSlash } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { useDispatch, useSelector } from 'react-redux';
 import { deleteAdmin, fetchAdmins } from '../../../redux/Admin/AdminSlice';
 import Swal from 'sweetalert2';
 import { updateUser } from '../../../redux/User/UserSlice';
-import { FiX } from "react-icons/fi";
 import ActionProgressBar from '../../../components/ActionProgressBar';
+import { accountBadge } from '../../../utils/accountBadge';
 import { resolveImageUrl } from '../../../utils/resolveImageUrl';
 import DataCards from '../../../components/DataCards';
+import PhoneList from '../../../components/PhoneList';
+import PersonAvatar from '../../../components/cards/PersonAvatar';
 import PersonCard from '../../../components/cards/PersonCard';
+import PhoneRow from '../../../components/cards/PhoneRow';
+import PageHeader, { HeaderButton } from '../../../components/PageHeader';
 import PageTabBar from '../../../components/PageTabBar';
+import ListToolbar from '../../../components/filters/ListToolbar';
 import OrgChart from '../../../components/org/OrgChart';
 import EmployeeUnits from '../../../components/org/EmployeeUnits';
 import { hasFullAccess } from '../../../utils/permissions';
@@ -41,31 +45,46 @@ const scopeNames = (org) =>
         (org?.[key] || []).map((item) => nameOf(item)).filter(Boolean)
     );
 
+const editPath = (id) => `/admin/add-admin/${id}`;
+
 const personName = (user) =>
     user ? `${user.name?.firstName || ''} ${user.name?.lastName || ''}`.trim() : '';
 
+const jobLine = (admin) => {
+    const designation = designationLabel(admin.userId.org?.designation);
+    return [admin.role, designation !== admin.role ? designation : null].filter(Boolean).join(' • ');
+};
+
 const SORT_OPTIONS = [
+    { value: '', label: 'Default order' },
     { value: 'name-asc', label: 'Name A-Z' },
     { value: 'name-desc', label: 'Name Z-A' },
-    { value: 'createdAt-asc', label: 'Created At Asc' },
-    { value: 'createdAt-desc', label: 'Created At Desc' },
+    { value: 'createdAt-desc', label: 'Newest first' },
+    { value: 'createdAt-asc', label: 'Oldest first' },
+];
+const toOptions = (labels) => Object.entries(labels).map(([value, label]) => ({ value, label }));
+const FILTER_FIELDS = [
+    { key: 'status', label: 'Status', options: toOptions({ active: 'Active', inactive: 'Inactive' }) },
+    { key: 'department', label: 'Department', options: toOptions(DEPARTMENT_LABELS) },
+    {
+        key: 'designation',
+        label: 'Designation',
+        options: Object.entries(DESIGNATIONS).map(([value, { label }]) => ({ value, label })),
+    },
 ];
 
 const AdminManageMentPage = () => {
     const dispatch = useDispatch();
     const navigate = useNavigate();
-    const { admins, listStatus } = useSelector(state => state.admin);
+    const { admins, listStatus, error } = useSelector(state => state.admin);
     const viewer = useSelector(state => state.auth.user);
     const tabs = hasFullAccess(viewer) ? [...TABS, UNITS_TAB] : TABS;
 
     const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("adminsSearch"), '');
-    const [sortOpen, setSortOpen] = useState(false);
     const [sortOption, setSortOption] = usePersistedState(sessionStateKey("adminsSort"), '');
-    const [filterOpen, setFilterOpen] = useState(false);
     const [tab, setTab] = usePersistedState(sessionStateKey("adminsTab"), 'admins');
     const [filters, setFilters] = usePersistedState(sessionStateKey("adminsFilters"), { status: '', department: '', designation: '' });
     const [processingAction, setProcessingAction] = useState(null);
-    const dropdownRef = useRef(null);
 
     const getErrorMessage = (error, fallback) => {
         if (typeof error === 'string') return error;
@@ -76,14 +95,6 @@ const AdminManageMentPage = () => {
     useEffect(() => {
         if (listStatus === "idle") dispatch(fetchAdmins());
     }, [listStatus, dispatch]);
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) setSortOpen(false);
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
 
     const getImageUrl = (imagePath) => resolveImageUrl(imagePath, "/profile-photo.png");
 
@@ -193,288 +204,189 @@ const AdminManageMentPage = () => {
         }
     }
 
-    const activeFilterCount = Object.values(filters).filter(Boolean).length;
+    const buildMenuItems = (row) => {
+        const { firstName } = row.userId.name;
+        const fullName = personName(row.userId);
+        const isActive = row.userId.accountStatus === 'active';
+        return [
+            {
+                label: isActive ? 'Disable Admin' : 'Enable Admin',
+                icon: isActive ? <FaUserSlash size={13} /> : <FaCheckCircle size={13} />,
+                disabled: Boolean(processingAction),
+                onClick: () => {
+                    const newStatus = isActive ? 'inactive' : 'active';
+                    runAdminAction({
+                        actionKey: `status-${row._id}`,
+                        progressLabel: `Updating account status for ${fullName}...`,
+                        loadingMessage: `Saving status for ${firstName}`,
+                        action: async () => {
+                            await dispatch(updateUser({
+                                id: row.userId._id,
+                                userData: { accountStatus: newStatus },
+                                token: localStorage.getItem('token')
+                            })).unwrap();
+                            await dispatch(fetchAdmins());
+                        },
+                        successTitle: 'Admin status updated',
+                        successText: `${firstName} is now ${newStatus}.`,
+                        errorFallback: 'Failed to update status.',
+                    }).catch(() => {});
+                },
+            },
+            {
+                label: 'Delete',
+                icon: <FaTrash size={13} />,
+                danger: true,
+                disabled: Boolean(processingAction),
+                onClick: () => handleDeleteAdmin(row._id, fullName),
+            },
+        ];
+    };
+
+    const emptyMessage =
+        listStatus === 'failed' ? error || 'Could not load admins.'
+            : listStatus === 'succeeded' ? 'No admins found.'
+                : 'Loading admins…';
 
     return (
-        <div className="min-h-screen bg-slate-50/40 p-6">
+        <div className="min-h-screen sm:bg-slate-50/40 sm:p-6">
             <ActionProgressBar active={Boolean(processingAction)} label={processingAction?.label} />
 
-            {/* Page header */}
-            <div className="mb-6">
-                <p className="text-xs font-semibold uppercase tracking-widest text-orange-500">User Management</p>
-                <h1 className="mt-1 text-2xl font-bold text-slate-900">Admins</h1>
-                <p className="mt-0.5 text-sm text-slate-500">Manage admin accounts, their permissions and who they report to.</p>
-            </div>
+            <PageHeader
+                eyebrow="User Management"
+                title="Admins"
+                description="Manage admin accounts, their permissions and who they report to."
+            >
+                {tab === 'admins' && (
+                    <HeaderButton icon={<FaPlus size={12} />} onClick={() => navigate('/admin/add-admin')}>
+                        Add Admin
+                    </HeaderButton>
+                )}
+            </PageHeader>
 
-            <div className="mb-5">
-                <PageTabBar tabs={tabs} activeTab={tab} onChange={setTab} />
+            <div className="mb-4">
+                <PageTabBar tabs={tabs} activeTab={tab} onChange={setTab} stretch />
             </div>
 
             {tab === 'units' ? <EmployeeUnits /> : tab === 'structure' ? <OrgChart /> : (
             <>
 
-            {/* Toolbar */}
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <div className="relative w-full sm:w-auto sm:max-w-xs sm:grow sm:basis-56">
-                    <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={13} />
-                    <input
-                        type="text"
-                        placeholder="Search admins…"
-                        value={searchTerm}
-                        onChange={e => setSearchTerm(e.target.value)}
-                        className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                    />
-                </div>
+            <ListToolbar
+                nouns={['admin', 'admins']}
+                count={filteredAdmins.length}
+                search={searchTerm}
+                onSearchChange={setSearchTerm}
+                sortOptions={SORT_OPTIONS}
+                sort={sortOption}
+                onSortChange={setSortOption}
+                fields={FILTER_FIELDS}
+                filters={filters}
+                onFiltersChange={(changed) => setFilters((prev) => ({ ...prev, ...changed }))}
+            />
 
-                <div className="flex flex-wrap items-center gap-2">
-                    <div className="relative" ref={dropdownRef}>
-                        <button
-                            type="button"
-                            onClick={() => setSortOpen(!sortOpen)}
-                            className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-medium transition ${
-                                sortOption
-                                    ? "border-orange-300 bg-orange-50 text-orange-700"
-                                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
-                            }`}
-                        >
-                            <FaSortAmountDown size={13} /> Sort
-                        </button>
-                        {sortOpen && (
-                            <div className="absolute right-0 z-40 mt-2 w-48 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-                                {SORT_OPTIONS.map(({ value, label }) => (
-                                    <button
-                                        key={value}
-                                        type="button"
-                                        onClick={() => { setSortOption(value); setSortOpen(false); }}
-                                        className={`flex w-full items-center px-4 py-2.5 text-left text-sm transition hover:bg-slate-50 ${
-                                            sortOption === value ? "bg-orange-50 font-semibold text-orange-700" : "text-slate-700"
-                                        }`}
-                                    >
-                                        {label}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-
-                    <button
-                        type="button"
-                        onClick={() => setFilterOpen(true)}
-                        className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-medium transition ${
-                            activeFilterCount
-                                ? "border-orange-300 bg-orange-50 text-orange-700"
-                                : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50"
-                        }`}
-                    >
-                        <FaFilter size={13} />
-                        Filter
-                        {activeFilterCount > 0 && (
-                            <span className="rounded-full bg-[#FF6B35] px-2 py-0.5 text-xs font-semibold text-white">
-                                {activeFilterCount}
-                            </span>
-                        )}
-                    </button>
-
-                    <button
-                        type="button"
-                        onClick={() => navigate('/admin/add-admin')}
-                        className="inline-flex items-center gap-2 rounded-2xl bg-[#FF6B35] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#fd5a1f]"
-                    >
-                        <FaPlus size={12} /> Add Admin
-                    </button>
-                </div>
-            </div>
-
-            {/* Filter modal */}
-            {filterOpen && (
-                <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs motion-safe:animate-fade-in">
-                    <div className="relative w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl motion-safe:animate-modal-in">
-                        <button
-                            type="button"
-                            onClick={() => setFilterOpen(false)}
-                            className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                        >
-                            <FiX size={18} />
-                        </button>
-                        <p className="text-xs font-semibold uppercase tracking-widest text-orange-500">Filter</p>
-                        <h2 className="mt-1 text-lg font-bold text-slate-900">Filter Admins</h2>
-
-                        <div className="mt-5 space-y-4">
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Status</label>
-                                <select
-                                    value={filters.status}
-                                    onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                                >
-                                    <option value="">All</option>
-                                    <option value="active">Active</option>
-                                    <option value="inactive">Inactive</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Department</label>
-                                <select
-                                    value={filters.department}
-                                    onChange={(e) => setFilters({ ...filters, department: e.target.value })}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                                >
-                                    <option value="">All</option>
-                                    {Object.entries(DEPARTMENT_LABELS).map(([key, label]) => (
-                                        <option key={key} value={key}>{label}</option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Designation</label>
-                                <select
-                                    value={filters.designation}
-                                    onChange={(e) => setFilters({ ...filters, designation: e.target.value })}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                                >
-                                    <option value="">All</option>
-                                    {Object.entries(DESIGNATIONS).map(([key, designation]) => (
-                                        <option key={key} value={key}>{designation.label}</option>
-                                    ))}
-                                </select>
-                            </div>
-                        </div>
-
-                        <div className="mt-6 flex gap-3">
-                            <button
-                                type="button"
-                                onClick={() => setFilters({ status: '', department: '', designation: '' })}
-                                className="flex-1 rounded-2xl border border-slate-200 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-                            >
-                                Clear
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setFilterOpen(false)}
-                                className="flex-1 rounded-2xl bg-[#FF6B35] py-2.5 text-sm font-semibold text-white transition hover:bg-[#fd5a1f]"
-                            >
-                                Apply
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            <DataCards
-                data={filteredAdmins}
-                itemsPerPage={12}
-                emptyMessage="No admins found."
-                onDeleteSelected={(ids, selectedAdmins) => handleDeleteSelectedAdmins(ids, selectedAdmins)}
-                bulkDeleteLoading={processingAction?.key === 'bulk-delete-admins'}
-                renderCard={(row, { selected, onSelect }) => {
-                    const firstName = row.userId.name.firstName;
-                    const lastName = row.userId.name.lastName;
-                    const fullName = `${firstName} ${lastName}`;
-                    const isActive = row.userId.accountStatus === 'active';
-                    const org = row.userId.org || {};
-                    const designation = designationLabel(org.designation);
-                    const responsibleFor = scopeNames(org);
-
+            <PhoneList
+                key={JSON.stringify([searchTerm, sortOption, filters])}
+                label="Admins"
+                items={filteredAdmins}
+                emptyMessage={emptyMessage}
+                renderRow={(row) => {
+                    const badge = accountBadge(row.userId.accountStatus);
+                    const department = DEPARTMENT_LABELS[row.userId.org?.department];
                     return (
-                        <PersonCard
-                            avatarSrc={getImageUrl(row.userId.image) || undefined}
-                            name={fullName}
-                            subtitle={
-                                [row.role, designation && designation !== row.role ? designation : null]
-                                    .filter(Boolean)
-                                    .join(' • ') || undefined
+                        <PhoneRow
+                            key={row._id}
+                            to={editPath(row._id)}
+                            title={personName(row.userId)}
+                            subtitle={jobLine(row)}
+                            menuItems={buildMenuItems(row)}
+                            media={
+                                <PersonAvatar
+                                    src={resolveImageUrl(row.userId.image, '')}
+                                    name={personName(row.userId)}
+                                    className="h-14 w-14 rounded-2xl text-base"
+                                />
                             }
-                            statusBadge={
-                                isActive
-                                    ? { label: "Active", className: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200", dot: true, dotClass: "bg-emerald-500" }
-                                    : { label: "Inactive", className: "bg-rose-50 text-rose-700 ring-1 ring-rose-200", dot: true, dotClass: "bg-rose-500" }
-                            }
-                            meta={[
-                                { label: "Employee ID", value: row.employeeId },
-                                { label: "Department", value: DEPARTMENT_LABELS[org.department] || "Not placed" },
-                                {
-                                    label: "Reports to",
-                                    value: org.designation === 'ceo' ? "—" : personName(org.reportsTo) || "Not set",
-                                },
-                                { label: "Joined", value: new Date(row.dateOfJoining || row.createdAt).toLocaleDateString() },
-                            ]}
-                            onView={() => navigate(`/admin/add-admin/${row._id}`)}
-                            primaryLabel="Edit Admin"
-                            menuItems={[
-                                {
-                                    label: isActive ? 'Disable Admin' : 'Enable Admin',
-                                    icon: isActive ? <FaUserSlash size={13} /> : <FaCheckCircle size={13} />,
-                                    disabled: Boolean(processingAction),
-                                    onClick: () => {
-                                        const newStatus = isActive ? 'inactive' : 'active';
-                                        runAdminAction({
-                                            actionKey: `status-${row._id}`,
-                                            progressLabel: `Updating account status for ${fullName}...`,
-                                            loadingMessage: `Saving status for ${firstName}`,
-                                            action: async () => {
-                                                await dispatch(updateUser({
-                                                    id: row.userId._id,
-                                                    userData: { accountStatus: newStatus },
-                                                    token: localStorage.getItem('token')
-                                                })).unwrap();
-                                                await dispatch(fetchAdmins());
-                                            },
-                                            successTitle: 'Admin status updated',
-                                            successText: `${firstName} is now ${newStatus}.`,
-                                            errorFallback: 'Failed to update status.',
-                                        }).catch(() => {});
-                                    },
-                                },
-                                {
-                                    label: 'Delete',
-                                    icon: <FaTrash size={13} />,
-                                    danger: true,
-                                    disabled: Boolean(processingAction),
-                                    onClick: () => handleDeleteAdmin(row._id, fullName),
-                                },
-                            ]}
-                            selected={selected}
-                            onSelect={onSelect}
                         >
-                            {responsibleFor.length > 0 && (
-                                <div className="pb-2">
-                                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Responsible for</p>
-                                    <div className="flex flex-wrap gap-1">
-                                        {responsibleFor.slice(0, 4).map((name) => (
-                                            <span key={name} className="rounded-lg bg-orange-50 px-2 py-0.5 text-[10px] font-medium text-orange-700">
-                                                {name}
-                                            </span>
-                                        ))}
-                                        {responsibleFor.length > 4 && (
-                                            <span className="rounded-lg bg-orange-50 px-2 py-0.5 text-[10px] font-medium text-orange-600">
-                                                +{responsibleFor.length - 4} more
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
-                            {/* Permissions pills */}
-                            {row.permission?.length > 0 && (
-                                <div className="pb-1">
-                                    <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Permissions</p>
-                                    <div className="flex flex-wrap gap-1">
-                                        {row.permission.slice(0, 4).map((perm, i) => (
-                                            <span key={i} className="rounded-lg bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
-                                                {perm}
-                                            </span>
-                                        ))}
-                                        {row.permission.length > 4 && (
-                                            <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500">
-                                                +{row.permission.length - 4} more
-                                            </span>
-                                        )}
-                                    </div>
-                                </div>
-                            )}
-                        </PersonCard>
+                            <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${badge.className}`}>{badge.label}</span>
+                            <span className={department ? '' : 'text-amber-700'}>{department || 'Not placed'}</span>
+                            {row.userId.employeeId && <span className="ml-auto whitespace-nowrap">{row.userId.employeeId}</span>}
+                        </PhoneRow>
                     );
                 }}
             />
+
+            <div className="hidden sm:block">
+                <DataCards
+                    data={filteredAdmins}
+                    itemsPerPage={12}
+                    emptyMessage={emptyMessage}
+                    onDeleteSelected={(ids, selectedAdmins) => handleDeleteSelectedAdmins(ids, selectedAdmins)}
+                    bulkDeleteLoading={processingAction?.key === 'bulk-delete-admins'}
+                    renderCard={(row, { selected, onSelect }) => {
+                        const org = row.userId.org || {};
+                        const responsibleFor = scopeNames(org);
+
+                        return (
+                            <PersonCard
+                                avatarSrc={getImageUrl(row.userId.image) || undefined}
+                                name={personName(row.userId)}
+                                subtitle={jobLine(row)}
+                                statusBadge={accountBadge(row.userId.accountStatus)}
+                                meta={[
+                                    { label: "Employee ID", value: row.employeeId },
+                                    { label: "Department", value: DEPARTMENT_LABELS[org.department] || "Not placed" },
+                                    {
+                                        label: "Reports to",
+                                        value: org.designation === 'ceo' ? "—" : personName(org.reportsTo) || "Not set",
+                                    },
+                                    { label: "Joined", value: new Date(row.dateOfJoining || row.createdAt).toLocaleDateString() },
+                                ]}
+                                onView={() => navigate(editPath(row._id))}
+                                primaryLabel="Edit Admin"
+                                menuItems={buildMenuItems(row)}
+                                selected={selected}
+                                onSelect={onSelect}
+                            >
+                                {responsibleFor.length > 0 && (
+                                    <div className="pb-2">
+                                        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Responsible for</p>
+                                        <div className="flex flex-wrap gap-1">
+                                            {responsibleFor.slice(0, 4).map((name) => (
+                                                <span key={name} className="rounded-lg bg-orange-50 px-2 py-0.5 text-[10px] font-medium text-orange-700">
+                                                    {name}
+                                                </span>
+                                            ))}
+                                            {responsibleFor.length > 4 && (
+                                                <span className="rounded-lg bg-orange-50 px-2 py-0.5 text-[10px] font-medium text-orange-600">
+                                                    +{responsibleFor.length - 4} more
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                                {/* Permissions pills */}
+                                {row.permission?.length > 0 && (
+                                    <div className="pb-1">
+                                        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Permissions</p>
+                                        <div className="flex flex-wrap gap-1">
+                                            {row.permission.slice(0, 4).map((perm, i) => (
+                                                <span key={i} className="rounded-lg bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600">
+                                                    {perm}
+                                                </span>
+                                            ))}
+                                            {row.permission.length > 4 && (
+                                                <span className="rounded-lg bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                                                    +{row.permission.length - 4} more
+                                                </span>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                            </PersonCard>
+                        );
+                    }}
+                />
+            </div>
             </>
             )}
         </div>

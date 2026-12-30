@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
@@ -11,21 +11,30 @@ import {
 import RefreshButton from "../../../../components/RefreshButton";
 import CredentialModal from "./CredentialModal";
 import HireInstructorModal from "./HireInstructorModal";
-import { FaFilter, FaSearch, FaSortAmountDown, FaTrash } from "react-icons/fa";
-import { FiX } from "react-icons/fi";
+import { FaTrash } from "react-icons/fa";
 import DataCards from "../../../../components/DataCards";
+import PhoneList from "../../../../components/PhoneList";
+import ListToolbar from "../../../../components/filters/ListToolbar";
+import PersonAvatar from "../../../../components/cards/PersonAvatar";
 import PersonCard from "../../../../components/cards/PersonCard";
+import PhoneRow from "../../../../components/cards/PhoneRow";
 import usePersistedState from "../../../../hooks/usePersistedState";
 import { sessionStateKey } from "../../../../utils/authSession";
+import { formatShortDate } from "../../../../utils/shortDate";
 
 const SORT_OPTIONS = [
+    { value: "", label: "Default order" },
+    { value: "createdAt-desc", label: "Newest first" },
+    { value: "createdAt-asc", label: "Oldest first" },
     { value: "name-asc", label: "Name A-Z" },
     { value: "name-desc", label: "Name Z-A" },
-    { value: "createdAt-asc", label: "Application Date Asc" },
-    { value: "createdAt-desc", label: "Application Date Desc" },
 ];
 
 const STATUS_OPTIONS = ["new", "shortlisted", "interviewed", "selected", "rejected"];
+const FILTER_FIELDS = [
+    { key: "status", label: "Status", options: STATUS_OPTIONS },
+    { key: "mode", label: "Mode", options: ["online", "offline", "hybrid"] },
+];
 
 const statusBadgeClasses = {
     new: "bg-sky-50 text-sky-700 ring-1 ring-sky-200",
@@ -54,23 +63,21 @@ const getFullName = (name) =>
         ? `${name?.firstName || ""} ${name?.lastName || ""}`.trim()
         : name || "Unknown";
 
+const applicationPath = (id) => `/applications/${id}`;
+
 const Applications = () => {
     const navigate = useNavigate();
     const dispatch = useDispatch();
     const { allApplications, totalApplications, listLoading, error } = useSelector((state) => state.application);
 
     const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("applicationsSearch"), "");
-    const [sortOpen, setSortOpen] = useState(false);
     const [sortOption, setSortOption] = usePersistedState(sessionStateKey("applicationsSort"), "");
-    const [filterOpen, setFilterOpen] = useState(false);
     const [filters, setFilters] = usePersistedState(sessionStateKey("applicationsFilters"), { status: "", mode: "" });
     const [selectedInstructor, setSelectedInstructor] = useState(null);
     const [generatedPassword, setGeneratedPassword] = useState("");
     const [assignedEmployeeId, setAssignedEmployeeId] = useState("");
     const [deletingApplicationId, setDeletingApplicationId] = useState("");
     const [hiring, setHiring] = useState({ application: null, submitting: false });
-    const dropdownRef = useRef(null);
-    const activeFilterCount = [filters.status, filters.mode].filter(Boolean).length;
 
     useEffect(() => {
         dispatch(fetchAllApplications());
@@ -80,14 +87,6 @@ const Applications = () => {
         dispatch(invalidateApplications());
         dispatch(fetchAllApplications());
     };
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(event.target)) setSortOpen(false);
-        };
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
 
     const filteredApplications = allApplications
         .filter((app) => {
@@ -156,8 +155,6 @@ const Applications = () => {
         }
     };
 
-    const clearFilters = () => setFilters({ status: "", mode: "" });
-
     const handleDeleteApplication = async (row) => {
         const fullName = getFullName(row?.name);
         const linkedWarning =
@@ -177,235 +174,150 @@ const Applications = () => {
         }
     };
 
+    const buildMenuItems = (row) => [
+        {
+            label: deletingApplicationId === row._id ? "Deleting…" : "Delete",
+            icon: <FaTrash size={13} />,
+            danger: true,
+            disabled: deletingApplicationId === row._id,
+            onClick: () => handleDeleteApplication(row),
+        },
+    ];
+
+    const emptyMessage = error ? "Failed to load applications." : "No applications match the current search and filters.";
+
     const stats = [
-        { label: "Total Applications", value: totalApplications, tone: "from-slate-900 to-slate-700 text-white" },
+        { label: "Total", value: totalApplications, tone: "from-slate-900 to-slate-700 text-white" },
         { label: "New", value: allApplications.filter((app) => app.status === "new").length, tone: "from-sky-100 to-white text-slate-900" },
         { label: "Shortlisted", value: allApplications.filter((app) => app.status === "shortlisted").length, tone: "from-amber-100 to-white text-slate-900" },
         { label: "Selected", value: allApplications.filter((app) => app.status === "selected").length, tone: "from-emerald-100 to-white text-slate-900" },
     ];
 
     return (
-        <div className="p-4">
+        <div className="sm:p-4">
             {listLoading && !allApplications.length ? (
                 <p className="py-10 text-center text-slate-500">Loading applications…</p>
             ) : (
-                <div className="space-y-6">
+                <div>
                     {/* Stats */}
-                    <div className="grid grid-cols-2 gap-3 xl:grid-cols-4 sm:gap-4">
+                    <div className="mb-4 grid grid-cols-4 gap-2 sm:mb-6 sm:grid-cols-2 sm:gap-4 xl:grid-cols-4">
                         {stats.map((item) => (
                             <div
                                 key={item.label}
-                                className={`rounded-2xl border border-slate-200 bg-linear-to-br ${item.tone} px-4 py-4 shadow-[0_18px_40px_-32px_rgba(15,23,42,0.45)] sm:rounded-[28px] sm:px-5 sm:py-5`}
+                                className={`rounded-2xl border border-slate-200 bg-linear-to-br ${item.tone} flex flex-col-reverse px-2.5 py-2.5 text-center sm:block sm:rounded-[28px] sm:px-5 sm:py-5 sm:text-left sm:shadow-[0_18px_40px_-32px_rgba(15,23,42,0.45)]`}
                             >
-                                <p className="text-xs font-medium opacity-80 sm:text-sm">{item.label}</p>
-                                <p className="mt-2 text-2xl font-semibold sm:mt-3 sm:text-3xl">{item.value}</p>
+                                <p className="truncate text-[11px] font-medium opacity-80 sm:text-sm">{item.label}</p>
+                                <p className="text-lg font-semibold sm:mt-3 sm:text-3xl">{item.value}</p>
                             </div>
                         ))}
                     </div>
 
-                    {/* Toolbar */}
-                    <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-[0_18px_40px_-32px_rgba(15,23,42,0.45)] sm:rounded-[30px] sm:p-4">
-                        <div className="flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between">
-                            <div className="relative w-full xl:max-w-md">
-                                <FaSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
-                                <input
-                                    type="text"
-                                    placeholder="Search by instructor, email, or application ID"
-                                    value={searchTerm}
-                                    onChange={(e) => setSearchTerm(e.target.value)}
-                                    className="w-full rounded-2xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-700 outline-hidden transition focus:border-orange-400 focus:bg-white focus:ring-2 focus:ring-orange-100"
-                                />
-                            </div>
+                    <ListToolbar
+                        nouns={["application", "applications"]}
+                        count={filteredApplications.length}
+                        search={searchTerm}
+                        onSearchChange={setSearchTerm}
+                        sortOptions={SORT_OPTIONS}
+                        sort={sortOption}
+                        onSortChange={setSortOption}
+                        fields={FILTER_FIELDS}
+                        filters={filters}
+                        onFiltersChange={(changed) => setFilters((prev) => ({ ...prev, ...changed }))}
+                    >
+                        <RefreshButton onRefresh={handleRefresh} busy={listLoading} />
+                    </ListToolbar>
 
-                            <div className="flex flex-wrap items-center gap-3">
-                                <RefreshButton onRefresh={handleRefresh} busy={listLoading} />
-                                <div className="relative" ref={dropdownRef}>
-                                    <button
-                                        onClick={() => setSortOpen(!sortOpen)}
-                                        className={`inline-flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-medium transition ${
-                                            sortOpen || sortOption
-                                                ? "border-orange-300 bg-orange-50 text-orange-700"
-                                                : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
-                                        }`}
-                                    >
-                                        <FaSortAmountDown />
-                                        {sortOption ? SORT_OPTIONS.find((item) => item.value === sortOption)?.label : "Sort"}
-                                    </button>
-                                    {sortOpen && (
-                                        <ul className="absolute right-0 z-40 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
-                                            {SORT_OPTIONS.map(({ value, label }) => (
-                                                <li
-                                                    key={value}
-                                                    className={`cursor-pointer rounded-xl px-4 py-3 text-sm font-medium transition hover:bg-slate-50 ${
-                                                        sortOption === value ? "bg-orange-50 text-orange-700" : "text-slate-700"
-                                                    }`}
-                                                    onClick={() => { setSortOption(value); setSortOpen(false); }}
-                                                >
-                                                    {label}
-                                                </li>
-                                            ))}
-                                        </ul>
-                                    )}
-                                </div>
-
-                                <button
-                                    className={`inline-flex items-center gap-2 rounded-full border px-4 py-3 text-sm font-medium transition ${
-                                        filterOpen || activeFilterCount
-                                            ? "border-[#FF6B35] bg-[#FFF3EE] text-[#FF6B35]"
-                                            : "border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50"
-                                    }`}
-                                    onClick={() => setFilterOpen(true)}
-                                >
-                                    <FaFilter />
-                                    Filters
-                                    {activeFilterCount ? (
-                                        <span className="rounded-full bg-[#FF6B35] px-2 py-0.5 text-xs font-semibold text-white">
-                                            {activeFilterCount}
-                                        </span>
-                                    ) : null}
-                                </button>
-
-                                {(searchTerm || sortOption || activeFilterCount) && (
-                                    <button
-                                        type="button"
-                                        onClick={() => { setSearchTerm(""); setSortOption(""); clearFilters(); }}
-                                        className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-500 transition hover:border-slate-300 hover:bg-slate-50"
-                                    >
-                                        Reset View
-                                    </button>
-                                )}
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Filter modal */}
-                    {filterOpen && (
-                        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-xs motion-safe:animate-fade-in">
-                            <div className="relative w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl motion-safe:animate-modal-in">
-                                <button
-                                    onClick={() => setFilterOpen(false)}
-                                    className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                                >
-                                    <FiX size={18} />
-                                </button>
-                                <p className="text-xs font-semibold uppercase tracking-widest text-orange-500">Filter</p>
-                                <h2 className="mt-1 text-lg font-bold text-slate-900">Filter Applications</h2>
-                                <p className="mt-0.5 text-sm text-slate-500">Narrow by status and teaching mode.</p>
-
-                                <div className="mt-5 space-y-4">
-                                    <div>
-                                        <label className="mb-1.5 block text-sm font-semibold text-slate-700">Status</label>
-                                        <select
-                                            value={filters.status}
-                                            onChange={(e) => setFilters({ ...filters, status: e.target.value })}
-                                            className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-                                        >
-                                            <option value="">All</option>
-                                            {STATUS_OPTIONS.map((s) => <option key={s} value={s}>{s}</option>)}
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label className="mb-1.5 block text-sm font-semibold text-slate-700">Mode</label>
-                                        <select
-                                            value={filters.mode}
-                                            onChange={(e) => setFilters({ ...filters, mode: e.target.value })}
-                                            className="w-full rounded-2xl border border-slate-200 px-4 py-3 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-                                        >
-                                            <option value="">All</option>
-                                            <option value="online">Online</option>
-                                            <option value="offline">Offline</option>
-                                            <option value="hybrid">Hybrid</option>
-                                        </select>
-                                    </div>
-                                </div>
-
-                                <div className="mt-8 flex gap-3">
-                                    <button
-                                        className="flex-1 rounded-full border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-                                        onClick={clearFilters}
-                                    >
-                                        Clear
-                                    </button>
-                                    <button
-                                        className="flex-1 rounded-full bg-[#FF6B35] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#fd5a1f]"
-                                        onClick={() => setFilterOpen(false)}
-                                    >
-                                        Apply
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-
-                    <DataCards
-                        data={filteredApplications}
-                        selectable={false}
-                        itemsPerPage={12}
-                        emptyMessage={error ? "Failed to load applications." : "No applications match the current search and filters."}
-                        renderCard={(row) => {
-                            const fullName = getFullName(row?.name);
-                            return (
-                                <PersonCard
-                                    name={fullName}
-                                    subtitle={row.email}
-                                    statusBadge={
-                                        row.status
-                                            ? {
-                                                label: row.status.charAt(0).toUpperCase() + row.status.slice(1),
-                                                className: statusBadgeClasses[row.status] || "bg-slate-100 text-slate-600",
-                                              }
-                                            : undefined
-                                    }
-                                    meta={[
-                                        { label: "App ID", value: row.mockId },
-                                        { label: "Experience", value: row.yearOfExperience ? `${row.yearOfExperience} yrs` : "N/A" },
-                                        { label: "Expertise", value: row.areaOfExpertise || "Not set" },
-                                        {
-                                            label: "Mode",
-                                            value: row.mode,
-                                            render: (v) => v ? (
-                                                <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${modeClasses[v] || "bg-slate-100 text-slate-700"}`}>
-                                                    {v}
-                                                </span>
-                                            ) : "N/A",
-                                        },
-                                    ]}
-                                    onView={() => navigate(`/applications/${row._id}`)}
-                                    primaryLabel="Review"
-                                    menuItems={[
-                                        {
-                                            label: deletingApplicationId === row._id ? "Deleting…" : "Delete",
-                                            icon: <FaTrash size={13} />,
-                                            danger: true,
-                                            disabled: deletingApplicationId === row._id,
-                                            onClick: () => handleDeleteApplication(row),
-                                        },
-                                    ]}
-                                >
-                                    <div className="pb-1">
-                                        <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Application Status</p>
-                                        <select
-                                            value={row.status}
-                                            disabled={row.status === "selected"}
-                                            title={row.status === "selected" ? "Instructor selected — application cycle complete" : undefined}
-                                            onClick={(e) => e.stopPropagation()}
-                                            onChange={(e) => handleStatusChange(row._id, e.target.value)}
-                                            className={`w-full rounded-xl border px-3 py-2 text-xs font-medium capitalize outline-hidden transition focus:ring-1 disabled:cursor-not-allowed ${
-                                                statusSelectClasses[row.status] || "border-slate-200 bg-white text-slate-700"
-                                            }`}
-                                        >
-                                            {STATUS_OPTIONS.map((status) => (
-                                                <option key={status} value={status}>{status}</option>
-                                            ))}
-                                        </select>
-                                        <p className="mt-1.5 text-[10px] text-slate-400">
-                                            Applied: {new Date(row.createdAt).toLocaleDateString()}
-                                        </p>
-                                    </div>
-                                </PersonCard>
-                            );
-                        }}
+                    <PhoneList
+                        key={JSON.stringify([searchTerm, sortOption, filters])}
+                        label="Applications"
+                        items={filteredApplications}
+                        emptyMessage={emptyMessage}
+                        renderRow={(row) => (
+                            <PhoneRow
+                                key={row._id}
+                                to={applicationPath(row._id)}
+                                title={getFullName(row.name)}
+                                subtitle={
+                                    <span className="normal-case">
+                                        {row.yearOfExperience > 0 && `${row.yearOfExperience} ${row.yearOfExperience === 1 ? "yr" : "yrs"} • `}
+                                        {row.areaOfExpertise || "Expertise not set"}
+                                    </span>
+                                }
+                                menuItems={buildMenuItems(row)}
+                                media={<PersonAvatar name={getFullName(row.name)} className="h-14 w-14 rounded-2xl text-base" />}
+                            >
+                                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium capitalize ${statusBadgeClasses[row.status] || "bg-slate-100 text-slate-600"}`}>
+                                    {row.status}
+                                </span>
+                                <span className="capitalize">{row.mode}</span>
+                                <span className="ml-auto whitespace-nowrap">{formatShortDate(row.createdAt)}</span>
+                            </PhoneRow>
+                        )}
                     />
+
+                    <div className="hidden sm:block">
+                        <DataCards
+                            data={filteredApplications}
+                            selectable={false}
+                            itemsPerPage={12}
+                            emptyMessage={emptyMessage}
+                            renderCard={(row) => {
+                                const fullName = getFullName(row?.name);
+                                return (
+                                    <PersonCard
+                                        name={fullName}
+                                        subtitle={row.email}
+                                        statusBadge={
+                                            row.status
+                                                ? {
+                                                    label: row.status.charAt(0).toUpperCase() + row.status.slice(1),
+                                                    className: statusBadgeClasses[row.status] || "bg-slate-100 text-slate-600",
+                                                  }
+                                                : undefined
+                                        }
+                                        meta={[
+                                            { label: "App ID", value: row.mockId },
+                                            { label: "Experience", value: row.yearOfExperience ? `${row.yearOfExperience} yrs` : "N/A" },
+                                            { label: "Expertise", value: row.areaOfExpertise || "Not set" },
+                                            {
+                                                label: "Mode",
+                                                value: row.mode,
+                                                render: (v) => v ? (
+                                                    <span className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-medium capitalize ${modeClasses[v] || "bg-slate-100 text-slate-700"}`}>
+                                                        {v}
+                                                    </span>
+                                                ) : "N/A",
+                                            },
+                                        ]}
+                                        onView={() => navigate(applicationPath(row._id))}
+                                        primaryLabel="Review"
+                                        menuItems={buildMenuItems(row)}
+                                    >
+                                        <div className="pb-1">
+                                            <p className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-400">Application Status</p>
+                                            <select
+                                                value={row.status}
+                                                disabled={row.status === "selected"}
+                                                title={row.status === "selected" ? "Instructor selected — application cycle complete" : undefined}
+                                                onClick={(e) => e.stopPropagation()}
+                                                onChange={(e) => handleStatusChange(row._id, e.target.value)}
+                                                className={`w-full rounded-xl border px-3 py-2 text-xs font-medium capitalize outline-hidden transition focus:ring-1 disabled:cursor-not-allowed ${
+                                                    statusSelectClasses[row.status] || "border-slate-200 bg-white text-slate-700"
+                                                }`}
+                                            >
+                                                {STATUS_OPTIONS.map((status) => (
+                                                    <option key={status} value={status}>{status}</option>
+                                                ))}
+                                            </select>
+                                            <p className="mt-1.5 text-[10px] text-slate-400">
+                                                Applied: {new Date(row.createdAt).toLocaleDateString()}
+                                            </p>
+                                        </div>
+                                    </PersonCard>
+                                );
+                            }}
+                        />
+                    </div>
                 </div>
             )}
 

@@ -41,6 +41,7 @@
   --animate-modal-in: modal-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
   --animate-slide-in-right: slide-in-right 0.45s cubic-bezier(0.32, 0.72, 0, 1)
     backwards;
+  --animate-sheet-up: sheet-up 0.4s cubic-bezier(0.32, 0.72, 0, 1) backwards;
   --animate-badge-pop: badge-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1)
     backwards;
   --animate-wiggle: wiggle 0.6s ease-in-out;
@@ -97,6 +98,14 @@
     }
     to {
       transform: translateX(0);
+    }
+  }
+  @keyframes sheet-up {
+    from {
+      transform: translateY(100%);
+    }
+    to {
+      transform: translateY(0);
     }
   }
   @keyframes badge-pop {
@@ -261,13 +270,24 @@
 }
 
 .swal2-popup {
+  --swal2-border-radius: 1.5rem;
+  --swal2-input-border-radius: 0.75rem;
+  --swal2-confirm-button-border-radius: 0.75rem;
+  --swal2-cancel-button-border-radius: 0.75rem;
+  --swal2-deny-button-border-radius: 0.75rem;
   max-width: calc(100vw - 1.5rem) !important;
 }
 
+.swal2-popup .swal2-select {
+  border: 1px solid var(--color-slate-300);
+  border-radius: 0.75rem;
+}
+
 @media (max-width: 640px) {
-  .swal2-actions {
+  .swal2-popup .swal2-actions {
     width: 100%;
     gap: 0.5rem;
+    padding: 0 1.25rem;
   }
 
   .swal2-actions .swal2-confirm,

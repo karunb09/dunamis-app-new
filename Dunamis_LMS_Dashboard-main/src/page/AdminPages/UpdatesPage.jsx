@@ -1,11 +1,12 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { FiFilter, FiPlus, FiSearch } from "react-icons/fi";
-import { LuArrowDownUp } from "react-icons/lu";
+import { FiPlus } from "react-icons/fi";
 import dayjs from "dayjs";
 import { getAllNotices, invalidateNotices } from "../../redux/AdminNotice/AdminNoticeSlice";
+import PageHeader, { HeaderButton } from "../../components/PageHeader";
 import RefreshButton from "../../components/RefreshButton";
+import ListToolbar from "../../components/filters/ListToolbar";
 import { resolveImageUrl } from "../../utils/resolveImageUrl";
 import usePersistedState from "../../hooks/usePersistedState";
 import { sessionStateKey } from "../../utils/authSession";
@@ -28,11 +29,8 @@ export default function UpdatesPage() {
 
   const [search, setSearch] = usePersistedState(sessionStateKey("updatesSearch"), "");
   const [sortOption, setSortOption] = usePersistedState(sessionStateKey("updatesSort"), "date-desc");
-  const [sortOpen, setSortOpen] = useState(false);
-  const [filterOpen, setFilterOpen] = useState(false);
   const [filters, setFilters] = usePersistedState(sessionStateKey("updatesFilters"), { status: "", sentTo: "", dateFrom: "", dateTo: "" });
   const [page, setPage] = useState(1);
-  const sortRef = useRef(null);
 
   useEffect(() => { dispatch(getAllNotices()); }, [dispatch]);
 
@@ -40,14 +38,6 @@ export default function UpdatesPage() {
     dispatch(invalidateNotices());
     dispatch(getAllNotices());
   };
-
-  useEffect(() => {
-    const close = (e) => {
-      if (sortRef.current && !sortRef.current.contains(e.target)) setSortOpen(false);
-    };
-    document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
-  }, []);
 
   const activeFilterCount = Object.values(filters).filter(Boolean).length;
 
@@ -70,7 +60,7 @@ export default function UpdatesPage() {
   if (filters.status) filtered = filtered.filter((u) => u.status?.toLowerCase() === filters.status.toLowerCase());
   if (filters.sentTo) filtered = filtered.filter((u) => u.sentTo?.toLowerCase() === filters.sentTo.toLowerCase());
   if (filters.dateFrom) filtered = filtered.filter((u) => new Date(u.dateRaw) >= new Date(filters.dateFrom));
-  if (filters.dateTo) filtered = filtered.filter((u) => new Date(u.dateRaw) <= new Date(filters.dateTo));
+  if (filters.dateTo) filtered = filtered.filter((u) => new Date(u.dateRaw) <= new Date(`${filters.dateTo}T23:59:59`));
 
   const sorted = [...filtered].sort((a, b) => {
     switch (sortOption) {
@@ -90,77 +80,36 @@ export default function UpdatesPage() {
   const uniqueStatuses = [...new Set((notices || []).map((n) => n.status).filter(Boolean))];
   const uniqueSentTo = [...new Set((notices || []).map((n) => n.targetUsers).filter(Boolean))];
 
-  const clearFilters = () => setFilters({ status: "", sentTo: "", dateFrom: "", dateTo: "" });
-
   return (
-    <div className="min-h-screen bg-white p-6">
-      <div className="mb-6">
-        <p className="text-xs font-semibold uppercase tracking-widest text-orange-500">Announcements</p>
-        <h1 className="mt-1 text-2xl font-semibold tracking-tight text-slate-950">Updates & Notices</h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Broadcast notices and updates to students, instructors, or all users.
-        </p>
-      </div>
+    <div className="min-h-screen sm:bg-white sm:p-6">
+      <PageHeader
+        eyebrow="Announcements"
+        title="Updates"
+        description="Broadcast notices and updates to students, instructors, or all users."
+      >
+        <HeaderButton icon={<FiPlus />} onClick={() => navigate("/admin/updates/create-updates")}>
+          Create Update
+        </HeaderButton>
+      </PageHeader>
 
-      <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="relative w-full sm:max-w-xs">
-          <FiSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            value={search}
-            onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-            placeholder="Search updates..."
-            className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-          />
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <div className="relative" ref={sortRef}>
-            <button
-              onClick={() => setSortOpen((p) => !p)}
-              className="flex items-center gap-1.5 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-            >
-              <LuArrowDownUp className="text-slate-500" />
-              Sort
-            </button>
-            {sortOpen && (
-              <ul className="absolute right-0 top-full z-40 mt-1 w-48 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg">
-                {SORT_OPTIONS.map(({ value, label }) => (
-                  <li
-                    key={value}
-                    onClick={() => { setSortOption(value); setSortOpen(false); }}
-                    className={`cursor-pointer px-4 py-2.5 text-sm transition hover:bg-slate-50 ${sortOption === value ? "font-semibold text-slate-900" : "text-slate-700"}`}
-                  >
-                    {label}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          <button
-            onClick={() => setFilterOpen(true)}
-            className={`flex items-center gap-1.5 rounded-2xl border px-4 py-2.5 text-sm font-medium transition ${activeFilterCount > 0 ? "border-orange-300 bg-orange-50 text-orange-700" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}
-          >
-            <FiFilter />
-            Filter
-            {activeFilterCount > 0 && (
-              <span className="ml-0.5 inline-flex h-4 w-4 items-center justify-center rounded-full bg-orange-500 text-[9px] font-bold text-white">
-                {activeFilterCount}
-              </span>
-            )}
-          </button>
-
-          <RefreshButton onRefresh={handleRefresh} busy={loading} />
-
-          <button
-            onClick={() => navigate("/admin/updates/create-updates")}
-            className="flex items-center gap-2 rounded-2xl bg-[#FF6B35] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#fd5a1f]"
-          >
-            <FiPlus />
-            Create Update
-          </button>
-        </div>
-      </div>
+      <ListToolbar
+        nouns={["update", "updates"]}
+        count={sorted.length}
+        search={search}
+        onSearchChange={(value) => { setSearch(value); setPage(1); }}
+        sortOptions={SORT_OPTIONS}
+        sort={sortOption}
+        onSortChange={(value) => { setSortOption(value); setPage(1); }}
+        fields={[
+          { key: "status", label: "Status", options: uniqueStatuses },
+          { key: "sentTo", label: "Sent to", options: uniqueSentTo },
+          { keys: ["dateFrom", "dateTo"], label: "Created", type: "dates" },
+        ]}
+        filters={filters}
+        onFiltersChange={(changed) => { setFilters((prev) => ({ ...prev, ...changed })); setPage(1); }}
+      >
+        <RefreshButton onRefresh={handleRefresh} busy={loading} />
+      </ListToolbar>
 
       {loading && !formatted.length ? (
         <div className="rounded-[24px] border border-dashed border-slate-200 bg-slate-50 py-20 text-center text-sm text-slate-500">
@@ -196,7 +145,7 @@ export default function UpdatesPage() {
                     <div className="flex flex-wrap items-center gap-2">
                       <span className="font-semibold text-slate-900">{u.subject}</span>
                       <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ${
+                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium capitalize ring-1 ${
                           u.status?.toLowerCase() === "sent"
                             ? "bg-emerald-50 text-emerald-700 ring-emerald-100"
                             : "bg-slate-100 text-slate-600 ring-slate-200"
@@ -248,83 +197,6 @@ export default function UpdatesPage() {
         </div>
       )}
 
-      {filterOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-xs sm:items-center motion-safe:animate-fade-in">
-          <div className="w-full max-w-md rounded-t-[32px] bg-white p-6 sm:rounded-[32px] motion-safe:animate-modal-in">
-            <div className="mb-5 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-slate-900">Filter Updates</h2>
-              <button
-                onClick={() => setFilterOpen(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 hover:text-slate-800"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="space-y-4">
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-slate-700">Status</span>
-                <select
-                  value={filters.status}
-                  onChange={(e) => setFilters((p) => ({ ...p, status: e.target.value }))}
-                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-                >
-                  <option value="">All statuses</option>
-                  {uniqueStatuses.map((s) => <option key={s} value={s}>{s}</option>)}
-                </select>
-              </label>
-
-              <label className="block">
-                <span className="mb-1.5 block text-sm font-medium text-slate-700">Sent To</span>
-                <select
-                  value={filters.sentTo}
-                  onChange={(e) => setFilters((p) => ({ ...p, sentTo: e.target.value }))}
-                  className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-                >
-                  <option value="">All recipients</option>
-                  {uniqueSentTo.map((r) => <option key={r} value={r}>{r}</option>)}
-                </select>
-              </label>
-
-              <div className="grid grid-cols-2 gap-3">
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium text-slate-700">From</span>
-                  <input
-                    type="date"
-                    value={filters.dateFrom}
-                    onChange={(e) => setFilters((p) => ({ ...p, dateFrom: e.target.value }))}
-                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-                  />
-                </label>
-                <label className="block">
-                  <span className="mb-1.5 block text-sm font-medium text-slate-700">To</span>
-                  <input
-                    type="date"
-                    value={filters.dateTo}
-                    onChange={(e) => setFilters((p) => ({ ...p, dateTo: e.target.value }))}
-                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-                  />
-                </label>
-              </div>
-            </div>
-
-            <div className="mt-6 flex gap-3">
-              <button
-                onClick={clearFilters}
-                className="flex-1 rounded-2xl border border-slate-200 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-              >
-                Clear all
-              </button>
-              <button
-                onClick={() => { setPage(1); setFilterOpen(false); }}
-                className="flex-1 rounded-2xl bg-[#FF6B35] py-2.5 text-sm font-semibold text-white transition hover:bg-[#fd5a1f]"
-              >
-                Apply filters
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

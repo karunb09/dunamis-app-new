@@ -1,12 +1,15 @@
 import { useDispatch, useSelector } from "react-redux";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { FaFilter, FaSortAmountDown, FaPlus, FaSearch, FaCopy, FaBook, FaTrash, FaLayerGroup, FaRegClock, FaStream, FaEdit } from "react-icons/fa";
+import { FaCopy, FaBook, FaTrash, FaLayerGroup, FaRegClock, FaStream, FaEdit } from "react-icons/fa";
 import toast from "react-hot-toast";
 import { deleteContent, fetchAllContent } from "../../redux/Content/ContentSlice";
 import Swal from "sweetalert2";
-import { FiX } from "react-icons/fi";
 import IconTabBar from "../../components/IconTabBar";
+import PageHero from "../../components/PageHero";
+import PageTabBar from "../../components/PageTabBar";
+import PhoneRow from "../../components/cards/PhoneRow";
+import ListToolbar from "../../components/filters/ListToolbar";
 import usePersistedState from "../../hooks/usePersistedState";
 import { sessionStateKey } from "../../utils/authSession";
 
@@ -25,8 +28,6 @@ const ContentManagementPage = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { contentList, loading, error, listStatus } = useSelector((state) => state.content);
-  const [sortOpen, setSortOpen] = useState(false);
-  const [filterOpen, setFilterOpen] = useState(false);
   const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("contentSearch"), "");
   const [activeTab, setActiveTab] = usePersistedState(sessionStateKey("contentTab"), "Active");
   const [sortOption, setSortOption] = usePersistedState(sessionStateKey("contentSort"), "title-asc");
@@ -36,8 +37,6 @@ const ContentManagementPage = () => {
     subcategory: "",
     minModules: "",
   });
-
-  const [subcategoriesForSelectedCategory, setSubcategoriesForSelectedCategory] = useState([]);
 
   const contentStats = {
     total: contentList?.length || 0,
@@ -54,36 +53,28 @@ const ContentManagementPage = () => {
     if (listStatus === "idle") dispatch(fetchAllContent());
   }, [listStatus, dispatch]);
 
-  const allCategories = Array.from(
-    new Set(contentList.map(c => c.category?.name).filter(Boolean))
-  );
+  const allCategories = [...new Set(contentList.map((c) => c.category?.name).filter(Boolean))].sort();
+  const subcategories = [
+    ...new Set(
+      contentList
+        .filter((c) => c.category?.name === filters.category)
+        .map((c) => c.subCategory?.name)
+        .filter(Boolean)
+    ),
+  ].sort();
 
-  const onFilterChange = (field, value) => {
-    setFilters((prev) => ({ ...prev, [field]: value }));
+  const filterFields = [
+    { key: "category", label: "Category", options: allCategories },
+    ...(filters.category ? [{ key: "subcategory", label: "Subcategory", options: subcategories }] : []),
+    { key: "minModules", label: "Minimum modules", type: "number", tag: (value) => `${value}+ modules` },
+  ];
 
-    // Update subcategories dynamically when category changes
-    if (field === "category") {
-      setFilters(prev => ({ ...prev, subcategory: "" }));
-      if (value) {
-        const subs = contentList
-          .filter(c => c.category?.name === value)
-          .map(c => c.subCategory?.name)
-          .filter(Boolean);
-        setSubcategoriesForSelectedCategory([...new Set(subs)]);
-      } else {
-        setSubcategoriesForSelectedCategory([]);
-      }
-    }
-  };
-
-  const clearFilters = () => {
-    setFilters({
-      category: "",
-      subcategory: "",
-      minModules: "",
-    });
-    setSubcategoriesForSelectedCategory([]);
-  };
+  const onFiltersChange = (changed) =>
+    setFilters((prev) => ({
+      ...prev,
+      ...("category" in changed ? { subcategory: "" } : {}),
+      ...changed,
+    }));
 
   // Filtering
   const filteredContents = Array.isArray(contentList)
@@ -163,166 +154,50 @@ const ContentManagementPage = () => {
   };
 
   return (
-    <div className="p-4 md:p-6 bg-[#f5f7fb] min-h-screen">
-      <div className="mb-6 overflow-hidden rounded-3xl bg-linear-to-br from-[#0f172a] via-[#1e3a5f] to-[#0f766e] p-6 text-white shadow-lg">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-cyan-200">
-              Learning Management
-            </p>
-            <h1 className="mt-3 text-3xl font-semibold">Content Studio</h1>
-            <p className="mt-2 max-w-2xl text-sm text-white/75">
-              Build and curate course content, modules, categories, and publishing readiness.
-            </p>
-          </div>
-          <button
-            onClick={() => navigate("/admin/content/create")}
-            className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-gray-950 transition hover:bg-cyan-50"
-          >
-            <FaPlus /> Add Content
-          </button>
-        </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[
-            { label: "Total", value: contentStats.total, icon: <FaLayerGroup /> },
-            { label: "Active", value: contentStats.active, icon: <FaStream /> },
-            { label: "Drafts", value: contentStats.drafts, icon: <FaRegClock /> },
-            { label: "Modules", value: contentStats.modules, icon: <FaBook /> },
-          ].map((stat) => (
-            <div key={stat.label} className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/10">
-              <div className="flex items-center justify-between text-white/70">
-                <span className="text-xs uppercase tracking-[0.18em]">{stat.label}</span>
-                {stat.icon}
-              </div>
-              <p className="mt-2 text-2xl font-semibold">{stat.value}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Top Bar */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-        <div className="relative w-full md:w-1/3">
-          <input
-            type="text"
-            placeholder="Search"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-10 pr-4 py-2 gap-1 rounded-2xl border focus:outline-hidden focus:ring-2 focus:ring-black"
-          />
-          <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Sort Button */}
-          <div className="relative">
-            <button
-              className="flex items-center gap-1 px-4 py-2 rounded-2xl border border-black text-sm bg-white hover:bg-gray-100"
-              onClick={() => setSortOpen(!sortOpen)}
-            >
-              <FaSortAmountDown /> Sort
-            </button>
-            {sortOpen && (
-              <ul className="absolute z-40 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg text-sm font-medium">
-                {SORT_OPTIONS.map(({ value, label }) => (
-                  <li
-                    key={value}
-                    className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${sortOption === value ? 'bg-gray-200 font-semibold' : ''}`}
-                    onClick={() => {
-                      setSortOption(value);
-                      setSortOpen(false);
-                    }}
-                  >
-                    {label}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-
-          {/* Filter Button */}
-          <button
-            className="flex items-center gap-1 px-4 py-2 rounded-2xl border border-black text-sm bg-white hover:bg-gray-100"
-            onClick={() => setFilterOpen(true)}
-          >
-            <FaFilter /> Filter
-          </button>
-
-          {/* Filter Modal */}
-          {filterOpen && (
-            <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-40 px-3 py-4 backdrop-blur-xs sm:items-center sm:px-4 motion-safe:animate-fade-in">
-              <div className="relative my-auto max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-lg bg-white p-4 sm:p-6 motion-safe:animate-modal-in">
-                <button
-                  onClick={() => setFilterOpen(false)}
-                  className="absolute top-3 right-3 text-gray-500 hover:text-gray-800 text-xl font-bold"
-                >
-                  <FiX />
-                </button>
-                <h2 className="text-xl font-semibold mb-4">Filter Content</h2>
-
-                {/* Category Filter */}
-                <label className="block mb-2 font-medium">Category</label>
-                <select
-                  value={filters.category}
-                  onChange={(e) => onFilterChange("category", e.target.value)}
-                  className="w-full mb-4 border rounded-sm px-3 py-2"
-                >
-                  <option value="">All</option>
-                  {allCategories.map((cat, idx) => (
-                    <option key={idx} value={cat}>{cat}</option>
-                  ))}
-                </select>
-
-                {/* Subcategory Filter */}
-                <label className="block mb-2 font-medium">Subcategory</label>
-                <select
-                  value={filters.subcategory}
-                  onChange={(e) => onFilterChange("subcategory", e.target.value)}
-                  className="w-full mb-4 border rounded-sm px-3 py-2"
-                  disabled={!filters.category}
-                >
-                  <option value="">All</option>
-                  {subcategoriesForSelectedCategory.map((sub, idx) => (
-                    <option key={idx} value={sub}>{sub}</option>
-                  ))}
-                </select>
-
-                {/* Number of Modules Filter */}
-                <label className="block mb-2 font-medium">Number of Modules (Min)</label>
-                <input
-                  type="number"
-                  value={filters.minModules || ""}
-                  onChange={(e) => onFilterChange("minModules", e.target.value)}
-                  className="w-full mb-4 border rounded-sm px-3 py-2"
-                  placeholder="Enter minimum number of modules"
-                />
-
-                <div className="flex justify-between mt-6">
-                  <button
-                    onClick={clearFilters}
-                    className="px-4 py-2 rounded-2xl border border-gray-500 hover:bg-gray-100"
-                  >
-                    Clear Filters
-                  </button>
-                  <button
-                    onClick={() => setFilterOpen(false)}
-                    className="px-4 py-2 rounded-2xl bg-black text-white hover:bg-gray-800"
-                  >
-                    Apply
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Add Content lives in the hero CTA */}
-        </div>
-      </div>
+    <div className="min-h-screen sm:bg-[#f5f7fb] sm:p-4 md:p-6">
+      <PageHero
+        eyebrow="Learning Management"
+        title="Content"
+        summary={`${contentStats.total} total · ${contentStats.modules} modules`}
+        description="Build and curate course content, modules, categories, and publishing readiness."
+        gradient="from-[#0f172a] via-[#1e3a5f] to-[#0f766e]"
+        actionLabel="Add Content"
+        onAction={() => navigate("/admin/content/create")}
+        stats={[
+          { label: "Total", value: contentStats.total, icon: <FaLayerGroup /> },
+          { label: "Active", value: contentStats.active, icon: <FaStream /> },
+          { label: "Drafts", value: contentStats.drafts, icon: <FaRegClock /> },
+          { label: "Modules", value: contentStats.modules, icon: <FaBook /> },
+        ]}
+      />
 
       {/* Tabs */}
-      <div className="mb-4">
+      <div className="mb-4 hidden sm:block">
         <IconTabBar tabs={TABS} activeTab={activeTab} onChange={setActiveTab} />
       </div>
+      <div className="mb-3 sm:hidden">
+        <PageTabBar
+          tabs={[
+            { id: "Active", label: `Active (${contentStats.active})` },
+            { id: "Drafts", label: `Drafts (${contentStats.drafts})` },
+          ]}
+          activeTab={activeTab}
+          onChange={setActiveTab}
+        />
+      </div>
+
+      <ListToolbar
+        nouns={["content item", "content items"]}
+        count={sortedContents.length}
+        search={searchTerm}
+        onSearchChange={setSearchTerm}
+        sortOptions={SORT_OPTIONS}
+        sort={sortOption}
+        onSortChange={setSortOption}
+        fields={filterFields}
+        filters={filters}
+        onFiltersChange={onFiltersChange}
+      />
 
       {/* Content Grid */}
       {loading && !contentList.length ? (
@@ -330,9 +205,34 @@ const ContentManagementPage = () => {
       ) : error ? (
         <div className="text-red-500">{error}</div>
       ) : sortedContents.length === 0 ? (
-        <div className="text-center text-gray-500 text-lg mt-10">No Available Content</div>
+        <p className="rounded-3xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center text-sm text-slate-500">
+          No content found.
+        </p>
       ) : (
-        <div className="grid grid-cols-cards gap-6">
+        <>
+        <ul aria-label="Content" className="space-y-2.5 sm:hidden">
+          {sortedContents.map((course) => (
+            <PhoneRow
+              key={course._id}
+              to={`/admin/content/details/${course._id}`}
+              title={course.courseName}
+              subtitle={[course.category?.name || "Uncategorized", course.subCategory?.name].filter(Boolean).join(" · ")}
+              media={
+                <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-teal-50 text-xl text-teal-700">
+                  {getCategoryStyle(course.category).icon}
+                </span>
+              }
+              menuItems={[
+                { label: "Edit", icon: <FaEdit />, onClick: () => navigate(`/admin/content/edit/${course._id}`) },
+                { label: "Copy ID", icon: <FaCopy />, onClick: () => copyToClipboard(course._id) },
+                { label: "Delete", icon: <FaTrash />, danger: true, onClick: () => handleDelete(course._id) },
+              ]}
+            >
+              <span>{course.modules?.length || 0} modules</span>
+            </PhoneRow>
+          ))}
+        </ul>
+        <div className="hidden grid-cols-cards gap-6 sm:grid">
           {sortedContents.map((course) => {
             const categoryObj = course.category || { name: "Uncategorized", icon: "✦" };
             const style = getCategoryStyle(categoryObj);
@@ -410,6 +310,7 @@ const ContentManagementPage = () => {
             );
           })}
         </div>
+        </>
       )}
     </div>
   );

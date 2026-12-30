@@ -31,12 +31,16 @@ export const getHistory = () => {
     return read();
 };
 
-// Record a visited path. Consecutive duplicates are ignored.
-export const pushPath = (path) => {
+// Record a visited path. `navigationType` is the router's PUSH, REPLACE or POP: a replaced
+// entry is swapped, and the browser's own Back drops the entry it left, so this list keeps
+// matching where the user really is.
+export const pushPath = (path, navigationType = "PUSH") => {
     if (typeof window === "undefined" || !path) return;
     const history = read();
     if (history[history.length - 1] === path) return;
-    history.push(path);
+    const wentBack = navigationType === "POP" && history[history.length - 2] === path;
+    if (wentBack || navigationType === "REPLACE") history.pop();
+    if (history[history.length - 1] !== path) history.push(path);
     write(history);
 };
 

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import CourseCard from '../../components/CourseCard';
-import { FaTh, FaList, FaSortAmountDown, FaFilter, FaPlus, FaSearch, FaEdit, FaTrash, FaCloudUploadAlt, FaRegClock } from 'react-icons/fa';
+import CourseRow from '../../components/cards/CourseRow';
+import { FaEdit, FaTrash, FaCloudUploadAlt, FaRegClock } from 'react-icons/fa';
 import Pagination from '../../components/Pagination';
 import { useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
@@ -9,7 +10,10 @@ import Swal from 'sweetalert2';
 import { DEFAULT_AVATAR, resolveImageUrl } from '../../utils/resolveImageUrl';
 import IconActionButton from '../../components/IconActionButton';
 import IconTabBar from '../../components/IconTabBar';
-import { PiX } from 'react-icons/pi';
+import PageHero from '../../components/PageHero';
+import PageTabBar from '../../components/PageTabBar';
+import ListToolbar from '../../components/filters/ListToolbar';
+import ViewToggle from '../../components/filters/ViewToggle';
 import usePersistedState from '../../hooks/usePersistedState';
 import { sessionStateKey } from '../../utils/authSession';
 import { COURSE_TAB_KEY } from '../../constants/courseManagement';
@@ -24,11 +28,11 @@ const SORT_OPTIONS = [
     { value: 'price-asc', label: 'Price Low to High' },
     { value: 'price-desc', label: 'Price High to Low' },
 ];
+const LEVELS = ['beginner', 'intermediate', 'advanced'];
 const NO_FILTERS = {
     category: '',
     level: '',
     mode: '',
-    status: '',
     priceMin: '',
     priceMax: '',
 };
@@ -55,15 +59,9 @@ const CourseManagement = () => {
     const [gridPage, setGridPage] = useState(1);
     const [listPage, setListPage] = useState(1);
 
-    // Sort dropdown state
-    const [sortOpen, setSortOpen] = useState(false);
     const [sortOption, setSortOption] = usePersistedState(sessionStateKey('courseManagementSort'), 'name-asc');
 
-    // Filter modal state
-    const [filterOpen, setFilterOpen] = useState(false);
-
     const [filters, setFilters] = usePersistedState(sessionStateKey('courseManagementFilters'), NO_FILTERS);
-    const activeFilterCount = Object.values(filters).filter((value) => value !== '').length;
 
     const CARDS_PER_PAGE = 6;
     const ROWS_PER_PAGE = 12;
@@ -106,12 +104,6 @@ const CourseManagement = () => {
 
             // Mode
             if (filters.mode && course.mode !== filters.mode) return false;
-
-            // Status
-            if (filters.status) {
-                if (filters.status === 'published' && !course.isPublished) return false;
-                if (filters.status === 'draft' && course.isPublished) return false;
-            }
 
             // Price Range
             const price = getSelectedMonthlyFee(course.price);
@@ -211,6 +203,14 @@ const CourseManagement = () => {
         }
     };
 
+    const rowMenu = (course) => [
+        { label: 'Edit', icon: <FaEdit />, onClick: () => handleMenuAction('Edit', course) },
+        course.isPublished
+            ? { label: 'Move to drafts', icon: <FaRegClock />, onClick: () => handleMenuAction('Move to drafts', course) }
+            : { label: 'Publish', icon: <FaCloudUploadAlt />, onClick: () => handleMenuAction('Publish', course) },
+        { label: 'Delete', icon: <FaTrash />, danger: true, onClick: () => handleMenuAction('Delete', course) },
+    ];
+
     const resetPages = () => {
         setGridPage(1);
         setListPage(1);
@@ -218,7 +218,6 @@ const CourseManagement = () => {
 
     const onSortChange = (value) => {
         setSortOption(value);
-        setSortOpen(false);
         resetPages();
     };
 
@@ -227,20 +226,21 @@ const CourseManagement = () => {
         resetPages();
     };
 
-    const onFilterChange = (field, value) => {
-        setFilters(prev => ({ ...prev, [field]: value }));
+    const onFiltersChange = (changed) => {
+        setFilters(prev => ({ ...prev, ...changed }));
         resetPages();
     };
 
-    const clearFilters = () => {
-        setFilters(NO_FILTERS);
-        setSearchTerm('');
-        resetPages();
-    };
-
-    const categories = Array.from(new Set(courseList?.map(c => c.category?.name).filter(Boolean) || []));
-    const levels = Array.from(new Set(courseList?.map(c => c.level).filter(Boolean) || []));
+    const categories = Array.from(new Set(courseList?.map(c => c.category?.name).filter(Boolean) || [])).sort();
+    const levels = LEVELS.filter((level) => courseList?.some((c) => c.level === level));
     const modes = Array.from(new Set(courseList?.map(c => c.mode).filter(Boolean) || []));
+
+    const filterFields = [
+        { key: 'category', label: 'Category', options: categories },
+        { key: 'level', label: 'Level', options: levels },
+        { key: 'mode', label: 'Mode', options: modes },
+        { keys: ['priceMin', 'priceMax'], label: 'Monthly fee', type: 'money' },
+    ];
     const courseStats = {
         total: courseList?.length || 0,
         active: courseList?.filter((course) => course.isPublished).length || 0,
@@ -248,258 +248,85 @@ const CourseManagement = () => {
         offline: courseList?.filter((course) => course.mode === "offline").length || 0,
     };
 
+    const phoneTabs = [
+        { id: 'Active Courses', label: `Active (${courseStats.active})` },
+        { id: 'Draft Courses', label: `Drafts (${courseStats.drafts})` },
+    ];
+
     return (
-        <div className="p-4 md:p-6 bg-[#f7f4ef] min-h-screen">
-            <div className="mb-6 overflow-hidden rounded-3xl bg-linear-to-br from-[#111827] via-[#213547] to-[#b45309] p-6 text-white shadow-lg">
-                <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-                    <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-orange-200">
-                            Learning Management
-                        </p>
-                        <h1 className="mt-3 text-3xl font-semibold">Course Command Center</h1>
-                        <p className="mt-2 max-w-2xl text-sm text-white/75">
-                            Review course readiness, pricing, instructors, offline branches, and draft/publish status.
-                        </p>
-                    </div>
-                    <button
-                        onClick={() => navigate('/admin/add-course')}
-                        className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white px-5 py-3 text-sm font-semibold text-gray-950 transition hover:bg-orange-50"
-                    >
-                        <FaPlus /> Add Course
-                    </button>
-                </div>
-                <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-                    {[
-                        { label: "Total", value: courseStats.total },
-                        { label: "Active", value: courseStats.active },
-                        { label: "Drafts", value: courseStats.drafts },
-                        { label: "Offline", value: courseStats.offline },
-                    ].map((stat) => (
-                        <div key={stat.label} className="rounded-2xl bg-white/10 p-4 ring-1 ring-white/10">
-                            <span className="text-xs uppercase tracking-[0.18em] text-white/65">{stat.label}</span>
-                            <p className="mt-2 text-2xl font-semibold">{stat.value}</p>
-                        </div>
-                    ))}
-                </div>
-            </div>
+        <div className="min-h-screen sm:bg-[#f7f4ef] sm:p-4 md:p-6">
+            <PageHero
+                eyebrow="Learning Management"
+                title="Courses"
+                summary={`${courseStats.total} total · ${courseStats.offline} offline`}
+                description="Review course readiness, pricing, instructors, offline branches, and draft/publish status."
+                gradient="from-[#111827] via-[#213547] to-[#b45309]"
+                actionLabel="Add Course"
+                onAction={() => navigate('/admin/add-course')}
+                stats={[
+                    { label: 'Total', value: courseStats.total },
+                    { label: 'Active', value: courseStats.active },
+                    { label: 'Drafts', value: courseStats.drafts },
+                    { label: 'Offline', value: courseStats.offline },
+                ]}
+            />
 
             {/* Tabs */}
-            <div className="mb-4">
+            <div className="mb-4 hidden sm:block">
                 <IconTabBar tabs={TABS} activeTab={activeTab} onChange={handleTabChange} />
             </div>
-
-            {/* Header */}
-            <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-                {/* Search */}
-                <div className="relative w-full md:w-1/3">
-                    <input
-                        type="text"
-                        placeholder="Search courses"
-                        value={searchTerm}
-                        onChange={e => onSearchChange(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2 gap-1 rounded-2xl border focus:outline-hidden focus:ring-2 focus:ring-black"
-                    />
-                    <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
-                </div>
-
-                {/* View toggles & add button */}
-                <div className="flex flex-wrap items-center gap-2">
-                    <button
-                        onClick={() => setIsGridView(true)}
-                        className={`p-2 border rounded-sm ${isGridView ? 'bg-gray-200' : ''}`}
-                        title="Grid View"
-                    >
-                        <FaTh />
-                    </button>
-                    <button
-                        onClick={() => setIsGridView(false)}
-                        className={`p-2 border rounded-sm ${!isGridView ? 'bg-gray-200' : ''}`}
-                        title="List View"
-                    >
-                        <FaList />
-                    </button>
-                    {/* Add course lives in the hero CTA */}
-                </div>
+            <div className="mb-3 sm:hidden">
+                <PageTabBar tabs={phoneTabs} activeTab={activeTab} onChange={handleTabChange} />
             </div>
 
-            {/* Filters */}
-            <div className="flex gap-2 mb-6 relative">
-                {/* Sort */}
-                <div className="relative">
-                    <button
-                        className="flex items-center gap-1 px-4 py-2 rounded-2xl border border-black text-sm bg-white hover:bg-gray-100"
-                        onClick={() => setSortOpen(!sortOpen)}
-                    >
-                        <FaSortAmountDown /> Sort
-                    </button>
-                    {sortOpen && (
-                        <div className="absolute z-40 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg">
-                            {/* Close Icon */}
-                            <div className="flex justify-between items-center px-4 py-2 border-b">
-                                <span className="text-sm font-semibold">Sort By</span>
-                                <button
-                                    onClick={() => setSortOpen(false)}
-                                    aria-label="Close sort menu"
-                                    className="text-gray-500 hover:text-gray-800"
-                                >
-                                    <PiX size={18} />
-                                </button>
-                            </div>
-                            <ul className="text-sm font-medium">
-                                {SORT_OPTIONS.map(({ value, label }) => (
-                                    <li
-                                        key={value}
-                                        className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${sortOption === value ? 'bg-gray-200 font-semibold' : ''
-                                            }`}
-                                        onClick={() => onSortChange(value)}
-                                    >
-                                        {label}
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    )}
+            <ListToolbar
+                nouns={['course', 'courses']}
+                count={filteredCourses.length}
+                search={searchTerm}
+                onSearchChange={onSearchChange}
+                sortOptions={SORT_OPTIONS}
+                sort={sortOption}
+                onSortChange={onSortChange}
+                fields={filterFields}
+                filters={filters}
+                onFiltersChange={onFiltersChange}
+            >
+                <div className="max-sm:hidden">
+                    <ViewToggle view={isGridView ? 'cards' : 'list'} onChange={(view) => setIsGridView(view === 'cards')} />
                 </div>
-
-                {/* Filter */}
-                <div>
-                    <button
-                        className={`flex items-center gap-1 px-4 py-2 rounded-2xl border text-sm ${activeFilterCount
-                            ? 'border-orange-300 bg-orange-50 text-orange-700 hover:bg-orange-100'
-                            : 'border-black bg-white hover:bg-gray-100'
-                            }`}
-                        onClick={() => setFilterOpen(true)}
-                    >
-                        <FaFilter /> Filter{activeFilterCount ? ` (${activeFilterCount})` : ''}
-                    </button>
-
-                    {/* Filter Modal */}
-                    {filterOpen && (
-                        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-40 px-3 py-4 backdrop-blur-xs sm:items-center sm:px-4 motion-safe:animate-fade-in">
-                            <div className="relative my-auto max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-lg bg-white p-4 sm:p-6 motion-safe:animate-modal-in">
-                                {/* Close button */}
-                                <button
-                                    onClick={() => setFilterOpen(false)}
-                                    aria-label="Close filter modal"
-                                    className="absolute top-3 right-3 text-gray-500 hover:text-gray-800 text-xl font-bold"
-                                >
-                                    <PiX />
-                                </button>
-
-                                <h2 className="text-xl font-semibold mb-4">Filter Courses</h2>
-
-                                {/* Category */}
-                                <label className="block mb-2 font-medium">Category</label>
-                                <select
-                                    value={filters.category}
-                                    onChange={e => onFilterChange('category', e.target.value)}
-                                    className="w-full mb-4 border rounded-sm px-3 py-2"
-                                >
-                                    <option value="">All Categories</option>
-                                    {categories.map(cat => (
-                                        <option key={cat} value={cat}>{cat}</option>
-                                    ))}
-                                </select>
-
-                                {/* Level */}
-                                <label className="block mb-2 font-medium">Level</label>
-                                <select
-                                    value={filters.level}
-                                    onChange={e => onFilterChange('level', e.target.value)}
-                                    className="w-full mb-4 border rounded-sm px-3 py-2"
-                                >
-                                    <option value="">All Levels</option>
-                                    {levels.map(level => (
-                                        <option key={level} value={level}>{level}</option>
-                                    ))}
-                                </select>
-
-                                {/* Mode */}
-                                <label className="block mb-2 font-medium">Mode</label>
-                                <select
-                                    value={filters.mode}
-                                    onChange={e => onFilterChange('mode', e.target.value)}
-                                    className="w-full mb-4 border rounded-sm px-3 py-2"
-                                >
-                                    <option value="">All Modes</option>
-                                    {modes.map(mode => (
-                                        <option key={mode} value={mode}>{mode}</option>
-                                    ))}
-                                </select>
-
-                                {/* Status */}
-                                <label className="block mb-2 font-medium">Status</label>
-                                <select
-                                    value={filters.status}
-                                    onChange={e => onFilterChange('status', e.target.value)}
-                                    className="w-full mb-4 border rounded-sm px-3 py-2"
-                                >
-                                    <option value="">All Status</option>
-                                    <option value="published">Published</option>
-                                    <option value="draft">Draft</option>
-                                </select>
-
-                                {/* Price range */}
-                                <div className="mb-4">
-                                    <label className="block font-medium mb-1">Price Range</label>
-                                    <div className="flex gap-2 items-center">
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            placeholder="Min"
-                                            value={filters.priceMin}
-                                            onChange={e => onFilterChange('priceMin', e.target.value)}
-                                            className="w-1/2 border rounded-sm px-3 py-2"
-                                        />
-                                        <input
-                                            type="number"
-                                            min="0"
-                                            placeholder="Max"
-                                            value={filters.priceMax}
-                                            onChange={e => onFilterChange('priceMax', e.target.value)}
-                                            className="w-1/2 border rounded-sm px-3 py-2"
-                                        />
-                                    </div>
-                                </div>
-
-                                {/* Buttons */}
-                                <div className="flex justify-between mt-6">
-                                    <button
-                                        onClick={() => {
-                                            clearFilters();
-                                        }}
-                                        className="px-4 py-2 rounded-2xl border border-gray-500 hover:bg-gray-100"
-                                    >
-                                        Clear Filters
-                                    </button>
-                                    <button
-                                        onClick={() => setFilterOpen(false)}
-                                        className="px-4 py-2 rounded-2xl bg-black text-white hover:bg-gray-800"
-                                    >
-                                        Apply
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                    )}
-                </div>
-
-                {(activeFilterCount > 0 || searchTerm) && (
-                    <button
-                        onClick={clearFilters}
-                        className="flex items-center gap-1 px-4 py-2 rounded-2xl text-sm font-medium text-orange-600 hover:bg-orange-50 hover:text-orange-700"
-                    >
-                        <PiX /> Clear filters
-                    </button>
-                )}
-            </div>
+            </ListToolbar>
 
             {/* Content */}
             {isLoading ? (
                 <div className="text-center py-4 text-gray-500">Loading...</div>
             ) : isError ? (
                 <div className="text-center py-4 text-red-500">Error: {errorMessage}</div>
-            ) : isGridView ? (
+            ) : (
+                <>
+                {/* Phones always get this list; the grid/table choice applies from sm up. */}
+                <div className="sm:hidden">
+                    {paginatedListCourses.length > 0 ? (
+                        <ul aria-label="Courses" className="space-y-2.5">
+                            {paginatedListCourses.map((course) => (
+                                <CourseRow
+                                    key={course._id}
+                                    course={course}
+                                    fee={getSelectedMonthlyFee(course.price)}
+                                    menuItems={rowMenu(course)}
+                                />
+                            ))}
+                        </ul>
+                    ) : (
+                        <p className="rounded-3xl border border-dashed border-slate-300 bg-white px-4 py-10 text-center text-sm text-slate-500">
+                            No courses found.
+                        </p>
+                    )}
+                    {filteredCourses.length > ROWS_PER_PAGE && (
+                        <Pagination currentPage={listPage} totalPages={listTotalPages} onPageChange={setListPage} />
+                    )}
+                </div>
+                <div className="hidden sm:block">
+                {isGridView ? (
                 <>
                     <div className="grid grid-cols-cards gap-6">
                         {paginatedGridCourses.length > 0 ? (
@@ -637,6 +464,9 @@ const CourseManagement = () => {
                     {filteredCourses.length > ROWS_PER_PAGE && (
                         <Pagination currentPage={listPage} totalPages={listTotalPages} onPageChange={setListPage} />
                     )}
+                </>
+                )}
+                </div>
                 </>
             )}
         </div>

@@ -17,7 +17,7 @@ export default function CoursesTab({ instructor }) {
     const instructorName = `${instructor.teacherDetails.name.firstName} ${instructor.teacherDetails.name.lastName}`;
 
     return (
-        <div className="mt-4 bg-white rounded-xl shadow-xs p-4 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div className="grid grid-cols-cards gap-3 md:mt-4 md:rounded-xl md:bg-white md:p-4 md:shadow-xs">
             {instructor.courses?.map((course) => {
                 const mainContent = course.content?.[0] || {};
                 const description = mainContent.courseDescription || "";

@@ -1,20 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import {
-    FaChevronDown,
-    FaChevronUp,
-    FaFolder,
-    FaFileAlt,
-    FaRegEdit,
-    FaTimes,
-    FaPlus,
-} from "react-icons/fa";
+import { FiPlus, FiX } from "react-icons/fi";
 import { fetchContentById } from "../../../redux/Content/ContentSlice";
+import CourseModule from "../CourseModule";
+import Field from "./Field";
+import { inputClass } from "./formStyles";
 
 const CourseContentForm = ({ content, setContent }) => {
     const [objective, setObjective] = useState("");
     const [objectives, setObjectives] = useState([]);
-    const [isCurriculumOpen, setIsCurriculumOpen] = useState(true);
     const dispatch = useDispatch();
 
     const selectedCourseId = Array.isArray(content?.content) && content.content.length > 0
@@ -54,7 +48,7 @@ const CourseContentForm = ({ content, setContent }) => {
             setObjective("");
             setContent((prev) => ({
                 ...prev,
-                objectives: newObjectives, // ✅ send to parent state
+                objectives: newObjectives,
             }));
         }
     };
@@ -65,7 +59,7 @@ const CourseContentForm = ({ content, setContent }) => {
         setObjectives(newObjectives);
         setContent((prev) => ({
             ...prev,
-            objectives: newObjectives, // ✅ update parent
+            objectives: newObjectives,
         }));
     };
 
@@ -77,137 +71,67 @@ const CourseContentForm = ({ content, setContent }) => {
         }
     };
 
-    if (loading) return <div>Loading...</div>;
-    if (error) return <div>Error: {error}</div>;
+    if (loading) return <p className="py-8 text-center text-sm text-slate-500">Loading…</p>;
+    if (error) return <p className="py-8 text-center text-sm text-rose-600">Error: {error}</p>;
+
+    const modules = selectedCourseId && fetchedContent?._id === selectedCourseId ? fetchedContent.modules || [] : [];
 
     return (
-        <div className="grid grid-cols-1 gap-6 max-w-5xl mx-auto">
-            {/* Learning Objectives */}
+        <div className="space-y-6">
             <div>
-                <label
-                    htmlFor="objective-textarea"
-                    className="block text-sm font-medium mb-1 text-gray-700"
-                >
-                    Learning Objectives
-                </label>
-                <div className="relative">
-                    <textarea
-                        id="objective-textarea"
-                        value={objective}
-                        onChange={(e) => setObjective(e.target.value)}
-                        onKeyDown={handleKeyDown}
-                        maxLength={200}
-                        rows={3}
-                        className="w-full border px-3 py-2 rounded-2xl bg-gray-100 resize-none"
-                    />
-                    <span className="absolute bottom-2 right-3 text-xs text-gray-400">
-                        {objective.length}/200
-                    </span>
-                </div>
-                <button
-                    onClick={handleAddObjective}
-                    className="mt-2 text-sm bg-gray-200 px-4 py-2 rounded-2xl flex items-center gap-2 hover:bg-gray-300 transition"
-                >
-                    <FaPlus size={16} />
-                    Add
-                </button>
-
-                {/* List of objectives */}
-                <div className="space-y-2 mt-3">
-                    {objectives.map((obj, index) => (
-                        <div
-                            key={index}
-                            className="bg-white border border-gray-200 text-sm px-4 py-2 rounded-2xl text-gray-700 flex items-center justify-between"
+                <Field id="course-objective" label="Learning objectives">
+                    <div className="flex items-start gap-2">
+                        <textarea
+                            id="course-objective"
+                            value={objective}
+                            onChange={(e) => setObjective(e.target.value)}
+                            onKeyDown={handleKeyDown}
+                            placeholder="Add one thing learners will be able to do"
+                            maxLength={200}
+                            rows={2}
+                            className={`${inputClass} min-w-0 flex-1 resize-none`}
+                        />
+                        <button
+                            type="button"
+                            onClick={handleAddObjective}
+                            disabled={!objective.trim()}
+                            className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-2xl bg-gray-950 px-4 text-sm font-semibold text-white transition hover:bg-orange-600 active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
                         >
-                            <span>{obj}</span>
-                            <button
-                                onClick={() => handleDeleteObjective(index)}
-                                className="text-red-500 hover:text-red-700"
-                                aria-label={`Remove objective ${index + 1}`}
-                            >
-                                <FaTimes size={16} />
-                            </button>
-                        </div>
-                    ))}
-                </div>
+                            <FiPlus size={16} /> Add
+                        </button>
+                    </div>
+                </Field>
+
+                {objectives.length > 0 && (
+                    <ul className="mt-3 divide-y divide-slate-100 rounded-2xl bg-[#fbf8f4] pl-3.5 pr-1">
+                        {objectives.map((obj, index) => (
+                            <li key={index} className="flex items-center gap-2 text-sm text-slate-700">
+                                <span className="min-w-0 flex-1 py-2.5">{obj}</span>
+                                <button
+                                    type="button"
+                                    onClick={() => handleDeleteObjective(index)}
+                                    className="flex h-11 w-11 shrink-0 items-center justify-center text-slate-400 transition hover:text-rose-600"
+                                    aria-label={`Remove objective ${index + 1}`}
+                                >
+                                    <FiX size={16} />
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
             </div>
 
-            {/* Curriculum Display */}
-            <div className="space-y-3">
-                <div
-                    className="flex items-center justify-between cursor-pointer"
-                    onClick={() => setIsCurriculumOpen(!isCurriculumOpen)}
-                    role="button"
-                    tabIndex={0}
-                    onKeyDown={(e) =>
-                        e.key === "Enter" && setIsCurriculumOpen(!isCurriculumOpen)
-                    }
-                    aria-expanded={isCurriculumOpen}
-                    aria-controls="curriculum-section"
-                >
-                    <label className="text-sm font-medium text-gray-700">
-                        Curriculum
-                    </label>
-                    {isCurriculumOpen ? (
-                        <FaChevronUp size={16} />
-                    ) : (
-                        <FaChevronDown size={16} />
-                    )}
-                </div>
-
-                {isCurriculumOpen && selectedCourseId && fetchedContent?._id === selectedCourseId && fetchedContent?.modules?.length > 0 ? (
-                    <div
-                        id="curriculum-section"
-                        className="space-y-6 border border-gray-200 rounded-2xl bg-white p-4"
-                    >
-                        {fetchedContent.modules.map((module, moduleIndex) => (
-                            <div key={module._id}>
-                                {/* Module */}
-                                <div className="flex items-center gap-2 text-yellow-600 font-medium text-sm mb-2">
-                                    <FaFolder />
-                                    <span>{`Module ${moduleIndex + 1}: ${module.title}`}</span>
-                                </div>
-
-                                {/* Lessons inside module */}
-                                {module.lessons?.length > 0 ? (
-                                    module.lessons.map((lesson, lessonIndex) => (
-                                        <div key={lesson._id} className="ml-6 mt-3 space-y-1">
-                                            <div className="flex items-center gap-2 text-green-600 font-medium text-sm">
-                                                <FaFileAlt />
-                                                <span>{`Lesson ${lessonIndex + 1}: ${lesson.title}`}</span>
-                                            </div>
-
-                                            {/* Topics inside lesson */}
-                                            <div className="ml-6 mt-1 text-sm text-gray-600 space-y-3">
-                                                {lesson.topics?.length > 0 ? (
-                                                    lesson.topics.map((topic, topicIndex) => (
-                                                        <div key={topic._id}>
-                                                            <div className="flex items-center gap-2 font-medium text-gray-700">
-                                                                <FaRegEdit />
-                                                                <span>{`Topic ${topicIndex + 1}: ${topic.title}`}</span>
-                                                            </div>
-                                                            <p className="text-gray-500 ml-5 text-sm">
-                                                                {topic.description || "No description available"}
-                                                            </p>
-                                                        </div>
-                                                    ))
-                                                ) : (
-                                                    <p className="ml-5 text-gray-500">
-                                                        No topics available
-                                                    </p>
-                                                )}
-                                            </div>
-                                        </div>
-                                    ))
-                                ) : (
-                                    <p className="ml-6 text-gray-500">No lessons available</p>
-                                )}
-                            </div>
+            <div>
+                <h3 className="mb-1.5 text-sm font-medium text-slate-700">Curriculum</h3>
+                {modules.length > 0 ? (
+                    <div className="space-y-2">
+                        {modules.map((module, index) => (
+                            <CourseModule key={module._id} module={module} defaultOpen={index === 0} />
                         ))}
                     </div>
                 ) : (
-                    <p className="text-gray-500">
-                        {selectedCourseId ? "No modules available" : "Select course content first"}
+                    <p className="rounded-2xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-500">
+                        {selectedCourseId ? "No modules in this course's content yet." : "Pick a course name on the Info tab first."}
                     </p>
                 )}
             </div>

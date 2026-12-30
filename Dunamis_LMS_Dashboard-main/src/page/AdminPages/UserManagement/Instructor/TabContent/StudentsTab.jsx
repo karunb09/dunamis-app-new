@@ -53,7 +53,7 @@ export default function StudentsTab({ instructor }) {
     });
 
     return (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div className="grid grid-cols-cards gap-3 md:gap-5">
             {transformedStudents.length > 0 ? (
                 transformedStudents.map((s) => (
                     <div

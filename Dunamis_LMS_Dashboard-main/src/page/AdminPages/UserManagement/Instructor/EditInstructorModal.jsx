@@ -80,7 +80,7 @@ const EditInstructorModal = ({ open, onClose, data, onSave, saving = false }) =>
     const currentPicture = profilePicturePreview || resolveImageUrl(form.profilePicture, DEFAULT_AVATAR);
 
     return (
-        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-30 px-3 py-4 sm:items-center sm:px-4 motion-safe:animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/30 px-3 py-4 sm:items-center sm:px-4 motion-safe:animate-fade-in">
             <div className="relative my-auto max-h-[calc(100vh-2rem)] w-full max-w-2xl overflow-y-auto rounded-lg bg-white p-4 shadow-xl sm:p-6 motion-safe:animate-modal-in">
                 <h2 className="text-xl font-semibold mb-4">Edit Instructor Details</h2>
 

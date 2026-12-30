@@ -7,12 +7,20 @@ import CourseMediaForm from "./CourseForms/CourseMediaForm";
 import { useNavigate, useParams } from "react-router-dom";
 import { useCourseDetailsQuery, useCreateCourse, useUpdateCourse } from "../../hooks/useCourses";
 import toast from "react-hot-toast";
+import PageTabBar from "../../components/PageTabBar";
 import { DEFAULT_TEACHING_LANGUAGES } from "../../constants/languages";
 import { COURSE_TAB_KEY } from "../../constants/courseManagement";
 
+const TABS = [
+    { id: "Course Info", label: "Info" },
+    { id: "Instructors", label: "Instructors" },
+    { id: "Pricing", label: "Fees" },
+    { id: "Content", label: "Content" },
+    { id: "Media", label: "Media" },
+];
+
 const AddCoursePage = () => {
-    const tabs = ["Course Info", "Instructors", "Pricing", "Content", "Media"];
-    const [activeTab, setActiveTab] = useState(tabs[0]);
+    const [activeTab, setActiveTab] = useState(TABS[0].id);
 
     const { courseId } = useParams();
     const navigate = useNavigate();
@@ -25,15 +33,8 @@ const AddCoursePage = () => {
     const hydratedInstructorIds = useRef([]);
     const isSubmitting = createCourseMutation.isPending || updateCourseMutation.isPending;
 
-    const formatDateForInput = (isoDate) => {
-        if (!isoDate) return "";
-        const date = new Date(isoDate);
-        if (isNaN(date)) return "";
-        const y = date.getFullYear();
-        const m = String(date.getMonth() + 1).padStart(2, "0");
-        const d = String(date.getDate()).padStart(2, "0");
-        return `${y}-${m}-${d}`;
-    };
+    // Course dates are stored as UTC midnight; local getters show, and then save, the day before anywhere west of UTC.
+    const formatDateForInput = (isoDate) => (isoDate ? String(isoDate).slice(0, 10) : "");
 
     const resolveInstallments = (pricingItem) => {
         const raw =
@@ -146,9 +147,10 @@ const AddCoursePage = () => {
     }, [passedCourseData]);
 
     const handleNext = () => {
-        const currentIndex = tabs.indexOf(activeTab);
-        if (currentIndex < tabs.length - 1) {
-            setActiveTab(tabs[currentIndex + 1]);
+        const nextTab = TABS[TABS.findIndex((tab) => tab.id === activeTab) + 1];
+        if (nextTab) {
+            setActiveTab(nextTab.id);
+            window.scrollTo({ top: 0 });
         }
     };
 
@@ -389,13 +391,8 @@ const AddCoursePage = () => {
         }
     };
 
-    const handleSaveDraft = async () => {
-        await saveCourse({ isPublished: false });
-    };
-
-    const handleSubmit = async () => {
-        await saveCourse({ isPublished: true });
-    };
+    const saveDraft = () => saveCourse({ isPublished: false });
+    const publish = () => saveCourse({ isPublished: true });
 
     const renderTabContent = () => (
         <>
@@ -440,62 +437,55 @@ const AddCoursePage = () => {
         </>
     );
 
+    const isLastTab = activeTab === TABS[TABS.length - 1].id;
+    const isLive = Boolean(passedCourseData.isPublished);
+    const isBusy = isSubmitting || Boolean(courseId && !passedCourseData._id);
+
+    // "Save changes" keeps the course live or in drafts as it is; the other button is the one that switches it.
+    let secondary = { label: "Save draft", onClick: saveDraft };
+    let primary = isLastTab ? { label: "Submit course", onClick: publish } : { label: "Next", onClick: handleNext };
+    if (courseId) {
+        secondary = isLive ? { label: "Unpublish", onClick: saveDraft } : { label: "Publish", onClick: publish };
+        primary = { label: "Save changes", onClick: isLive ? publish : saveDraft };
+    }
+
     return (
-        <div className="p-6 bg-white rounded-sm shadow-sm">
-            <div className="mb-6">
-                <h1 className="text-xl font-semibold text-gray-800">
-                    {courseId ? "Edit Course" : "Create New Course"}
-                </h1>
+        <div className="mx-auto max-w-5xl">
+            <p className="hidden text-xs font-semibold uppercase tracking-widest text-orange-500 sm:block">Courses</p>
+            <h1 className={`truncate text-lg font-semibold text-slate-950 sm:mt-1 sm:text-2xl ${courseId ? "" : "max-sm:hidden"}`}>
+                {courseId ? courseData.info.name || "Edit course" : "New course"}
+            </h1>
+
+            <div className={`mb-3 sm:my-5 ${courseId ? "mt-3" : ""}`}>
+                <PageTabBar tabs={TABS} activeTab={activeTab} onChange={setActiveTab} stretch />
             </div>
 
-            <div className="flex border-b mb-4 gap-4 overflow-x-auto">
-                {tabs.map((tab) => (
-                    <button
-                        key={tab}
-                        onClick={() => setActiveTab(tab)}
-                        className={`py-2 px-4 text-sm whitespace-nowrap border-b-2 ${activeTab === tab
-                                ? "border-gray-800 text-gray-800 font-medium"
-                                : "border-transparent text-gray-500"
-                            }`}
-                    >
-                        {tab}
-                    </button>
-                ))}
-            </div>
+            <div className="rounded-3xl bg-white p-4 shadow-xs ring-1 ring-slate-200/70 sm:p-6">{renderTabContent()}</div>
 
-            <div>{renderTabContent()}</div>
-
-            <div className="col-span-full flex flex-wrap justify-between gap-3 mt-6">
-                <button onClick={handleCancel} className="px-4 py-2 border bg-gray-50 rounded-2xl hover:bg-gray-100">
+            <div className="sticky bottom-0 z-20 -mx-4 -mb-6 mt-4 flex items-center gap-1.5 sm:gap-2 border-t border-slate-200 bg-slate-100/95 px-4 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] backdrop-blur-sm sm:mx-0 sm:px-0">
+                <button
+                    type="button"
+                    onClick={handleCancel}
+                    className="mr-auto h-10 rounded-xl px-2 text-[13px] sm:text-sm font-semibold text-slate-500 transition hover:text-slate-900"
+                >
                     Cancel
                 </button>
-
-                <div className="flex gap-2">
-                    <button
-                        onClick={handleSaveDraft}
-                        className="px-4 py-2 border bg-gray-50 rounded-2xl hover:bg-gray-100"
-                    >
-                        Save Draft
-                    </button>
-
-                    {activeTab !== tabs[tabs.length - 1] ? (
-                        <button
-                            onClick={handleNext}
-                            className="px-4 py-2 rounded-2xl text-white bg-black hover:bg-gray-800"
-                        >
-                            Next
-                        </button>
-                    ) : (
-                        <button
-                            onClick={handleSubmit}
-                            disabled={isSubmitting}
-                            className={`px-4 py-2 rounded-2xl text-white ${isSubmitting ? "bg-gray-300 cursor-not-allowed" : "bg-black hover:bg-gray-900"
-                                }`}
-                        >
-                            {isSubmitting ? "Submitting..." : "Submit Course"}
-                        </button>
-                    )}
-                </div>
+                <button
+                    type="button"
+                    onClick={secondary.onClick}
+                    disabled={isBusy}
+                    className="h-10 whitespace-nowrap rounded-xl border border-slate-200 bg-white px-2.5 text-[13px] min-[360px]:px-3 sm:px-4 sm:text-sm font-semibold text-slate-700 transition hover:bg-slate-50 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                    {secondary.label}
+                </button>
+                <button
+                    type="button"
+                    onClick={primary.onClick}
+                    disabled={isBusy}
+                    className="h-10 whitespace-nowrap rounded-xl bg-[#FF6B35] px-2.5 text-[13px] min-[360px]:px-3 sm:px-5 sm:text-sm font-semibold text-white transition hover:bg-[#fd5a1f] active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-slate-300"
+                >
+                    {isSubmitting ? "Saving…" : primary.label}
+                </button>
             </div>
         </div>
     );

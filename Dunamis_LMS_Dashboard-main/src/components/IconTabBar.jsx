@@ -8,7 +8,7 @@ const IconTabBar = ({ tabs, activeTab, onChange, orientation = "horizontal" }) =
     const vertical = orientation === "vertical";
 
     const outerClass = vertical
-        ? "overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden md:overflow-x-visible md:w-60 md:shrink-0 md:rounded-2xl md:border md:border-slate-200 md:bg-white md:p-2.5 md:shadow-xs"
+        ? "overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden md:overflow-x-visible md:w-68 md:shrink-0 md:rounded-2xl md:border md:border-slate-200 md:bg-white md:p-2.5 md:shadow-xs"
         : "overflow-x-auto scrollbar-none [&::-webkit-scrollbar]:hidden";
 
     const innerClass = vertical

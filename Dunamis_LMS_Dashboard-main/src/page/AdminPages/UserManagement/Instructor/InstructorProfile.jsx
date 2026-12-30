@@ -1,5 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import dayjs from "dayjs";
 import { useDispatch, useSelector } from "react-redux";
 import {
   FiMapPin,
@@ -11,11 +13,11 @@ import {
   FiCalendar,
   FiStar,
   FiWifi,
-  FiMoreHorizontal,
+  FiEdit2,
+  FiHash,
   FiFileText,
   FiClock,
   FiMessageSquare,
-  FiCompass,
   FiDollarSign,
   FiFolder,
 } from "react-icons/fi";
@@ -24,20 +26,41 @@ import toast from "react-hot-toast";
 import Swal from "sweetalert2";
 
 import IconTabBar from "../../../../components/IconTabBar";
-import PageTabBar from "../../../../components/PageTabBar";
+import PhoneProfile from "../../../../components/PhoneProfile";
+import RowActionsMenu from "../../../../components/RowActionsMenu";
+import useSection from "../../../../hooks/useSection";
 import EditInstructorModal from "./EditInstructorModal";
+import axios from "../../../../api/axios";
 import { saveOrgPlacement } from "../../../../api/orgApi";
 import CoursesTab from "./TabContent/CoursesTab";
 import ScheduleTab from "./TabContent/ScheduleTab";
 import StudentsTab from "./TabContent/StudentsTab";
 import ReviewsTab from "./TabContent/ReviewsTab";
-import OrientationsTab from "./TabContent/Orientationstab";
 import RemunerationTab from "./TabContent/RemunerationTab";
 import { fetchTeacherById, updateTeacher } from "../../../../redux/Intructor/teacherSlice";
 import { DEFAULT_AVATAR, resolveImageUrl } from "../../../../utils/resolveImageUrl";
 import { getStoredToken } from "../../../../utils/authSession";
+import { payoutStatus } from "../../../../utils/payoutStatus";
 
 const VITE_BASE_URL = import.meta.env.VITE_BASE_URL;
+
+const TABS = [
+  { id: "courses", label: "Courses", icon: FiBookOpen },
+  { id: "schedule", label: "Schedule", icon: FiClock },
+  { id: "students", label: "Students", icon: FiUsers },
+  { id: "reviews", label: "Reviews", icon: FiMessageSquare },
+  { id: "pay", label: "Pay", icon: FiDollarSign },
+  { id: "documents", label: "Documents", icon: FiFolder },
+];
+
+const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+
+const latestPayout = (remunerations = []) => {
+  const latest = [...remunerations].sort((a, b) => String(b.month).localeCompare(String(a.month)))[0];
+  return latest?.month
+    ? `${dayjs(`${latest.month}-01`).format("MMM")} ${payoutStatus(latest).label.toLowerCase()}`
+    : "None yet";
+};
 
 const InstructorProfile = () => {
   const { instructorId } = useParams();
@@ -49,11 +72,7 @@ const InstructorProfile = () => {
   const [editData, setEditData] = useState(null);
   const [isSavingProfile, setIsSavingProfile] = useState(false);
 
-  const [activeTab, setActiveTab] = useState("Courses");
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [instructorDocs, setInstructorDocs] = useState(null);
-  const [docsLoading, setDocsLoading] = useState(false);
-  const [courseDocs, setCourseDocs] = useState(null);
+  const { activeTab, section, openSection } = useSection(TABS);
 
   useEffect(() => {
     if (instructorId) {
@@ -102,35 +121,6 @@ const InstructorProfile = () => {
     Music: { icon: <FaMusic className="text-2xl" />, bg: "bg-blue-100 text-blue-700" },
     Dance: { icon: <FaPersonBooth className="text-2xl" />, bg: "bg-yellow-100 text-yellow-800" },
     Language: { icon: <FaLanguage className="text-2xl" />, bg: "bg-green-100 text-green-700" },
-  };
-
-  const tabs = [
-    { id: "Courses", label: "Courses", icon: FiBookOpen },
-    { id: "Schedule", label: "Schedule", icon: FiClock },
-    { id: "Students", label: "Students", icon: FiUsers },
-    { id: "Reviews", label: "Reviews", icon: FiMessageSquare },
-    { id: "Orientations", label: "Orientations", icon: FiCompass },
-    { id: "Remuneration", label: "Remuneration", icon: FiDollarSign },
-    { id: "Documents", label: "Documents", icon: FiFolder },
-  ];
-
-  const handleTabChange = (tab) => {
-    setActiveTab(tab);
-    if (tab === "Documents" && !instructorDocs && !docsLoading) {
-      setDocsLoading(true);
-      const teacherId = selectedTeacher.id || selectedTeacher._id;
-      const headers = { Authorization: `Bearer ${getStoredToken()}` };
-      Promise.all([
-        fetch(`${VITE_BASE_URL}/teachers/${teacherId}/documents`, { headers, credentials: "include" }).then((r) => r.json()),
-        fetch(`${VITE_BASE_URL}/teachers/${teacherId}/course-media`, { headers, credentials: "include" }).then((r) => r.json()),
-      ])
-        .then(([docsData, courseData]) => {
-          if (docsData.success) setInstructorDocs(docsData.data);
-          if (courseData.success) setCourseDocs(courseData.data);
-        })
-        .catch(() => {})
-        .finally(() => setDocsLoading(false));
-    }
   };
 
   const handleSaveInstructor = async (updated) => {
@@ -202,7 +192,6 @@ const InstructorProfile = () => {
   };
 
   const handleEditEmployeeId = async () => {
-    setMenuOpen(false);
     const { value: employeeId, isConfirmed } = await Swal.fire({
       title: "Edit Employee ID",
       input: "text",
@@ -223,10 +212,70 @@ const InstructorProfile = () => {
     }
   };
 
+  const fullName = `${instructor.name?.firstName || ""} ${instructor.name?.lastName || ""}`.trim();
+  const { email, mobileNo, employeeId, org } = selectedTeacher.user || {};
+  const manager = org?.reportsTo?.name;
+
+  const editMenu = (
+    <RowActionsMenu
+      title={fullName}
+      buttonClassName="h-11 w-11 rounded-2xl border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+      items={[
+        { label: "Edit profile", icon: <FiEdit2 />, onClick: () => setIsEditing(true) },
+        { label: "Edit employee ID", icon: <FiHash />, onClick: handleEditEmployeeId },
+      ]}
+    />
+  );
+
+  const notes = {
+    courses: selectedTeacher.courses?.length || 0,
+    schedule: plural(selectedTeacher.weeklyAvailability?.length || 0, "time slot", "time slots"),
+    students: selectedTeacher.studentCount || 0,
+    reviews: selectedTeacher.averageRating ? `${selectedTeacher.averageRating} ★` : "None yet",
+    pay: latestPayout(selectedTeacher.remunerations),
+  };
+
   return (
-    <div className="p-4 sm:p-6 space-y-6">
+    <div className="space-y-4 sm:p-6 md:space-y-6">
+      {isEditing && (
+        <EditInstructorModal
+          open={isEditing}
+          onClose={() => {
+            if (!isSavingProfile) setIsEditing(false);
+          }}
+          data={editData}
+          onSave={handleSaveInstructor}
+          saving={isSavingProfile}
+        />
+      )}
+
+      <PhoneProfile
+        name={fullName}
+        photo={resolveImageUrl(instructor.profilePicture || selectedTeacher.user?.image, "")}
+        subtitle={
+          <>
+            {instructor.areaOfExpertise || "Instructor"} • <span className="capitalize">{instructor.mode}</span>
+          </>
+        }
+        action={editMenu}
+        phone={mobileNo}
+        email={email}
+        facts={[
+          { label: "Employee ID", value: employeeId },
+          { label: "Experience", value: plural(instructor.yearOfExperience, "year", "years") },
+          { label: "Joined", value: formattedDate },
+          { label: "Teaches in", value: instructor.language?.teach?.join(", ") },
+          { label: "Reports to", value: manager && `${manager.firstName || ""} ${manager.lastName || ""}`.trim() },
+          { label: "Branches", value: selectedTeacher.branches?.map((branch) => branch.branchName).join(", ") },
+          { label: "Address", value: instructor.currentAddress },
+        ]}
+        sections={TABS.map((tab) => ({ ...tab, note: notes[tab.id] }))}
+        section={section}
+        onSectionChange={openSection}
+      />
+
       {/* Header */}
-      <div className="bg-white p-4 sm:p-6 rounded-2xl shadow-xs flex flex-col md:flex-row gap-4 sm:gap-6 items-start md:items-center">
+      <div className="hidden items-center gap-6 rounded-2xl bg-white p-6 shadow-xs md:flex">
         <div className="flex flex-row items-start gap-3 sm:gap-4 w-full">
           <img
             src={instructorAvatar}
@@ -304,48 +353,7 @@ const InstructorProfile = () => {
 
               {/* Menu */}
               <div className="relative shrink-0">
-                <button
-                  onClick={() => setMenuOpen((s) => !s)}
-                  className="flex h-11 w-11 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
-                  aria-label="open menu"
-                >
-                  <FiMoreHorizontal className="text-xl" />
-                </button>
-
-                {menuOpen && (
-                  <div className="absolute right-0 mt-2 w-40 bg-white border rounded-lg shadow-lg z-50">
-                    <button
-                      onClick={() => {
-                        setMenuOpen(false);
-                        setIsEditing(true);
-                      }}
-                      className="w-full text-left px-4 py-2 hover:bg-gray-50"
-                    >
-                      Edit
-                    </button>
-                    <button
-                      onClick={handleEditEmployeeId}
-                      className="w-full text-left px-4 py-2 hover:bg-gray-50"
-                    >
-                      Edit Employee ID
-                    </button>
-                    <button className="w-full text-left px-4 py-2 hover:bg-gray-50">Disable</button>
-                    <button className="w-full text-left px-4 py-2 hover:bg-gray-50">Block</button>
-                    <button className="w-full text-left px-4 py-2 text-red-600 hover:bg-gray-50">Delete</button>
-                  </div>
-                )}
-
-                {isEditing && (
-                  <EditInstructorModal
-                    open={isEditing}
-                    onClose={() => {
-                      if (!isSavingProfile) setIsEditing(false);
-                    }}
-                    data={editData}
-                    onSave={handleSaveInstructor}
-                    saving={isSavingProfile}
-                  />
-                )}
+                {editMenu}
               </div>
             </div>
           </div>
@@ -353,7 +361,7 @@ const InstructorProfile = () => {
       </div>
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 sm:gap-4">
+      <div className="hidden grid-cols-4 gap-4 md:grid">
         {[
           { icon: <FiUsers className="text-2xl text-cyan-600 sm:text-3xl" />, value: selectedTeacher.studentCount, label: "Total Students" },
           { icon: <FiBookOpen className="text-2xl text-cyan-600 sm:text-3xl" />, value: selectedTeacher.courses?.length, label: "Active Courses" },
@@ -372,24 +380,18 @@ const InstructorProfile = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-start md:gap-6">
-        <div className="md:hidden">
-          <PageTabBar tabs={tabs} activeTab={activeTab} onChange={handleTabChange} />
-        </div>
+      <div className={`${section === "about" ? "hidden" : "block"} md:flex md:items-start md:gap-6`}>
         <div className="hidden md:block md:shrink-0">
-          <IconTabBar orientation="vertical" tabs={tabs} activeTab={activeTab} onChange={handleTabChange} />
+          <IconTabBar orientation="vertical" tabs={TABS} activeTab={activeTab} onChange={openSection} />
         </div>
 
         <div className="min-w-0 flex-1">
-          {activeTab === "Courses" && <CoursesTab instructor={selectedTeacher} categoryConfig={categoryConfig} />}
-          {activeTab === "Schedule" && <ScheduleTab teacher={selectedTeacher} />}
-          {activeTab === "Students" && <StudentsTab instructor={selectedTeacher} />}
-          {activeTab === "Reviews" && <ReviewsTab instructor={selectedTeacher} />}
-          {activeTab === "Orientations" && <OrientationsTab />}
-          {activeTab === "Remuneration" && <RemunerationTab remunerations={selectedTeacher.remunerations} employeeId={selectedTeacher.user?.employeeId} />}
-          {activeTab === "Documents" && (
-            <DocumentsTab docs={instructorDocs} courseDocs={courseDocs} loading={docsLoading} />
-          )}
+          {activeTab === "courses" && <CoursesTab instructor={selectedTeacher} categoryConfig={categoryConfig} />}
+          {activeTab === "schedule" && <ScheduleTab teacher={selectedTeacher} />}
+          {activeTab === "students" && <StudentsTab instructor={selectedTeacher} />}
+          {activeTab === "reviews" && <ReviewsTab instructor={selectedTeacher} />}
+          {activeTab === "pay" && <RemunerationTab remunerations={selectedTeacher.remunerations} employeeId={employeeId} />}
+          {activeTab === "documents" && <DocumentsTab teacherId={instructorId} />}
         </div>
       </div>
     </div>
@@ -402,10 +404,23 @@ const DOC_SECTIONS = [
   { key: "profilePictures", label: "Profile Pictures" },
 ];
 
-const DocumentsTab = ({ docs, courseDocs, loading }) => {
-  if (loading) return <p className="py-8 text-center text-sm text-slate-400">Loading documents…</p>;
-  if (!docs) return <p className="py-8 text-center text-sm text-slate-400">No documents found.</p>;
+const DocumentsTab = ({ teacherId }) => {
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ["teachers", teacherId, "documents"],
+    queryFn: async () => {
+      const [docs, media] = await Promise.all([
+        axios.get(`/teachers/${teacherId}/documents`),
+        axios.get(`/teachers/${teacherId}/course-media`),
+      ]);
+      return { docs: docs.data.data, courseDocs: media.data.data };
+    },
+  });
 
+  if (isLoading) return <p className="py-8 text-center text-sm text-slate-400">Loading documents…</p>;
+  if (isError) return <p className="py-8 text-center text-sm text-rose-600">Could not load the documents. Please try again.</p>;
+  if (!data.docs) return <p className="py-8 text-center text-sm text-slate-400">No documents found.</p>;
+
+  const { docs, courseDocs } = data;
   const { originalApplicationDocs } = docs;
 
   return (

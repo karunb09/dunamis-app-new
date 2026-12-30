@@ -164,11 +164,11 @@ const demoBookingSlice = createSlice({
       })
       .addCase(updateBookingStatus.fulfilled, (state, action) => {
         state.loading = false;
-        const updatedBooking = action.payload?.booking || action.payload;
+        // The response carries bare ids where the list has the learner, course and slot,
+        // so only the fields that were sent are merged in.
+        const { id, updatedData } = action.meta.arg;
         state.bookings = state.bookings.map((booking) =>
-          (booking.id || booking._id) === (updatedBooking.id || updatedBooking._id)
-            ? updatedBooking
-            : booking
+          booking._id === id ? { ...booking, ...updatedData } : booking
         );
       })
       .addCase(updateBookingStatus.rejected, (state, action) => {

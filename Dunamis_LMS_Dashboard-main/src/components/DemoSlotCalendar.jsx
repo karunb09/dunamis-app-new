@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { FiChevronLeft, FiChevronRight, FiClock, FiUser } from "react-icons/fi";
+import { formatScheduleTime } from "../utils/formatSchedule";
 
 // Local calendar day, not UTC — a slot at 9am IST belongs to that IST day.
 const dayKey = (value) => {
@@ -181,7 +182,7 @@ const DemoSlotCalendar = ({ slots, selectedId, onSelect }) => {
               >
                 <p className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                   <FiClock className="h-4 w-4 text-orange-500" />
-                  {slot.startTime} – {slot.endTime}
+                  {formatScheduleTime(slot)}
                 </p>
                 <p className="mt-1 flex items-center gap-2 text-xs text-slate-500">
                   <FiUser className="h-3.5 w-3.5" />
