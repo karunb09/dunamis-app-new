@@ -479,8 +479,15 @@ const addStudentToSlot = async (transaction) => {
   }
 
   // A class that already started must not gain a just-enrolled student; the
-  // roster covers all future occurrences instead.
-  if (roster && hasSlotStarted(slot)) return true;
+  // roster covers all future occurrences instead. Nor must a session of a class
+  // the learner has since left (an installment still names their first session).
+  if (
+    roster &&
+    (hasSlotStarted(slot) ||
+      String(slot.parentAvailabilityId) !== String(roster.parentAvailabilityId))
+  ) {
+    return true;
+  }
 
   const alreadyInSlot = (slot.students || []).some(
     (studentId) => studentId.toString() === transaction.studentId.toString()

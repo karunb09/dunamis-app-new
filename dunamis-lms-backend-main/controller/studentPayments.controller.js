@@ -1,10 +1,11 @@
 const mongoose = require("mongoose");
 const asyncHandler = require("../utils/asyncHandler");
+const Course = require("../model/course.model");
+const Slot = require("../model/slot.model");
 const Student = require("../model/student.model");
 const PaymentTransaction = require("../model/paymentTransaction.model");
 const {
   buildPricingForPlan,
-  loadValidatedEnrollmentContext,
   getPayableInstallments,
 } = require("../services/enrollmentService");
 const { buildFeesSummary, serializeOrder } = require("../services/studentFees");
@@ -114,20 +115,28 @@ exports.createInstallmentOrder = asyncHandler(async (req, res) => {
     });
   }
 
-  const context = await loadValidatedEnrollmentContext({
-    courseId: String(payment.courseId?._id || payment.courseId),
-    teacherId: String(payment.teacherId),
-    slotId: String(payment.slotId),
-    sessionType: payment.sessionType,
-    deliveryMode: payment.deliveryMode,
-    branchId: payment.branchId?.toString(),
-    allowExistingStudentId: student._id,
-  });
-  if (context.error) {
-    return res
-      .status(context.error.status)
-      .json({ success: false, message: context.error.message });
+  // An installment continues a seat the learner already holds, so the session
+  // they first booked is carried forward, not checked for availability again: by
+  // now it may be deleted, full, or taught by an instructor they moved from.
+  const [course, firstSlot] = await Promise.all([
+    Course.findById(payment.courseId?._id || payment.courseId),
+    Slot.findById(payment.slotId).select("parentAvailabilityId branchId").lean(),
+  ]);
+  if (!course) {
+    return res.status(404).json({ success: false, message: "Course not found" });
   }
+  const context = {
+    course,
+    teacher: { _id: payment.teacherId },
+    slot: {
+      _id: payment.slotId,
+      sessionType: payment.sessionType,
+      parentAvailabilityId:
+        payment.parentAvailabilityId || firstSlot?.parentAvailabilityId || null,
+    },
+    resolvedMode: payment.deliveryMode || course.mode || "online",
+    resolvedBranchId: payment.branchId || firstSlot?.branchId || null,
+  };
 
   // The tenure the learner signed up on, not the installment count — past the
   // tenure of a running course those diverge, and installmentTotal would no

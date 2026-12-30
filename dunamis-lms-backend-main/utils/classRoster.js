@@ -83,6 +83,20 @@ const resolveClassSchedule = async (transaction) => {
 // can route the payment to manual fulfillment. Returns null when the enrollment
 // has no recurring class (no parentAvailabilityId).
 const registerRosterMembership = async (transaction) => {
+  // Installment 2 onwards carries the first payment's class reference, which goes
+  // out of date when the week is rebuilt or the learner is moved. It continues
+  // the seat they already hold; following the reference opened a copy of the class.
+  if (Number(transaction.installmentNo) > 1) {
+    const currentRoster = await ClassRoster.findOne({
+      courseId: transaction.courseId,
+      status: "active",
+      students: {
+        $elemMatch: { studentId: transaction.studentId, status: { $in: ["active", "paused"] } },
+      },
+    });
+    if (currentRoster) return currentRoster;
+  }
+
   const parentAvailabilityId = transaction.parentAvailabilityId;
   if (!parentAvailabilityId) return null;
 
