@@ -4,17 +4,12 @@ import { FiCalendar, FiDownload, FiInbox } from "react-icons/fi";
 import SlideOver from "../../../../../components/SlideOver";
 import PayoutBreakdown from "../../../../../components/PayoutBreakdown";
 import usePayslipDownload from "../../../../../hooks/usePayslipDownload";
+import { payoutStatus } from "../../../../../utils/payoutStatus";
 import { formatInr } from "../../../Financials/financeFormat";
 import { Pill } from "../../../Financials/financeUi";
 
 const monthLabel = (month) =>
   month ? dayjs(`${month}-01`).format("MMMM YYYY") : "Unknown month";
-
-const statusPill = (record) => {
-  if (record.payStatus === "Paid") return { tone: "emerald", label: "Paid" };
-  if (record.approvedAt) return { tone: "amber", label: "Approved" };
-  return { tone: "sky", label: "Draft" };
-};
 
 // Shared by the admin's instructor profile and the instructor's own profile.
 // `showDrafts` is the only difference: an instructor is never shown a payout
@@ -59,7 +54,7 @@ export default function RemunerationTab({
   return (
     <div className="space-y-4">
       {records.map((record) => {
-        const pill = statusPill(record);
+        const pill = payoutStatus(record);
         const preparing = preparingId === record._id;
 
         return (

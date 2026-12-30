@@ -1,5 +1,9 @@
 import React, { useEffect, useMemo, useState } from "react";
 import Swal from "sweetalert2";
+import { FiPlus, FiTrash2, FiX } from "react-icons/fi";
+import Field from "./Field";
+import Switch from "./Switch";
+import { inputClass } from "./formStyles";
 
 // Fixed-duration plans the learner can choose from.
 const TENURE_OPTIONS = [1, 3, 6, 12];
@@ -9,13 +13,13 @@ const DEFAULT_DISCOUNT = "10";
 const SESSION_ROWS = [
     {
         type: "standard",
-        label: "Group / Standard",
-        helper: "Group class pricing",
+        label: "Group",
+        helper: "Standard classes, up to 4 learners",
     },
     {
         type: "premium",
-        label: "Individual / Premium",
-        helper: "One-on-one class pricing",
+        label: "Individual",
+        helper: "Premium one-on-one classes",
     },
 ];
 
@@ -155,6 +159,147 @@ const normalizePricing = (pricing) => ({
     premium: normalizeSession(pricing?.premium),
 });
 
+const count = (number, word) => `${number} ${word}${number === 1 ? "" : "s"}`;
+
+const AffixInput = ({ prefix, suffix, ...props }) => (
+    <div className="relative">
+        {prefix && (
+            <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">
+                {prefix}
+            </span>
+        )}
+        <input
+            type="number"
+            inputMode="numeric"
+            step="1"
+            className={`${inputClass} font-semibold ${prefix ? "pl-8" : ""} ${suffix ? "pr-8" : ""}`}
+            {...props}
+        />
+        {suffix && (
+            <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">
+                {suffix}
+            </span>
+        )}
+    </div>
+);
+
+const Offer = ({ offer, onChange, onDelete, onPerkAdd, onPerkRemove }) => (
+    <div
+        className={`mt-3 space-y-3 rounded-2xl border p-3 sm:p-4 ${
+            offer.isActive ? "border-orange-200 bg-orange-50/40" : "border-slate-200 bg-slate-50"
+        }`}
+    >
+        <div className="-mt-1 mb-1 flex items-center justify-between">
+            <span className="flex items-center gap-1.5 text-sm text-slate-600">
+                <Switch
+                    checked={offer.isActive}
+                    onChange={() => onChange("isActive", !offer.isActive)}
+                    label="Show this offer to students"
+                />
+                {offer.isActive ? "Shown to students" : "Hidden from students"}
+            </span>
+            <button
+                type="button"
+                onClick={onDelete}
+                aria-label={offer.name ? `Delete ${offer.name}` : "Delete offer"}
+                className="flex h-11 w-11 items-center justify-center rounded-2xl text-rose-600 transition hover:bg-rose-50"
+            >
+                <FiTrash2 size={16} />
+            </button>
+        </div>
+
+        <Field id={`${offer.uid}-name`} label="Offer name" required>
+            <input
+                id={`${offer.uid}-name`}
+                type="text"
+                value={offer.name}
+                onChange={(event) => onChange("name", event.target.value)}
+                className={`${inputClass} font-semibold`}
+            />
+        </Field>
+
+        <Field id={`${offer.uid}-description`} label="Short description">
+            <input
+                id={`${offer.uid}-description`}
+                type="text"
+                value={offer.description}
+                placeholder="Optional"
+                onChange={(event) => onChange("description", event.target.value)}
+                className={inputClass}
+            />
+        </Field>
+
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <Field id={`${offer.uid}-price`} label="Price" required>
+                <AffixInput
+                    id={`${offer.uid}-price`}
+                    prefix="₹"
+                    min="1"
+                    value={offer.fullPayment}
+                    onChange={(event) => onChange("fullPayment", event.target.value)}
+                />
+            </Field>
+            <Field id={`${offer.uid}-original`} label="Old price">
+                <AffixInput
+                    id={`${offer.uid}-original`}
+                    prefix="₹"
+                    min="0"
+                    value={offer.originalPrice}
+                    onChange={(event) => onChange("originalPrice", event.target.value)}
+                />
+            </Field>
+            <Field id={`${offer.uid}-months`} label="Access months" className="max-sm:col-span-2">
+                <AffixInput
+                    id={`${offer.uid}-months`}
+                    min="1"
+                    value={offer.durationMonths}
+                    onChange={(event) => onChange("durationMonths", event.target.value)}
+                />
+            </Field>
+        </div>
+
+        <Field id={`${offer.uid}-perk`} label="Perks">
+            <div className="flex gap-2">
+                <input
+                    id={`${offer.uid}-perk`}
+                    type="text"
+                    value={offer.perkDraft}
+                    placeholder="e.g. Instrument included"
+                    onChange={(event) => onChange("perkDraft", event.target.value)}
+                    onKeyDown={(event) => {
+                        if (event.key !== "Enter") return;
+                        event.preventDefault();
+                        onPerkAdd();
+                    }}
+                    className={`${inputClass} min-w-0 flex-1`}
+                />
+                <button
+                    type="button"
+                    onClick={onPerkAdd}
+                    className="shrink-0 rounded-2xl border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
+                >
+                    Add
+                </button>
+            </div>
+            {offer.perks.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-2">
+                    {offer.perks.map((perk) => (
+                        <button
+                            key={perk}
+                            type="button"
+                            onClick={() => onPerkRemove(perk)}
+                            aria-label={`Remove ${perk}`}
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-orange-300 bg-orange-50 px-3 text-left text-xs font-medium text-orange-700 transition hover:bg-orange-100"
+                        >
+                            {perk} <FiX size={12} className="shrink-0" />
+                        </button>
+                    ))}
+                </div>
+            )}
+        </Field>
+    </div>
+);
+
 const PricingForm = ({ pricing: propPricing, setPricing }) => {
     const [sessions, setSessions] = useState(() => normalizePricing(propPricing));
 
@@ -291,51 +436,21 @@ const PricingForm = ({ pricing: propPricing, setPricing }) => {
     };
 
     return (
-        <div className="space-y-6">
-            <section className="overflow-hidden rounded-[32px] border border-slate-200 bg-slate-950 shadow-xs">
-                <div className="relative p-6 text-white sm:p-8">
-                    <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-orange-500/30 blur-3xl" />
-                    <div className="absolute -bottom-20 left-10 h-56 w-56 rounded-full bg-emerald-400/20 blur-3xl" />
-                    <div className="relative flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-                        <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.28em] text-orange-300">
-                                Course fees model
-                            </p>
-                            <h3 className="mt-3 text-3xl font-semibold tracking-tight">
-                                Offer 3, 6 and 12-month plans.
-                            </h3>
-                            <p className="mt-3 max-w-2xl text-sm leading-6 text-white/70">
-                                Set a monthly fee and discount for each duration you want to
-                                offer. Learners pick a plan at enrollment and the full amount is
-                                calculated automatically.
-                            </p>
-                        </div>
+        <div className="space-y-4">
+            <div>
+                <p className="text-sm text-slate-600">
+                    Plan total = monthly fee × months, minus the discount. The 6-month plan is the headline price.
+                </p>
+                <p className="mt-1 text-xs font-semibold text-orange-600">
+                    {[
+                        count(summary.enabledCount, "class type"),
+                        count(summary.totalPlans, "plan"),
+                        count(summary.totalOffers, "offer"),
+                    ].join(" · ")}
+                </p>
+            </div>
 
-                        <div className="grid min-w-[280px] grid-cols-3 gap-3">
-                            <div className="rounded-3xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
-                                    Active rows
-                                </p>
-                                <p className="mt-2 text-3xl font-semibold">{summary.enabledCount}</p>
-                            </div>
-                            <div className="rounded-3xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
-                                    Plans live
-                                </p>
-                                <p className="mt-2 text-3xl font-semibold">{summary.totalPlans}</p>
-                            </div>
-                            <div className="rounded-3xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
-                                <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-white/50">
-                                    Offers
-                                </p>
-                                <p className="mt-2 text-3xl font-semibold">{summary.totalOffers}</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <div className="grid gap-5 xl:grid-cols-2">
+            <div className="grid items-start gap-3 sm:gap-4 xl:grid-cols-2">
                 {SESSION_ROWS.map((row) => {
                     const session = sessions[row.type];
                     const isEnabled = Boolean(session.enabled);
@@ -343,427 +458,121 @@ const PricingForm = ({ pricing: propPricing, setPricing }) => {
                     return (
                         <article
                             key={row.type}
-                            className={`rounded-[30px] border bg-white p-5 shadow-xs transition ${
-                                isEnabled
-                                    ? "border-orange-200 ring-4 ring-orange-50"
-                                    : "border-slate-200 opacity-80"
+                            className={`rounded-2xl border transition sm:rounded-3xl ${
+                                isEnabled ? "border-orange-200" : "border-slate-200 bg-slate-50"
                             }`}
                         >
-                            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                                <div>
-                                    <p className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">
-                                        Course type
-                                    </p>
-                                    <h4 className="mt-2 text-2xl font-semibold text-slate-950">
-                                        {row.label}
-                                    </h4>
-                                    <p className="mt-1 text-sm text-slate-500">{row.helper}</p>
+                            <div className="flex items-center justify-between gap-3 px-3.5 py-2 sm:px-5 sm:py-3">
+                                <div className="min-w-0">
+                                    <h3 className="font-semibold text-slate-950 sm:text-lg">{row.label}</h3>
+                                    <p className="text-xs text-slate-500 sm:text-sm">{row.helper}</p>
                                 </div>
-
-                                <button
-                                    type="button"
-                                    onClick={() => handleToggleSession(row.type)}
-                                    className={`inline-flex items-center gap-3 rounded-full px-3 py-2 text-sm font-semibold transition ${
-                                        isEnabled
-                                            ? "bg-slate-950 text-white"
-                                            : "bg-slate-100 text-slate-500 hover:bg-slate-200"
-                                    }`}
-                                >
-                                    <span
-                                        className={`h-5 w-5 rounded-full border transition ${
-                                            isEnabled
-                                                ? "border-white bg-orange-400"
-                                                : "border-slate-300 bg-white"
-                                        }`}
-                                    />
-                                    {isEnabled ? "Enabled" : "Disabled"}
-                                </button>
+                                <Switch
+                                    checked={isEnabled}
+                                    onChange={() => handleToggleSession(row.type)}
+                                    label={`Offer ${row.label.toLowerCase()} classes`}
+                                />
                             </div>
 
-                            <div className="mt-6 space-y-4">
-                                {session.plans.map((plan) => {
-                                    const planEnabled = isEnabled && plan.enabled;
-                                    const fullPayment = planFullPayment(plan);
-                                    const gross = toNumber(plan.monthlyFee) * plan.months;
+                            {isEnabled && (
+                                <>
+                                    <ul className="divide-y divide-slate-100 border-t border-slate-100 px-3.5 sm:px-5">
+                                        {session.plans.map((plan) => {
+                                            const fullPayment = planFullPayment(plan);
+                                            const gross = toNumber(plan.monthlyFee) * plan.months;
+                                            const fieldId = `${row.type}-${plan.months}`;
 
-                                    return (
-                                        <div
-                                            key={plan.months}
-                                            className={`rounded-[24px] border p-4 transition ${
-                                                planEnabled
-                                                    ? "border-orange-200 bg-orange-50/40"
-                                                    : "border-slate-200 bg-slate-50"
-                                            }`}
-                                        >
-                                            <div className="flex items-center justify-between">
-                                                <div className="flex items-center gap-3">
-                                                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-slate-950 text-sm font-bold text-white">
-                                                        {plan.months}
-                                                    </span>
-                                                    <div>
+                                            return (
+                                                <li key={plan.months} className="py-1">
+                                                    <div className="flex items-center justify-between gap-3">
                                                         <p className="text-sm font-semibold text-slate-900">
-                                                            {plan.months}-month plan
+                                                            {count(plan.months, "month")}
                                                         </p>
-                                                        <p className="text-xs text-slate-500">
-                                                            {planEnabled && fullPayment
-                                                                ? `${toCurrency(fullPayment)} total`
-                                                                : "Not offered"}
-                                                        </p>
+                                                        <div className="flex items-center gap-2">
+                                                            {plan.enabled && fullPayment > 0 && (
+                                                                <p className="text-right text-sm font-semibold text-slate-950">
+                                                                    {gross > fullPayment && (
+                                                                        <span className="mr-1.5 text-xs font-normal text-slate-400 line-through">
+                                                                            {toCurrency(gross)}
+                                                                        </span>
+                                                                    )}
+                                                                    {toCurrency(fullPayment)}
+                                                                </p>
+                                                            )}
+                                                            <Switch
+                                                                checked={plan.enabled}
+                                                                onChange={() => handlePlanToggle(row.type, plan.months)}
+                                                                label={`Offer the ${plan.months}-month plan`}
+                                                            />
+                                                        </div>
                                                     </div>
-                                                </div>
 
-                                                <button
-                                                    type="button"
-                                                    disabled={!isEnabled}
-                                                    onClick={() => handlePlanToggle(row.type, plan.months)}
-                                                    className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
-                                                        planEnabled
-                                                            ? "bg-orange-500 text-white"
-                                                            : "bg-white text-slate-500 ring-1 ring-slate-200 hover:bg-slate-100"
-                                                    } ${!isEnabled ? "cursor-not-allowed opacity-50" : ""}`}
-                                                >
-                                                    {planEnabled ? "Offered" : "Add plan"}
-                                                </button>
-                                            </div>
-
-                                            {planEnabled && (
-                                                <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                                                    <label className="block">
-                                                        <span className="mb-1.5 block text-xs font-medium text-slate-600">
-                                                            Monthly Fee <span className="text-red-500">*</span>
-                                                        </span>
-                                                        <div className="relative">
-                                                            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">
-                                                                ₹
-                                                            </span>
-                                                            <input
-                                                                type="number"
-                                                                min="1"
-                                                                step="1"
-                                                                required
-                                                                value={plan.monthlyFee}
-                                                                onChange={(event) =>
-                                                                    handlePlanChange(
-                                                                        row.type,
-                                                                        plan.months,
-                                                                        "monthlyFee",
-                                                                        event.target.value
-                                                                    )
-                                                                }
-                                                                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-7 pr-3 text-sm font-semibold text-slate-950 outline-hidden transition focus:border-orange-400 focus:ring-4 focus:ring-orange-50"
-                                                            />
-                                                        </div>
-                                                    </label>
-
-                                                    <label className="block">
-                                                        <span className="mb-1.5 block text-xs font-medium text-slate-600">
-                                                            Discount
-                                                        </span>
-                                                        <div className="relative">
-                                                            <input
-                                                                type="number"
-                                                                min="0"
-                                                                max="100"
-                                                                step="1"
-                                                                value={plan.discount}
-                                                                onChange={(event) =>
-                                                                    handlePlanChange(
-                                                                        row.type,
-                                                                        plan.months,
-                                                                        "discount",
-                                                                        event.target.value
-                                                                    )
-                                                                }
-                                                                className="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 pr-8 text-sm font-semibold text-slate-950 outline-hidden transition focus:border-orange-400 focus:ring-4 focus:ring-orange-50"
-                                                            />
-                                                            <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">
-                                                                %
-                                                            </span>
-                                                        </div>
-                                                    </label>
-
-                                                    <div className="rounded-xl bg-white p-3 shadow-xs ring-1 ring-slate-200">
-                                                        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-500">
-                                                            Total after discount
-                                                        </p>
-                                                        <p className="mt-1 text-lg font-bold text-slate-950">
-                                                            {fullPayment ? toCurrency(fullPayment) : "-"}
-                                                        </p>
-                                                        <p className="mt-0.5 text-[11px] text-slate-500">
-                                                            {gross ? `${toCurrency(gross)} before discount` : ""}
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
-                                    );
-                                })}
-                            </div>
-
-                            <div className="mt-6 border-t border-slate-200 pt-5">
-                                <div className="flex flex-wrap items-start justify-between gap-3">
-                                    <div>
-                                        <p className="text-xs font-semibold uppercase tracking-widest text-orange-500">
-                                            Special offers
-                                        </p>
-                                        <p className="mt-1 text-sm text-slate-500">
-                                            Named promotions paid in full, e.g. "Buy 3 Months, Get 1
-                                            Free".
-                                        </p>
-                                    </div>
-                                    <button
-                                        type="button"
-                                        disabled={!isEnabled}
-                                        onClick={() => handleOfferAdd(row.type)}
-                                        className={`rounded-2xl bg-[#FF6B35] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#fd5a1f] ${
-                                            !isEnabled ? "cursor-not-allowed opacity-50" : ""
-                                        }`}
-                                    >
-                                        + Add offer
-                                    </button>
-                                </div>
-
-                                {session.customPlans.length === 0 ? (
-                                    <div className="mt-4 rounded-2xl border border-dashed border-slate-200 px-4 py-8 text-center text-sm text-slate-400">
-                                        Nothing here yet
-                                    </div>
-                                ) : (
-                                    <div className="mt-4 space-y-4">
-                                        {session.customPlans.map((offer) => (
-                                            <div
-                                                key={offer.uid}
-                                                className={`rounded-[24px] border p-4 transition ${
-                                                    isEnabled && offer.isActive
-                                                        ? "border-orange-200 bg-orange-50/40"
-                                                        : "border-slate-200 bg-slate-50"
-                                                }`}
-                                            >
-                                                <div className="flex items-start gap-2">
-                                                    <input
-                                                        type="text"
-                                                        value={offer.name}
-                                                        placeholder="Offer name"
-                                                        disabled={!isEnabled}
-                                                        onChange={(event) =>
-                                                            handleOfferChange(
-                                                                row.type,
-                                                                offer.uid,
-                                                                "name",
-                                                                event.target.value
-                                                            )
-                                                        }
-                                                        className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-950 outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-                                                    />
-                                                    <button
-                                                        type="button"
-                                                        disabled={!isEnabled}
-                                                        onClick={() =>
-                                                            handleOfferChange(
-                                                                row.type,
-                                                                offer.uid,
-                                                                "isActive",
-                                                                !offer.isActive
-                                                            )
-                                                        }
-                                                        title={
-                                                            offer.isActive
-                                                                ? "Shown to students. Click to hide it."
-                                                                : "Hidden from students. Click to show it."
-                                                        }
-                                                        className={`inline-flex shrink-0 items-center gap-2 rounded-full px-3 py-2 text-xs font-semibold transition ${
-                                                            offer.isActive
-                                                                ? "bg-slate-950 text-white"
-                                                                : "bg-slate-100 text-slate-500 hover:bg-slate-200"
-                                                        } ${!isEnabled ? "cursor-not-allowed opacity-50" : ""}`}
-                                                    >
-                                                        <span
-                                                            className={`h-4 w-4 rounded-full border transition ${
-                                                                offer.isActive
-                                                                    ? "border-white bg-orange-400"
-                                                                    : "border-slate-300 bg-white"
-                                                            }`}
-                                                        />
-                                                        {offer.isActive ? "Shown" : "Hidden"}
-                                                    </button>
-                                                    <button
-                                                        type="button"
-                                                        onClick={() => handleOfferDelete(row.type, offer.uid)}
-                                                        className="shrink-0 rounded-full bg-white px-3 py-2 text-xs font-semibold text-rose-600 ring-1 ring-rose-200 transition hover:bg-rose-50"
-                                                    >
-                                                        Delete
-                                                    </button>
-                                                </div>
-
-                                                <input
-                                                    type="text"
-                                                    value={offer.description}
-                                                    placeholder="Short description (optional)"
-                                                    disabled={!isEnabled}
-                                                    onChange={(event) =>
-                                                        handleOfferChange(
-                                                            row.type,
-                                                            offer.uid,
-                                                            "description",
-                                                            event.target.value
-                                                        )
-                                                    }
-                                                    className="mt-3 w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-                                                />
-
-                                                {!offer.isActive && (
-                                                    <p className="mt-2 rounded-2xl bg-amber-50 px-3 py-2 text-xs text-amber-700 ring-1 ring-amber-200">
-                                                        Hidden — students will not see this offer on
-                                                        the course page or at enrollment.
-                                                    </p>
-                                                )}
-
-                                                <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                                                    <label className="block">
-                                                        <span className="mb-1.5 block text-xs font-medium text-slate-600">
-                                                            Price <span className="text-red-500">*</span>
-                                                        </span>
-                                                        <div className="relative">
-                                                            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">
-                                                                ₹
-                                                            </span>
-                                                            <input
-                                                                type="number"
-                                                                min="1"
-                                                                step="1"
-                                                                value={offer.fullPayment}
-                                                                disabled={!isEnabled}
-                                                                onChange={(event) =>
-                                                                    handleOfferChange(
-                                                                        row.type,
-                                                                        offer.uid,
-                                                                        "fullPayment",
-                                                                        event.target.value
-                                                                    )
-                                                                }
-                                                                className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-7 pr-3 text-sm font-semibold text-slate-950 outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-                                                            />
-                                                        </div>
-                                                    </label>
-
-                                                    <label className="block">
-                                                        <span className="mb-1.5 block text-xs font-medium text-slate-600">
-                                                            Strike-through price
-                                                        </span>
-                                                        <div className="relative">
-                                                            <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm font-semibold text-slate-400">
-                                                                ₹
-                                                            </span>
-                                                            <input
-                                                                type="number"
-                                                                min="0"
-                                                                step="1"
-                                                                value={offer.originalPrice}
-                                                                disabled={!isEnabled}
-                                                                onChange={(event) =>
-                                                                    handleOfferChange(
-                                                                        row.type,
-                                                                        offer.uid,
-                                                                        "originalPrice",
-                                                                        event.target.value
-                                                                    )
-                                                                }
-                                                                className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-7 pr-3 text-sm font-semibold text-slate-950 outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-                                                            />
-                                                        </div>
-                                                    </label>
-
-                                                    <label className="block">
-                                                        <span className="mb-1.5 block text-xs font-medium text-slate-600">
-                                                            Access months
-                                                        </span>
-                                                        <input
-                                                            type="number"
-                                                            min="1"
-                                                            step="1"
-                                                            value={offer.durationMonths}
-                                                            disabled={!isEnabled}
-                                                            onChange={(event) =>
-                                                                handleOfferChange(
-                                                                    row.type,
-                                                                    offer.uid,
-                                                                    "durationMonths",
-                                                                    event.target.value
-                                                                )
-                                                            }
-                                                            className="w-full rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-950 outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-                                                        />
-                                                    </label>
-                                                </div>
-
-                                                <div className="mt-3">
-                                                    <span className="mb-1.5 block text-xs font-medium text-slate-600">
-                                                        Perks
-                                                    </span>
-                                                    {offer.perks.length > 0 && (
-                                                        <div className="mb-2 flex flex-wrap gap-2">
-                                                            {offer.perks.map((perk) => (
-                                                                <button
-                                                                    key={perk}
-                                                                    type="button"
-                                                                    onClick={() =>
-                                                                        handlePerkRemove(row.type, offer.uid, perk)
+                                                    {plan.enabled && (
+                                                        <div className="grid grid-cols-2 gap-3 pb-3">
+                                                            <Field id={`${fieldId}-fee`} label="Monthly fee" required>
+                                                                <AffixInput
+                                                                    id={`${fieldId}-fee`}
+                                                                    prefix="₹"
+                                                                    min="1"
+                                                                    required
+                                                                    value={plan.monthlyFee}
+                                                                    onChange={(event) =>
+                                                                        handlePlanChange(row.type, plan.months, "monthlyFee", event.target.value)
                                                                     }
-                                                                    className="inline-flex items-center gap-1.5 rounded-full border border-orange-300 bg-orange-50 px-3 py-1 text-xs font-medium text-orange-700 transition hover:bg-orange-100"
-                                                                >
-                                                                    {perk}
-                                                                    <span className="text-orange-400">x</span>
-                                                                </button>
-                                                            ))}
+                                                                />
+                                                            </Field>
+                                                            <Field id={`${fieldId}-discount`} label="Discount">
+                                                                <AffixInput
+                                                                    id={`${fieldId}-discount`}
+                                                                    suffix="%"
+                                                                    min="0"
+                                                                    max="100"
+                                                                    value={plan.discount}
+                                                                    onChange={(event) =>
+                                                                        handlePlanChange(row.type, plan.months, "discount", event.target.value)
+                                                                    }
+                                                                />
+                                                            </Field>
                                                         </div>
                                                     )}
-                                                    <div className="flex gap-2">
-                                                        <input
-                                                            type="text"
-                                                            value={offer.perkDraft}
-                                                            placeholder="e.g. Instrument included"
-                                                            disabled={!isEnabled}
-                                                            onChange={(event) =>
-                                                                handleOfferChange(
-                                                                    row.type,
-                                                                    offer.uid,
-                                                                    "perkDraft",
-                                                                    event.target.value
-                                                                )
-                                                            }
-                                                            onKeyDown={(event) => {
-                                                                if (event.key !== "Enter") return;
-                                                                event.preventDefault();
-                                                                handlePerkAdd(row.type, offer.uid);
-                                                            }}
-                                                            className="min-w-0 flex-1 rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-hidden transition focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-                                                        />
-                                                        <button
-                                                            type="button"
-                                                            disabled={!isEnabled}
-                                                            onClick={() => handlePerkAdd(row.type, offer.uid)}
-                                                            className={`shrink-0 rounded-2xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50 ${
-                                                                !isEnabled ? "cursor-not-allowed opacity-50" : ""
-                                                            }`}
-                                                        >
-                                                            Add
-                                                        </button>
-                                                    </div>
-                                                </div>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+
+                                    <div className="border-t border-slate-100 p-3.5 sm:p-5">
+                                        <div className="flex items-center justify-between gap-3">
+                                            <div className="min-w-0">
+                                                <h4 className="text-sm font-semibold text-slate-900">Special offers</h4>
+                                                <p className="text-xs text-slate-500">
+                                                    Paid in full, e.g. “Buy 3 months, get 1 free”
+                                                </p>
                                             </div>
+                                            <button
+                                                type="button"
+                                                onClick={() => handleOfferAdd(row.type)}
+                                                className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-2xl border border-orange-300 bg-orange-50 px-3.5 text-sm font-semibold text-orange-700 transition hover:bg-orange-100 active:scale-[0.97]"
+                                            >
+                                                <FiPlus size={16} /> Add offer
+                                            </button>
+                                        </div>
+
+                                        {session.customPlans.map((offer) => (
+                                            <Offer
+                                                key={offer.uid}
+                                                offer={offer}
+                                                onChange={(field, value) => handleOfferChange(row.type, offer.uid, field, value)}
+                                                onDelete={() => handleOfferDelete(row.type, offer.uid)}
+                                                onPerkAdd={() => handlePerkAdd(row.type, offer.uid)}
+                                                onPerkRemove={(perk) => handlePerkRemove(row.type, offer.uid, perk)}
+                                            />
                                         ))}
                                     </div>
-                                )}
-                            </div>
+                                </>
+                            )}
                         </article>
                     );
                 })}
-            </div>
-
-            <div className="rounded-[28px] border border-slate-200 bg-white p-5 text-sm leading-6 text-slate-500 shadow-xs">
-                <span className="font-semibold text-slate-900">Pricing rule:</span>{" "}
-                each plan total = monthly fee x months, minus the discount. Learners
-                choose a plan (3 / 6 / 12 months) at enrollment; the 6-month plan is
-                used as the headline price where a single figure is shown.
             </div>
         </div>
     );

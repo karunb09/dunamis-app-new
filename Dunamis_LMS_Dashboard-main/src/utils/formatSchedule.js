@@ -10,7 +10,7 @@ const DAY_LABELS = {
 
 const DAY_ORDER = Object.keys(DAY_LABELS);
 
-const to12Hour = (value) => {
+export const to12Hour = (value) => {
   const time = String(value || "").trim();
   if (!time) return "";
   const [hours, minutes] = time.split(":");

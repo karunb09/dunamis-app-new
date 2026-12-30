@@ -1,10 +1,9 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { useQueryClient } from "@tanstack/react-query";
 import { updateUser } from "../../../../redux/User/UserSlice";
 import toast from "react-hot-toast";
-import { FaArchive, FaBan, FaClipboard, FaEnvelope, FaFilter, FaFlag, FaList, FaPhone, FaSearch, FaSortAmountDown, FaTh, FaTrash, FaUserSlash } from "react-icons/fa";
-import { FiX } from "react-icons/fi";
+import { FaArchive, FaBan, FaClipboard, FaEnvelope, FaFlag, FaPhone, FaTrash, FaUserSlash } from "react-icons/fa";
 import Swal from "sweetalert2";
 import dayjs from "dayjs";
 import { getStoredToken, sessionStateKey } from "../../../../utils/authSession";
@@ -12,30 +11,52 @@ import ActionProgressBar from "../../../../components/ActionProgressBar";
 import SavingOverlay from "../../../../components/SavingOverlay";
 import DataCards from "../../../../components/DataCards";
 import DataTable from "../../../../components/Table";
+import PhoneList from "../../../../components/PhoneList";
+import PersonAvatar from "../../../../components/cards/PersonAvatar";
 import PersonCard from "../../../../components/cards/PersonCard";
+import PhoneRow from "../../../../components/cards/PhoneRow";
 import RowActionsMenu from "../../../../components/RowActionsMenu";
 import ExportMenu from "../../../../components/ExportMenu";
+import ListToolbar, { ToolbarActions } from "../../../../components/filters/ListToolbar";
+import ViewToggle from "../../../../components/filters/ViewToggle";
 import { resolveImageUrl } from "../../../../utils/resolveImageUrl";
 import { useDeleteStudent, useStudentsByType, useUpdateStudent, studentKeys } from "../../../../hooks/useStudents";
 import { hasFullAccess } from "../../../../utils/permissions";
 import usePersistedState from "../../../../hooks/usePersistedState";
 import { exportToExcel } from "../../../../utils/exportToExcel";
 import { formatLastLogin, lastLoginTitle } from "../../../../utils/lastLogin";
+import { formatShortDate } from "../../../../utils/shortDate";
+import RegisteredStudentPanel from "./RegisteredStudentPanel";
 
 const SORT_OPTIONS = [
+    { value: "", label: "Default order" },
+    { value: "date-desc", label: "Newest first" },
+    { value: "date-asc", label: "Oldest first" },
     { value: "name-asc", label: "Name A-Z" },
     { value: "name-desc", label: "Name Z-A" },
-    { value: "date-asc", label: "Registration Date Asc" },
-    { value: "date-desc", label: "Registration Date Desc" },
 ];
 
 const FOLLOW_UP_KEYS = ["followUp1", "followUp2", "followUp3"];
+const FOLLOW_UP_FIELDS = [
+    { key: "followUp1", label: "1st follow-up" },
+    { key: "followUp2", label: "2nd follow-up" },
+    { key: "followUp3", label: "3rd follow-up" },
+];
 const FOLLOW_UP_OPTIONS = [
     { value: "pending", label: "Pending" },
     { value: "contacted", label: "Contacted" },
     { value: "completed", label: "Completed" },
 ];
 const FOLLOW_UP_LABELS = { pending: "Pending", contacted: "Contacted", completed: "Completed" };
+const FILTER_FIELDS = [
+    { key: "status", label: "Account status", options: ["Active", "Inactive"] },
+    {
+        key: "followUp",
+        label: "Follow-up",
+        options: FOLLOW_UP_OPTIONS.map(({ value, label }) => ({ value, label: `Follow-up ${label.toLowerCase()}` })),
+    },
+    { keys: ["dateFrom", "dateTo"], label: "Registered", type: "dates" },
+];
 const PAGE_SIZE_OPTIONS = [12, 24, 48, 96];
 
 const normFollowUp = (value) => (value === "complete" ? "completed" : value || "pending");
@@ -89,7 +110,7 @@ const RegisteredStudents = () => {
     const dispatch = useDispatch();
     const queryClient = useQueryClient();
     const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("registeredStudentsSearch"), "");
-    const { data: studentsByType, isLoading, error } = useStudentsByType();
+    const { data: studentsByType, isLoading, isFetching, error, refetch } = useStudentsByType();
     const updateMutation = useUpdateStudent();
     const deleteMutation = useDeleteStudent();
     const authToken = useSelector((state) => state.auth.token);
@@ -100,32 +121,23 @@ const RegisteredStudents = () => {
     const [pageSize, setPageSize] = usePersistedState("registeredStudentsPageSize", 12);
     const [selectedIds, setSelectedIds] = useState([]);
     const [exporting, setExporting] = useState(false);
-    const [sortOpen, setSortOpen] = useState(false);
     const [sortOption, setSortOption] = usePersistedState(sessionStateKey("registeredStudentsSort"), "");
-    const [filterOpen, setFilterOpen] = useState(false);
     const [filters, setFilters] = usePersistedState(sessionStateKey("registeredStudentsFilters"), { status: "", followUp: "", dateFrom: "", dateTo: "" });
     const [processingAction, setProcessingAction] = useState(null);
-    const sortRef = useRef(null);
+    // `visit` remounts the panel on every opening, so it never starts with old edits.
+    const [panel, setPanel] = useState({ open: false, student: null, visit: 0 });
 
     const getErrorMessage = (err, fallback) => {
         if (typeof err === "string") return err;
         return err?.message || err?.error || err?.data?.message || fallback;
     };
 
-    useEffect(() => {
-        const handleClickOutside = (e) => {
-            if (sortRef.current && !sortRef.current.contains(e.target)) setSortOpen(false);
-        };
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
-
     // Only a bare sign-up can be deleted; the server re-checks (pending payments too).
     const withHistory = new Set(
         [...(studentsByType?.enrolled || []), ...(studentsByType?.demo || [])].map((s) => s._id)
     );
 
-    let students = (studentsByType?.registered || []).map((s, index) => ({
+    const allStudents = (studentsByType?.registered || []).map((s, index) => ({
         _id: s._id,
         userDocId: s.userId?._id,
         studentId: `#STU-${index + 1000}`,
@@ -133,6 +145,7 @@ const RegisteredStudents = () => {
         email: s.userId?.email || "",
         phone: s.userId?.mobileNo != null ? String(s.userId.mobileNo) : "",
         avatar: resolveImageUrl(s.userId?.image, "/profile-photo.png"),
+        photo: resolveImageUrl(s.userId?.image, ""),
         registeredAt: s.userId?.createdAt ? new Date(s.userId.createdAt) : null,
         lastLoginAt: s.userId?.lastLoginAt || null,
         accountStatus: (s.userId?.accountStatus || "active").toLowerCase(),
@@ -144,6 +157,8 @@ const RegisteredStudents = () => {
         response: s.followUps?.response || "",
         signUpOnly: !withHistory.has(s._id),
     }));
+
+    let students = [...allStudents];
 
     if (filters.status) {
         const wanted = filters.status === "Active" ? "active" : "inactive";
@@ -498,9 +513,12 @@ Status: ${s.accountStatus === "active" ? "Active" : "Inactive"}`
             key: "actions",
             header: "",
             minWidth: "70px",
-            render: (_, row) => <RowActionsMenu items={buildMenuItems(row)} />,
+            render: (_, row) => <RowActionsMenu items={buildMenuItems(row)} title={row.name} />,
         },
     ];
+
+    const openStudent = (student) => setPanel((prev) => ({ open: true, student, visit: prev.visit + 1 }));
+    const panelStudent = allStudents.find((s) => s._id === panel.student?._id) || panel.student;
 
     const selectedRows = filteredStudents.filter((r) => selectedIds.includes(r._id));
 
@@ -516,92 +534,30 @@ Status: ${s.accountStatus === "active" ? "Active" : "Inactive"}`
 
     return (
         <div>
-            {isLoading && <p className="mb-4 text-sm text-slate-500">Loading students…</p>}
-            {error && <p className="mb-4 text-sm text-rose-500">Error: {error.message}</p>}
             <ActionProgressBar active={Boolean(processingAction)} label={processingAction?.label} />
             <SavingOverlay show={updateMutation.isPending || Boolean(processingAction?.key?.endsWith("-disable"))} />
 
-            {/* Toolbar */}
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <div className="relative w-full sm:w-auto sm:max-w-xs sm:grow sm:basis-56">
-                    <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={13} />
-                    <input
-                        type="text"
-                        placeholder="Search students…"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                    />
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center rounded-2xl border border-slate-200 bg-white p-1">
-                        <button
-                            type="button"
-                            onClick={() => setView("cards")}
-                            aria-label="Card view"
-                            className={`rounded-xl px-3 py-1.5 transition-colors ${
-                                view === "cards" ? "bg-orange-50 text-orange-600" : "text-slate-400 hover:text-slate-600"
-                            }`}
-                        >
-                            <FaTh size={13} />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setView("list")}
-                            aria-label="List view"
-                            className={`rounded-xl px-3 py-1.5 transition-colors ${
-                                view === "list" ? "bg-orange-50 text-orange-600" : "text-slate-400 hover:text-slate-600"
-                            }`}
-                        >
-                            <FaList size={13} />
-                        </button>
-                    </div>
-                    <div className="relative" ref={sortRef}>
-                        <button
-                            type="button"
-                            onClick={() => setSortOpen(!sortOpen)}
-                            className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-medium transition ${
-                                sortOption
-                                    ? "border-orange-200 bg-orange-50 text-orange-600"
-                                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                            }`}
-                        >
-                            <FaSortAmountDown size={13} /> Sort
-                        </button>
-                        {sortOpen && (
-                            <div className="absolute right-0 z-40 mt-2 w-48 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-lg shadow-slate-200/50">
-                                {SORT_OPTIONS.map(({ value, label }) => (
-                                    <button
-                                        key={value}
-                                        type="button"
-                                        onClick={() => { setSortOption(value); setSortOpen(false); }}
-                                        className={`flex w-full items-center px-4 py-2.5 text-left text-sm transition-colors hover:bg-slate-50 ${
-                                            sortOption === value ? "bg-orange-50 font-semibold text-orange-600" : "text-slate-700"
-                                        }`}
-                                    >
-                                        {label}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                    <button
-                        type="button"
-                        onClick={() => setFilterOpen(true)}
-                        className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-medium transition ${
-                            activeFilterCount(filters)
-                                ? "border-orange-200 bg-orange-50 text-orange-600"
-                                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                        }`}
-                    >
-                        <FaFilter size={13} />
-                        Filter
-                        {activeFilterCount(filters) > 0 && (
-                            <span className="rounded-full bg-[#FF6B35] px-2 py-0.5 text-xs font-semibold text-white">
-                                {activeFilterCount(filters)}
-                            </span>
-                        )}
-                    </button>
+            <ListToolbar
+                nouns={["student", "students"]}
+                count={filteredStudents.length}
+                search={searchTerm}
+                onSearchChange={setSearchTerm}
+                sortOptions={SORT_OPTIONS}
+                sort={sortOption}
+                onSortChange={setSortOption}
+                fields={FILTER_FIELDS}
+                filters={filters}
+                onFiltersChange={(changed) => setFilters((prev) => ({ ...prev, ...changed }))}
+            >
+                <ToolbarActions
+                    title="Registered students"
+                    count={filteredStudents.length}
+                    onRefresh={refetch}
+                    refreshing={isFetching}
+                    onExport={() => runExport(filteredStudents)}
+                    exporting={exporting}
+                >
+                    <ViewToggle view={view} onChange={setView} />
                     <ExportMenu
                         onExportAll={() => runExport(filteredStudents)}
                         onExportSelected={() => runExport(selectedRows)}
@@ -609,121 +565,86 @@ Status: ${s.accountStatus === "active" ? "Active" : "Inactive"}`
                         selectedCount={selectedRows.length}
                         exporting={exporting}
                     />
-                </div>
-            </div>
+                </ToolbarActions>
+            </ListToolbar>
 
-            {/* Filter modal */}
-            {filterOpen && (
-                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-xs sm:items-center sm:p-4 motion-safe:animate-fade-in">
-                    <div className="relative max-h-[85vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:max-w-sm sm:rounded-3xl motion-safe:animate-modal-in">
-                        <button
-                            type="button"
-                            onClick={() => setFilterOpen(false)}
-                            className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                        >
-                            <FiX size={18} />
-                        </button>
-                        <p className="text-xs font-semibold uppercase tracking-widest text-orange-500">Filter</p>
-                        <h2 className="mt-1 text-lg font-bold text-slate-900">Filter Students</h2>
-
-                        <div className="mt-5 space-y-4">
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Status</label>
-                                <select
-                                    value={filters.status || ""}
-                                    onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
+            {isLoading ? (
+                <p className="py-10 text-center text-sm text-slate-500">Loading students…</p>
+            ) : error && !studentsByType ? (
+                <p className="py-10 text-center text-sm text-rose-600">{error.message}</p>
+            ) : (
+                <>
+                    {/* Phones always get this list; the cards/table choice applies from sm up. */}
+                    <PhoneList
+                        key={JSON.stringify([searchTerm, sortOption, filters])}
+                        label="Registered students"
+                        items={filteredStudents}
+                        emptyMessage="No registered students found."
+                        renderRow={(row) => {
+                            const badge = statusBadge(row);
+                            const done = FOLLOW_UP_KEYS.filter((key) => row.followUps[key] === "completed").length;
+                            return (
+                                <PhoneRow
+                                    key={row._id}
+                                    onClick={() => openStudent(row)}
+                                    title={row.name}
+                                    subtitle={<span className="normal-case">{row.email || row.phone}</span>}
+                                    menuItems={buildMenuItems(row)}
+                                    media={<PersonAvatar src={row.photo} name={row.name} className="h-14 w-14 rounded-2xl text-base" />}
                                 >
-                                    <option value="">All</option>
-                                    <option value="Active">Active</option>
-                                    <option value="Inactive">Inactive</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Follow-up</label>
-                                <select
-                                    value={filters.followUp || ""}
-                                    onChange={(e) => setFilters((f) => ({ ...f, followUp: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                                >
-                                    <option value="">All</option>
-                                    {FOLLOW_UP_OPTIONS.map((o) => (
-                                        <option key={o.value} value={o.value}>{o.label}</option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Registration From</label>
-                                <input
-                                    type="date"
-                                    value={filters.dateFrom || ""}
-                                    onChange={(e) => setFilters((f) => ({ ...f, dateFrom: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                                />
-                            </div>
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Registration To</label>
-                                <input
-                                    type="date"
-                                    value={filters.dateTo || ""}
-                                    onChange={(e) => setFilters((f) => ({ ...f, dateTo: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                                />
-                            </div>
-                        </div>
+                                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${badge.className}`}>{badge.label}</span>
+                                    <span className="whitespace-nowrap">Follow-ups {done}/3</span>
+                                    <span className="ml-auto whitespace-nowrap">{formatShortDate(row.registeredAt)}</span>
+                                </PhoneRow>
+                            );
+                        }}
+                    />
 
-                        <div className="mt-6 flex gap-3">
-                            <button
-                                type="button"
-                                onClick={() => setFilters({ status: "", followUp: "", dateFrom: "", dateTo: "" })}
-                                className="flex-1 rounded-2xl border border-slate-200 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-                            >
-                                Clear
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setFilterOpen(false)}
-                                className="flex-1 rounded-2xl bg-[#FF6B35] py-2.5 text-sm font-semibold text-white transition hover:bg-[#fd5a1f]"
-                            >
-                                Apply
-                            </button>
-                        </div>
+                    <div className="hidden sm:block">
+                        {view === "cards" ? (
+                            <DataCards
+                                {...sharedListProps}
+                                renderCard={(row, { selected, onSelect }) => (
+                                    <PersonCard
+                                        avatarSrc={row.avatar || undefined}
+                                        name={row.name}
+                                        subtitle={row.email}
+                                        statusBadge={statusBadge(row)}
+                                        meta={[
+                                            { label: "Student ID", value: row.studentId },
+                                            { label: "Mobile", value: row.phone || "N/A" },
+                                            { label: "Registered", value: formatDate(row.registeredAt) },
+                                            { label: "Last Login", value: formatLastLogin(row.lastLoginAt) },
+                                        ]}
+                                        onView={() => handleCopyDetails([row])}
+                                        primaryLabel="Copy Details"
+                                        menuItems={buildMenuItems(row)}
+                                        selected={selected}
+                                        onSelect={onSelect}
+                                    >
+                                        {renderFollowUpBlock(row)}
+                                    </PersonCard>
+                                )}
+                            />
+                        ) : (
+                            <DataTable {...sharedListProps} columns={tableColumns} />
+                        )}
                     </div>
-                </div>
+                </>
             )}
 
-            {view === "cards" ? (
-                <DataCards
-                    {...sharedListProps}
-                    renderCard={(row, { selected, onSelect }) => (
-                        <PersonCard
-                            avatarSrc={row.avatar || undefined}
-                            name={row.name}
-                            subtitle={row.email}
-                            statusBadge={statusBadge(row)}
-                            meta={[
-                                { label: "Student ID", value: row.studentId },
-                                { label: "Mobile", value: row.phone || "N/A" },
-                                { label: "Registered", value: formatDate(row.registeredAt) },
-                                { label: "Last Login", value: formatLastLogin(row.lastLoginAt) },
-                            ]}
-                            onView={() => handleCopyDetails([row])}
-                            primaryLabel="Copy Details"
-                            menuItems={buildMenuItems(row)}
-                            selected={selected}
-                            onSelect={onSelect}
-                        >
-                            {renderFollowUpBlock(row)}
-                        </PersonCard>
-                    )}
+            {panelStudent && (
+                <RegisteredStudentPanel
+                    key={panel.visit}
+                    student={panelStudent}
+                    followUpFields={FOLLOW_UP_FIELDS}
+                    followUpOptions={FOLLOW_UP_OPTIONS}
+                    open={panel.open}
+                    onClose={() => setPanel((prev) => ({ ...prev, open: false }))}
                 />
-            ) : (
-                <DataTable {...sharedListProps} columns={tableColumns} />
             )}
         </div>
     );
 };
-
-const activeFilterCount = (filters) => Object.values(filters).filter(Boolean).length;
 
 export default RegisteredStudents;

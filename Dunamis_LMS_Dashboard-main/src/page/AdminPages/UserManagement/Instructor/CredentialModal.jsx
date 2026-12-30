@@ -18,7 +18,7 @@ const CredentialModal = ({ instructor, password, employeeId, onClose }) => {
 
     return (
         <div
-            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-50 px-3 py-4 sm:items-center sm:px-4 motion-safe:animate-fade-in"
+            className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 px-3 py-4 sm:items-center sm:px-4 motion-safe:animate-fade-in"
             onClick={onClose}
         >
             <div

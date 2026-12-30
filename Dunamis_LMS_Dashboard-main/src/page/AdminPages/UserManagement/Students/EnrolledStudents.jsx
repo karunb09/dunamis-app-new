@@ -1,15 +1,19 @@
-import React, { useEffect, useRef, useState } from "react";
-import { FaFilter, FaList, FaSearch, FaSortAmountDown, FaTh } from "react-icons/fa";
-import { FiClipboard, FiEye, FiX } from "react-icons/fi";
+import React, { useState } from "react";
+import { FiClipboard, FiEye } from "react-icons/fi";
 import { toast } from "react-hot-toast";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import { useStudentsByType } from "../../../../hooks/useStudents";
 import DataCards from "../../../../components/DataCards";
 import DataTable from "../../../../components/Table";
+import PhoneList from "../../../../components/PhoneList";
+import PersonAvatar from "../../../../components/cards/PersonAvatar";
 import PersonCard from "../../../../components/cards/PersonCard";
+import PhoneRow from "../../../../components/cards/PhoneRow";
 import RowActionsMenu from "../../../../components/RowActionsMenu";
 import ExportMenu from "../../../../components/ExportMenu";
+import ListToolbar, { ToolbarActions } from "../../../../components/filters/ListToolbar";
+import ViewToggle from "../../../../components/filters/ViewToggle";
 import usePersistedState from "../../../../hooks/usePersistedState";
 import { exportToExcel } from "../../../../utils/exportToExcel";
 import { getFeeStatus, getJoinDate } from "../../../../utils/feeStatus";
@@ -18,6 +22,7 @@ import { formatLastLogin, lastLoginTitle } from "../../../../utils/lastLogin";
 import { sessionStateKey } from "../../../../utils/authSession";
 
 const SORT_OPTIONS = [
+    { value: "", label: "Default order" },
     { value: "name", label: "Name" },
     { value: "courseName", label: "Course Name" },
     { value: "progress", label: "Progress" },
@@ -59,6 +64,12 @@ const FEE_FILTERS = {
     paused: (row) => row.lifecycle === "paused",
     discontinued: (row) => row.lifecycle === "discontinued",
 };
+const FEE_FILTER_OPTIONS = [
+    { value: "paid", label: "Paid" },
+    { value: "due", label: "Due" },
+    { value: "paused", label: "Paused" },
+    { value: "discontinued", label: "Discontinued" },
+];
 const PAGE_SIZE_OPTIONS = [12, 24, 48, 96];
 
 const formatDate = (date) => (date ? dayjs(date).format("DD MMM YYYY") : "—");
@@ -83,25 +94,14 @@ const modeBadge = (mode) =>
 const EnrolledStudents = () => {
     const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("enrolledStudentsSearch"), "");
-    const [sortOpen, setSortOpen] = useState(false);
     const [sortOption, setSortOption] = usePersistedState(sessionStateKey("enrolledStudentsSort"), "");
-    const [filterOpen, setFilterOpen] = useState(false);
     const [filters, setFilters] = usePersistedState(sessionStateKey("enrolledStudentsFilters"), { category: "", feeStatus: "", mode: "", branch: "", joinFrom: "", joinTo: "" });
     const [view, setView] = usePersistedState("enrolledStudentsView", "cards");
     const [pageSize, setPageSize] = usePersistedState("enrolledStudentsPageSize", 12);
     const [selectedIds, setSelectedIds] = useState([]);
     const [exporting, setExporting] = useState(false);
-    const sortRef = useRef();
 
-    const { data: studentsByType, isLoading, error } = useStudentsByType();
-
-    useEffect(() => {
-        const handleClickOutside = (e) => {
-            if (sortRef.current && !sortRef.current.contains(e.target)) setSortOpen(false);
-        };
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
+    const { data: studentsByType, isLoading, isFetching, error, refetch } = useStudentsByType();
 
     const rows = (studentsByType?.enrolled || []).map((s, index) => {
         const courses = (s.enrolledCourses || [])
@@ -122,6 +122,7 @@ const EnrolledStudents = () => {
             email: s.userId?.email || "",
             phone: s.userId?.mobileNo != null ? String(s.userId.mobileNo) : "",
             avatar: resolveImageUrl(s.userId?.image, "/profile-photo.png"),
+            photo: resolveImageUrl(s.userId?.image, ""),
             courses,
             categories: [...new Set(courses.map((c) => c.category).filter(Boolean))],
             avgProgress: progressValues.length
@@ -185,16 +186,15 @@ const EnrolledStudents = () => {
         });
     }
 
+    const profilePath = (id) => `/admin/student-management/students/${encodeURIComponent(id)}`;
+
     const handleRowClick = (student) => {
         const studentId = student?._id;
         if (!studentId) {
             toast.error("Invalid student data — cannot open profile.");
             return;
         }
-        navigate(
-            `/admin/student-management/students/${encodeURIComponent(studentId)}`,
-            { state: { student } }
-        );
+        navigate(profilePath(studentId), { state: { student } });
     };
 
     const handleCopyDetails = (selectedRows) => {
@@ -366,12 +366,26 @@ ${courses || "No courses enrolled"}`;
             key: "actions",
             header: "",
             minWidth: "70px",
-            render: (_, row) => <RowActionsMenu items={buildMenuItems(row)} />,
+            render: (_, row) => <RowActionsMenu items={buildMenuItems(row)} title={row.name} />,
         },
     ];
 
     const selectedRows = displayed.filter((r) => selectedIds.includes(r._id));
-    const activeFilterCount = Object.values(filters).filter(Boolean).length;
+
+    const filterFields = [
+        { key: "category", label: "Category", options: categoryOptions },
+        { key: "feeStatus", label: "Fee status", options: FEE_FILTER_OPTIONS },
+        { key: "mode", label: "Mode", options: ["online", "offline", "hybrid"] },
+        // A branch only means something for offline students.
+        ...(filters.mode === "offline" ? [{ key: "branch", label: "Branch", options: branchOptions }] : []),
+        { keys: ["joinFrom", "joinTo"], label: "Joined", type: "dates" },
+    ];
+
+    const onFiltersChange = (changed) =>
+        setFilters((prev) => {
+            const next = { ...prev, ...changed };
+            return next.mode === "offline" ? next : { ...next, branch: "" };
+        });
 
     const sharedListProps = {
         data: displayed,
@@ -385,92 +399,27 @@ ${courses || "No courses enrolled"}`;
 
     return (
         <>
-            {isLoading && <p className="mb-4 text-sm text-slate-500">Loading students…</p>}
-            {error && <p className="mb-4 text-sm text-rose-500">Error: {error.message}</p>}
-
-            {/* Toolbar */}
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <div className="relative w-full sm:w-auto sm:max-w-xs sm:grow sm:basis-56">
-                    <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={13} />
-                    <input
-                        type="text"
-                        placeholder="Search students…"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                    />
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center rounded-2xl border border-slate-200 bg-white p-1">
-                        <button
-                            type="button"
-                            onClick={() => setView("cards")}
-                            aria-label="Card view"
-                            className={`rounded-xl px-3 py-1.5 transition-colors ${
-                                view === "cards" ? "bg-orange-50 text-orange-600" : "text-slate-400 hover:text-slate-600"
-                            }`}
-                        >
-                            <FaTh size={13} />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setView("list")}
-                            aria-label="List view"
-                            className={`rounded-xl px-3 py-1.5 transition-colors ${
-                                view === "list" ? "bg-orange-50 text-orange-600" : "text-slate-400 hover:text-slate-600"
-                            }`}
-                        >
-                            <FaList size={13} />
-                        </button>
-                    </div>
-                    <div className="relative" ref={sortRef}>
-                        <button
-                            type="button"
-                            onClick={() => setSortOpen(!sortOpen)}
-                            className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-medium transition ${
-                                sortOption
-                                    ? "border-orange-200 bg-orange-50 text-orange-600"
-                                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                            }`}
-                        >
-                            <FaSortAmountDown size={13} /> Sort
-                        </button>
-                        {sortOpen && (
-                            <div className="absolute right-0 z-40 mt-2 w-48 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-lg shadow-slate-200/50">
-                                {SORT_OPTIONS.map(({ value, label }) => (
-                                    <button
-                                        key={value}
-                                        type="button"
-                                        onClick={() => { setSortOption(value); setSortOpen(false); }}
-                                        className={`flex w-full items-center px-4 py-2.5 text-left text-sm transition-colors hover:bg-slate-50 ${
-                                            sortOption === value
-                                                ? "bg-orange-50 font-semibold text-orange-600"
-                                                : "text-slate-700"
-                                        }`}
-                                    >
-                                        {label}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                    <button
-                        type="button"
-                        onClick={() => setFilterOpen(true)}
-                        className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-medium transition ${
-                            activeFilterCount
-                                ? "border-orange-200 bg-orange-50 text-orange-600"
-                                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                        }`}
-                    >
-                        <FaFilter size={13} />
-                        Filter
-                        {activeFilterCount > 0 && (
-                            <span className="rounded-full bg-[#FF6B35] px-2 py-0.5 text-xs font-semibold text-white">
-                                {activeFilterCount}
-                            </span>
-                        )}
-                    </button>
+            <ListToolbar
+                nouns={["student", "students"]}
+                count={displayed.length}
+                search={searchTerm}
+                onSearchChange={setSearchTerm}
+                sortOptions={SORT_OPTIONS}
+                sort={sortOption}
+                onSortChange={setSortOption}
+                fields={filterFields}
+                filters={filters}
+                onFiltersChange={onFiltersChange}
+            >
+                <ToolbarActions
+                    title="Enrolled students"
+                    count={displayed.length}
+                    onRefresh={refetch}
+                    refreshing={isFetching}
+                    onExport={() => runExport(displayed)}
+                    exporting={exporting}
+                >
+                    <ViewToggle view={view} onChange={setView} />
                     <ExportMenu
                         onExportAll={() => runExport(displayed)}
                         onExportSelected={() => runExport(selectedRows)}
@@ -478,169 +427,85 @@ ${courses || "No courses enrolled"}`;
                         selectedCount={selectedRows.length}
                         exporting={exporting}
                     />
-                </div>
-            </div>
+                </ToolbarActions>
+            </ListToolbar>
 
-            {/* Filter modal */}
-            {filterOpen && (
-                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-xs sm:items-center sm:p-4 motion-safe:animate-fade-in">
-                    <div className="relative max-h-[85vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:max-w-sm sm:rounded-3xl motion-safe:animate-modal-in">
-                        <button
-                            type="button"
-                            onClick={() => setFilterOpen(false)}
-                            className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                        >
-                            <FiX size={18} />
-                        </button>
-                        <p className="text-xs font-semibold uppercase tracking-widest text-orange-500">Filter</p>
-                        <h2 className="mt-1 text-lg font-bold text-slate-900">Filter students</h2>
-
-                        <div className="mt-5 space-y-4">
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Category</label>
-                                <select
-                                    value={filters.category}
-                                    onChange={(e) => setFilters((f) => ({ ...f, category: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                                >
-                                    <option value="">All categories</option>
-                                    {categoryOptions.map((cat) => (
-                                        <option key={cat} value={cat}>{cat}</option>
-                                    ))}
-                                </select>
-                            </div>
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Fee Status</label>
-                                <select
-                                    value={filters.feeStatus}
-                                    onChange={(e) => setFilters((f) => ({ ...f, feeStatus: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                                >
-                                    <option value="">All</option>
-                                    <option value="paid">Paid</option>
-                                    <option value="due">Due</option>
-                                    <option value="paused">Paused</option>
-                                    <option value="discontinued">Discontinued</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Enrollment Mode</label>
-                                <select
-                                    value={filters.mode}
-                                    onChange={(e) =>
-                                        setFilters((f) => ({
-                                            ...f,
-                                            mode: e.target.value,
-                                            // A branch only means something for offline students.
-                                            branch: e.target.value === "offline" ? f.branch : "",
-                                        }))
-                                    }
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                                >
-                                    <option value="">All</option>
-                                    <option value="online">Online</option>
-                                    <option value="offline">Offline</option>
-                                    <option value="hybrid">Hybrid</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Branch</label>
-                                <select
-                                    value={filters.branch}
-                                    disabled={filters.mode !== "offline"}
-                                    onChange={(e) => setFilters((f) => ({ ...f, branch: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-400"
-                                >
-                                    <option value="">All branches</option>
-                                    {branchOptions.map((branch) => (
-                                        <option key={branch} value={branch}>{branch}</option>
-                                    ))}
-                                </select>
-                                {filters.mode !== "offline" ? (
-                                    <p className="mt-1 text-xs text-slate-400">Select Offline mode to filter by branch.</p>
-                                ) : null}
-                            </div>
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Joined From</label>
-                                <input
-                                    type="date"
-                                    value={filters.joinFrom}
-                                    onChange={(e) => setFilters((f) => ({ ...f, joinFrom: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                                />
-                            </div>
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Joined To</label>
-                                <input
-                                    type="date"
-                                    value={filters.joinTo}
-                                    onChange={(e) => setFilters((f) => ({ ...f, joinTo: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                                />
-                            </div>
-                        </div>
-
-                        <div className="mt-6 flex gap-3">
-                            <button
-                                type="button"
-                                onClick={() => setFilters({ category: "", feeStatus: "", mode: "", branch: "", joinFrom: "", joinTo: "" })}
-                                className="flex-1 rounded-2xl border border-slate-200 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-                            >
-                                Clear
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setFilterOpen(false)}
-                                className="flex-1 rounded-2xl bg-[#FF6B35] py-2.5 text-sm font-semibold text-white transition hover:bg-[#fd5a1f]"
-                            >
-                                Apply
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
-
-            {view === "cards" ? (
-                <DataCards
-                    {...sharedListProps}
-                    renderCard={(row, { selected, onSelect }) => (
-                        <PersonCard
-                            avatarSrc={row.avatar || undefined}
-                            name={row.name}
-                            subtitle={row.courses[0]?.name || "No course"}
-                            statusBadge={badgeFor(row)}
-                            meta={[
-                                row.branch
-                                    ? { label: "Branch", value: row.branch }
-                                    : { label: "Student ID", value: row.mockId },
-                                { label: "Course Code", value: row.courses[0]?.code || "N/A" },
-                                { label: "Progress", value: row.avgProgress != null ? `${row.avgProgress}%` : "N/A" },
-                                { label: "Mode", value: row.mode, render: modeBadge },
-                            ]}
-                            onView={() => handleRowClick(row.raw)}
-                            primaryLabel="View Student"
-                            menuItems={buildMenuItems(row)}
-                            selected={selected}
-                            onSelect={onSelect}
-                        >
-                            <p
-                                className="border-t border-slate-100 pt-2.5 text-[11px] text-slate-500"
-                                title={lastLoginTitle(row.lastLoginAt)}
-                            >
-                                Last login:{" "}
-                                <span className={row.lastLoginAt ? "font-medium text-slate-700" : "font-medium text-slate-400"}>
-                                    {formatLastLogin(row.lastLoginAt)}
-                                </span>
-                            </p>
-                        </PersonCard>
-                    )}
-                />
+            {isLoading ? (
+                <p className="py-10 text-center text-sm text-slate-500">Loading students…</p>
+            ) : error && !studentsByType ? (
+                <p className="py-10 text-center text-sm text-rose-600">{error.message}</p>
             ) : (
-                <DataTable
-                    {...sharedListProps}
-                    columns={tableColumns}
-                    onRowClick={(row) => handleRowClick(row.raw)}
-                />
+                <>
+                    {/* Phones always get this list; the cards/table choice applies from sm up. */}
+                    <PhoneList
+                        key={JSON.stringify([searchTerm, sortOption, filters])}
+                        label="Enrolled students"
+                        items={displayed}
+                        emptyMessage="No enrolled students found."
+                        renderRow={(row) => (
+                            <PhoneRow
+                                key={row._id}
+                                to={profilePath(row._id)}
+                                state={{ student: row.raw }}
+                                title={row.name}
+                                subtitle={`${row.courses[0]?.name || "No course"}${row.courses.length > 1 ? ` +${row.courses.length - 1} more` : ""}`}
+                                menuItems={buildMenuItems(row)}
+                                media={<PersonAvatar src={row.photo} name={row.name} className="h-14 w-14 rounded-2xl text-base" />}
+                            >
+                                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${badgeFor(row).className}`}>
+                                    {badgeFor(row).label}
+                                </span>
+                                <span className="capitalize">{row.mode}</span>
+                                {row.avgProgress != null && <span className="ml-auto whitespace-nowrap">{row.avgProgress}% done</span>}
+                            </PhoneRow>
+                        )}
+                    />
+
+                    <div className="hidden sm:block">
+                        {view === "cards" ? (
+                            <DataCards
+                                {...sharedListProps}
+                                renderCard={(row, { selected, onSelect }) => (
+                                    <PersonCard
+                                        avatarSrc={row.avatar || undefined}
+                                        name={row.name}
+                                        subtitle={row.courses[0]?.name || "No course"}
+                                        statusBadge={badgeFor(row)}
+                                        meta={[
+                                            row.branch
+                                                ? { label: "Branch", value: row.branch }
+                                                : { label: "Student ID", value: row.mockId },
+                                            { label: "Course Code", value: row.courses[0]?.code || "N/A" },
+                                            { label: "Progress", value: row.avgProgress != null ? `${row.avgProgress}%` : "N/A" },
+                                            { label: "Mode", value: row.mode, render: modeBadge },
+                                        ]}
+                                        onView={() => handleRowClick(row.raw)}
+                                        primaryLabel="View Student"
+                                        menuItems={buildMenuItems(row)}
+                                        selected={selected}
+                                        onSelect={onSelect}
+                                    >
+                                        <p
+                                            className="border-t border-slate-100 pt-2.5 text-[11px] text-slate-500"
+                                            title={lastLoginTitle(row.lastLoginAt)}
+                                        >
+                                            Last login:{" "}
+                                            <span className={row.lastLoginAt ? "font-medium text-slate-700" : "font-medium text-slate-400"}>
+                                                {formatLastLogin(row.lastLoginAt)}
+                                            </span>
+                                        </p>
+                                    </PersonCard>
+                                )}
+                            />
+                        ) : (
+                            <DataTable
+                                {...sharedListProps}
+                                columns={tableColumns}
+                                onRowClick={(row) => handleRowClick(row.raw)}
+                            />
+                        )}
+                    </div>
+                </>
             )}
         </>
     );

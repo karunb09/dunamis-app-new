@@ -13,16 +13,18 @@ import ActionProgressBar from "../../../../components/ActionProgressBar";
 import SavingOverlay from "../../../../components/SavingOverlay";
 import SlideOver from "../../../../components/SlideOver";
 import PageTabBar from "../../../../components/PageTabBar";
+import PhoneList from "../../../../components/PhoneList";
+import PersonAvatar from "../../../../components/cards/PersonAvatar";
+import PhoneRow from "../../../../components/cards/PhoneRow";
 import usePersistedState from "../../../../hooks/usePersistedState";
 import { sessionStateKey } from "../../../../utils/authSession";
+import { formatShortDate } from "../../../../utils/shortDate";
 
 const STATUS_BADGE = {
   pending: "bg-amber-50 text-amber-700 ring-1 ring-amber-200",
   approved: "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200",
   rejected: "bg-rose-50 text-rose-700 ring-1 ring-rose-200",
 };
-
-const FILTER_TABS = ["pending", "approved", "rejected", "all"];
 
 const DAY_LABELS = {
   monday: "Mon",
@@ -54,6 +56,9 @@ const personName = (name) =>
 
 const instructorName = (request) =>
   personName(request.teacherId?.userId?.name) || "Instructor";
+
+const requestedSchedule = (request) =>
+  request.changeType === "remove" ? "Remove this class" : describeSchedule(request.requested);
 
 const ScheduleChangeRequests = () => {
   const dispatch = useDispatch();
@@ -91,6 +96,12 @@ const ScheduleChangeRequests = () => {
   }, [items, filterTab, searchTerm]);
 
   const pendingCount = items.filter((request) => request.status === "pending").length;
+  const statusTabs = [
+    { id: "pending", label: `Pending (${pendingCount})` },
+    { id: "approved", label: "Approved" },
+    { id: "rejected", label: "Rejected" },
+    { id: "all", label: "All" },
+  ];
 
   const review = async (request, status) => {
     const isApprove = status === "approved";
@@ -126,7 +137,7 @@ const ScheduleChangeRequests = () => {
 
       if (result.meta.requestStatus === "fulfilled") {
         toast.success(isApprove ? "Change approved" : "Change rejected", { id: toastId });
-        setSlideOver((prev) => ({ ...prev, open: false }));
+        closeRequest();
         refresh();
         return;
       }
@@ -142,6 +153,16 @@ const ScheduleChangeRequests = () => {
     : null;
 
   const approving = actioning?.status === "approved";
+  const openRequest = (request) => setSlideOver({ open: true, request });
+  const closeRequest = () => setSlideOver((prev) => ({ ...prev, open: false }));
+
+  const buildMenuItems = (request) =>
+    request.status === "pending"
+      ? [
+          { label: "Approve", icon: <FiCheck size={15} />, disabled: reviewLoading, onClick: () => review(request, "approved") },
+          { label: "Reject", icon: <FiX size={15} />, danger: true, disabled: reviewLoading, onClick: () => review(request, "rejected") },
+        ]
+      : [];
 
   return (
     <div>
@@ -161,31 +182,23 @@ const ScheduleChangeRequests = () => {
             : "Rejecting the request and notifying the instructor."
         }
       />
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <p className="text-sm text-slate-500">
-            {pendingCount
-              ? `${pendingCount} change(s) waiting on you`
-              : "No changes waiting for approval"}
-          </p>
+      <div className="mb-3 flex items-center gap-2 sm:mb-5 sm:gap-3">
+        <div className="relative min-w-0 flex-1 sm:max-w-xs">
+          <FiSearch className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Search instructor or course"
+            aria-label="Search instructor or course"
+            className="h-11 w-full rounded-2xl border border-slate-200 bg-white pl-10 pr-4 text-base transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100 sm:text-sm"
+          />
         </div>
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="relative">
-            <FiSearch className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(event) => setSearchTerm(event.target.value)}
-              placeholder="Search instructor or course"
-              className="rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm focus:border-orange-400 focus:ring-2 focus:ring-orange-100"
-            />
-          </div>
-          <RefreshButton onRefresh={refresh} busy={listLoading} />
-        </div>
+        <RefreshButton onRefresh={refresh} busy={listLoading} />
       </div>
 
-      <div className="mb-5">
-        <PageTabBar tabs={FILTER_TABS} activeTab={filterTab} onChange={setFilterTab} />
+      <div className="mb-4 sm:mb-5">
+        <PageTabBar tabs={statusTabs} activeTab={filterTab} onChange={setFilterTab} stretch />
       </div>
 
       {visible.length === 0 ? (
@@ -197,127 +210,160 @@ const ScheduleChangeRequests = () => {
           </p>
         </div>
       ) : (
-        <div className="grid grid-cols-cards gap-4">
-          {visible.map((request, index) => (
-            <article
-              key={request._id}
-              style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}
-              className="motion-safe:animate-fade-in-up rounded-[30px] border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-base font-semibold text-slate-900">
-                    {instructorName(request)}
-                  </p>
-                  <p className="mt-0.5 text-sm text-slate-500">
-                    {request.courseId?.name || "Course"}
-                  </p>
-                </div>
-                <span
-                  className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${STATUS_BADGE[request.status]}`}
-                >
+        <>
+          <PhoneList
+            key={JSON.stringify([filterTab, searchTerm])}
+            label="Schedule changes"
+            items={visible}
+            renderRow={(request) => (
+              <PhoneRow
+                key={request._id}
+                onClick={() => openRequest(request)}
+                title={instructorName(request)}
+                subtitle={request.courseId?.name || "Course"}
+                menuItems={buildMenuItems(request)}
+                media={<PersonAvatar name={instructorName(request)} className="h-14 w-14 rounded-2xl text-base" />}
+              >
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium capitalize ${STATUS_BADGE[request.status]}`}>
                   {request.status}
                 </span>
-              </div>
+                <span className="ml-auto whitespace-nowrap">{formatShortDate(request.createdAt)}</span>
+                <span className="w-full font-medium text-slate-700">
+                  {request.changeType !== "remove" && "Move to "}
+                  {requestedSchedule(request)}
+                </span>
+              </PhoneRow>
+            )}
+          />
 
-              <dl className="mt-4 space-y-2 text-sm">
-                <div>
-                  <dt className="text-xs uppercase tracking-wide text-slate-400">Now</dt>
-                  <dd className="text-slate-700">{describeSchedule(request.current)}</dd>
+          <div className="hidden grid-cols-cards gap-4 sm:grid">
+            {visible.map((request, index) => (
+              <article
+                key={request._id}
+                style={{ animationDelay: `${Math.min(index, 12) * 40}ms` }}
+                className="motion-safe:animate-fade-in-up rounded-[30px] border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:shadow-md"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <p className="text-base font-semibold text-slate-900">
+                      {instructorName(request)}
+                    </p>
+                    <p className="mt-0.5 text-sm text-slate-500">
+                      {request.courseId?.name || "Course"}
+                    </p>
+                  </div>
+                  <span
+                    className={`rounded-full px-2.5 py-1 text-xs font-semibold capitalize ${STATUS_BADGE[request.status]}`}
+                  >
+                    {request.status}
+                  </span>
                 </div>
-                <div>
-                  <dt className="text-xs uppercase tracking-wide text-slate-400">
-                    {request.changeType === "remove" ? "Requested" : "Moves to"}
-                  </dt>
-                  <dd className="font-medium text-slate-900">
-                    {request.changeType === "remove"
-                      ? "Remove this class"
-                      : describeSchedule(request.requested)}
-                  </dd>
+
+                <dl className="mt-4 space-y-2 text-sm">
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-slate-400">Now</dt>
+                    <dd className="text-slate-700">{describeSchedule(request.current)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-xs uppercase tracking-wide text-slate-400">
+                      {request.changeType === "remove" ? "Requested" : "Moves to"}
+                    </dt>
+                    <dd className="font-medium text-slate-900">
+                      {requestedSchedule(request)}
+                    </dd>
+                  </div>
+                </dl>
+
+                <p className="mt-3 text-xs font-medium text-sky-700">
+                  {request.affectedStudentIds?.length || 0} enrolled learner(s) affected
+                </p>
+
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => openRequest(request)}
+                    className="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                  >
+                    View details
+                  </button>
+                  {request.status === "pending" ? (
+                    <>
+                      <button
+                        type="button"
+                        disabled={reviewLoading}
+                        onClick={() => review(request, "approved")}
+                        className="inline-flex items-center gap-1.5 rounded-2xl bg-[#FF6B35] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#fd5a1f] active:scale-[0.97] disabled:opacity-60"
+                      >
+                        {actioning?.id === String(request._id) &&
+                        actioning?.status === "approved" ? (
+                          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                        ) : (
+                          <FiCheck />
+                        )}
+                        {actioning?.id === String(request._id) &&
+                        actioning?.status === "approved"
+                          ? "Approving…"
+                          : "Approve"}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={reviewLoading}
+                        onClick={() => review(request, "rejected")}
+                        className="inline-flex items-center gap-1.5 rounded-2xl border border-rose-200 px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
+                      >
+                        {actioning?.id === String(request._id) &&
+                        actioning?.status === "rejected" ? (
+                          <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-rose-200 border-t-rose-600" />
+                        ) : (
+                          <FiX />
+                        )}
+                        {actioning?.id === String(request._id) &&
+                        actioning?.status === "rejected"
+                          ? "Rejecting…"
+                          : "Reject"}
+                      </button>
+                    </>
+                  ) : null}
                 </div>
-              </dl>
-
-              <p className="mt-3 text-xs font-medium text-sky-700">
-                {request.affectedStudentIds?.length || 0} enrolled learner(s) affected
-              </p>
-
-              <div className="mt-4 flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => setSlideOver({ open: true, request })}
-                  className="rounded-2xl border border-slate-200 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-                >
-                  View details
-                </button>
-                {request.status === "pending" ? (
-                  <>
-                    <button
-                      type="button"
-                      disabled={reviewLoading}
-                      onClick={() => review(request, "approved")}
-                      className="inline-flex items-center gap-1.5 rounded-2xl bg-[#FF6B35] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#fd5a1f] active:scale-[0.97] disabled:opacity-60"
-                    >
-                      {actioning?.id === String(request._id) &&
-                      actioning?.status === "approved" ? (
-                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                      ) : (
-                        <FiCheck />
-                      )}
-                      {actioning?.id === String(request._id) &&
-                      actioning?.status === "approved"
-                        ? "Approving…"
-                        : "Approve"}
-                    </button>
-                    <button
-                      type="button"
-                      disabled={reviewLoading}
-                      onClick={() => review(request, "rejected")}
-                      className="inline-flex items-center gap-1.5 rounded-2xl border border-rose-200 px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
-                    >
-                      {actioning?.id === String(request._id) &&
-                      actioning?.status === "rejected" ? (
-                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-rose-200 border-t-rose-600" />
-                      ) : (
-                        <FiX />
-                      )}
-                      {actioning?.id === String(request._id) &&
-                      actioning?.status === "rejected"
-                        ? "Rejecting…"
-                        : "Reject"}
-                    </button>
-                  </>
-                ) : null}
-              </div>
-            </article>
-          ))}
-        </div>
+              </article>
+            ))}
+          </div>
+        </>
       )}
 
       <SlideOver
         open={slideOver.open}
-        onClose={() => setSlideOver((prev) => ({ ...prev, open: false }))}
+        onClose={closeRequest}
         footer={
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setSlideOver((prev) => ({ ...prev, open: false }))}
-              className="flex-1 rounded-2xl border border-slate-200 px-4 py-2.5 text-sm font-medium text-slate-700"
-            >
-              Close
-            </button>
+          <div className="flex gap-2.5">
             {liveRequest?.status === "pending" ? (
+              <>
+                <button
+                  type="button"
+                  disabled={reviewLoading}
+                  onClick={() => review(liveRequest, "rejected")}
+                  className="h-11 flex-1 rounded-2xl border border-rose-200 px-4 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
+                >
+                  Reject
+                </button>
+                <button
+                  type="button"
+                  disabled={reviewLoading}
+                  onClick={() => review(liveRequest, "approved")}
+                  className="h-11 flex-1 rounded-2xl bg-[#FF6B35] px-4 text-sm font-semibold text-white transition hover:bg-[#fd5a1f] active:scale-[0.97] disabled:opacity-60"
+                >
+                  Approve
+                </button>
+              </>
+            ) : (
               <button
                 type="button"
-                disabled={reviewLoading}
-                onClick={() => review(liveRequest, "approved")}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#FF6B35] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#fd5a1f] disabled:opacity-60"
+                onClick={closeRequest}
+                className="h-11 flex-1 rounded-2xl border border-slate-200 text-sm font-semibold text-slate-700 transition hover:bg-slate-50"
               >
-                {actioning ? (
-                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                ) : null}
-                {actioning ? "Applying…" : "Approve change →"}
+                Close
               </button>
-            ) : null}
+            )}
           </div>
         }
       >
@@ -358,9 +404,7 @@ const ScheduleChangeRequests = () => {
               <div className="flex justify-between gap-4">
                 <dt className="text-slate-500">Requested</dt>
                 <dd className="text-right font-medium text-slate-900">
-                  {liveRequest.changeType === "remove"
-                    ? "Remove this class"
-                    : describeSchedule(liveRequest.requested)}
+                  {requestedSchedule(liveRequest)}
                 </dd>
               </div>
               <div className="flex justify-between gap-4">

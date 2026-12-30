@@ -17,6 +17,7 @@ const SlideOver = ({ open, onClose, children, footer }) => {
   return (
     <div
       aria-hidden={!open}
+      inert={!open}
       className={`fixed inset-0 z-50 flex justify-end transition-opacity duration-300 ${
         open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
       }`}
@@ -33,7 +34,7 @@ const SlideOver = ({ open, onClose, children, footer }) => {
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 z-10 rounded-full p-2 text-slate-400 transition duration-300 hover:rotate-90 hover:bg-slate-100 hover:text-slate-700"
+          className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-slate-600 transition duration-300 hover:rotate-90 hover:bg-white hover:text-slate-900"
           aria-label="Close"
         >
           <FiX size={18} />

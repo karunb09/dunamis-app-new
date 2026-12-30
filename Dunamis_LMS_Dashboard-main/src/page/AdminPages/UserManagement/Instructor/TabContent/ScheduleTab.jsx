@@ -113,7 +113,7 @@ export default function ScheduleTab({ teacher }) {
 
   if (!slots.length) {
     return (
-      <div className="p-4">
+      <div className="md:p-4">
         <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 p-8 text-center">
           <p className="text-sm font-medium text-slate-700">No schedule set</p>
           <p className="mt-1 text-sm text-slate-400">This instructor has not added any availability slots yet.</p>
@@ -149,7 +149,7 @@ export default function ScheduleTab({ teacher }) {
   const cards = [...groups.values()];
 
   return (
-    <div className="space-y-4 p-4">
+    <div className="space-y-4 md:p-4">
       <ClassLinksPanel
         teacherId={teacher?.id || teacher?._id}
         readOnly={!hasPermission(getStoredUser(), "instructorManagement")}

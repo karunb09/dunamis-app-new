@@ -1,13 +1,13 @@
 // CourseCard.jsx
-import React, { useState, useRef, useEffect } from 'react';
-import { FaUsers, FaRupeeSign, FaMapMarkerAlt } from 'react-icons/fa';
-import { FiMoreHorizontal } from 'react-icons/fi';
+import React from 'react';
+import { FaCloudUploadAlt, FaEdit, FaMapMarkerAlt, FaRegClock, FaRupeeSign, FaTrash, FaUsers } from 'react-icons/fa';
 import { MdMusicNote, MdLanguage } from 'react-icons/md';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import Swal from 'sweetalert2';
 import { useUpdateCourse, useDeleteCourse } from '../hooks/useCourses';
 import { DEFAULT_AVATAR, resolveImageUrl } from '../utils/resolveImageUrl';
+import RowActionsMenu from './RowActionsMenu';
 
 const DEFAULT_COURSE_IMAGE = "https://placehold.co/640x360?text=Course";
 const categoryIcons = {
@@ -20,8 +20,6 @@ const CourseCard = ({ course }) => {
     const updateCourseMutation = useUpdateCourse();
     const deleteCourseMutation = useDeleteCourse();
     const navigate = useNavigate();
-    const [menuOpen, setMenuOpen] = useState(false);
-    const menuRef = useRef();
     const {
         _id,
         image,
@@ -40,16 +38,6 @@ const CourseCard = ({ course }) => {
     const avatars = teacher.map((item) =>
         resolveImageUrl(item?.teacherDetail?.profilePicture || item?.userId?.image, DEFAULT_AVATAR)
     );
-
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (menuRef.current && !menuRef.current.contains(event.target)) {
-                setMenuOpen(false);
-            }
-        };
-        document.addEventListener('mousedown', handleClickOutside);
-        return () => document.removeEventListener('mousedown', handleClickOutside);
-    }, []);
 
     const handleCardClick = () => {
         navigate(`/course/${_id}`);
@@ -111,7 +99,6 @@ const CourseCard = ({ course }) => {
             default:
                 break;
         }
-        setMenuOpen(false);
     };
 
     if (!course) {
@@ -132,6 +119,7 @@ const CourseCard = ({ course }) => {
                 <img
                     src={resolveImageUrl(image, DEFAULT_COURSE_IMAGE)}
                     alt={title}
+                    loading="lazy"
                     className="h-full w-full object-cover transition duration-700 ease-out-expo group-hover:scale-105"
                     draggable={false}
                 />
@@ -165,55 +153,16 @@ const CourseCard = ({ course }) => {
                     </span>
                 </div>
 
-                <div ref={menuRef} className="relative">
-                    <button
-                        type="button"
-                        className="rounded-full p-2 text-gray-500 transition hover:bg-gray-100 hover:text-black"
-                        onClick={(e) => {
-                            e.stopPropagation();
-                            setMenuOpen(!menuOpen);
-                        }}
-                        aria-label="Course options menu"
-                        aria-haspopup="true"
-                        aria-expanded={menuOpen}
-                    >
-                        <FiMoreHorizontal size={20} />
-                    </button>
-                    {menuOpen && (
-                        <div className="absolute right-0 z-30 mt-2 w-48 origin-top-right rounded-2xl border border-gray-200 bg-white p-2 text-sm font-medium shadow-lg motion-safe:animate-pop-in">
-                            <button
-                                type="button"
-                                className="w-full rounded-xl px-3 py-2 text-left text-gray-700 transition hover:bg-gray-100"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleMenuAction('Edit');
-                                }}
-                            >
-                                Edit
-                            </button>
-                            <button
-                                type="button"
-                                className="w-full rounded-xl px-3 py-2 text-left text-gray-700 transition hover:bg-gray-100"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleMenuAction(isPublished ? 'Move to drafts' : 'Publish');
-                                }}
-                            >
-                                {isPublished ? 'Move to drafts' : 'Publish Course'}
-                            </button>
-                            <button
-                                type="button"
-                                className="w-full rounded-xl px-3 py-2 text-left text-red-600 transition hover:bg-red-50"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    handleMenuAction('Delete');
-                                }}
-                            >
-                                Delete
-                            </button>
-                        </div>
-                    )}
-                </div>
+                <RowActionsMenu
+                    title={title}
+                    items={[
+                        { label: 'Edit', icon: <FaEdit />, onClick: () => handleMenuAction('Edit') },
+                        isPublished
+                            ? { label: 'Move to drafts', icon: <FaRegClock />, onClick: () => handleMenuAction('Move to drafts') }
+                            : { label: 'Publish', icon: <FaCloudUploadAlt />, onClick: () => handleMenuAction('Publish') },
+                        { label: 'Delete', icon: <FaTrash />, danger: true, onClick: () => handleMenuAction('Delete') },
+                    ]}
+                />
             </div>
 
             <div className="mb-2">
@@ -234,6 +183,7 @@ const CourseCard = ({ course }) => {
                             src={avatar}
                             className="w-6 h-6 rounded-full border-2 border-white"
                             alt="instructor"
+                            loading="lazy"
                             draggable={false}
                         />
                     ))}

@@ -1,28 +1,34 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { FaPlus } from 'react-icons/fa';
 import Instructor from './Instructor/Instructor';
 import Applications from './Instructor/Applications';
 import ScheduleChangeRequests from './Instructor/ScheduleChangeRequests';
+import PageHeader, { HeaderButton } from '../../../components/PageHeader';
 import PageTabBar from '../../../components/PageTabBar';
 
 const TABS = ['Instructor', 'Applications', 'Schedule Change Requests'];
+const TAB_LABELS = [
+    { id: 'Instructor', label: 'Instructors' },
+    { id: 'Applications', label: 'Applications' },
+    { id: 'Schedule Change Requests', label: 'Schedule changes' },
+];
 const LOCAL_STORAGE_KEY = 'instructorManagementActiveTab';
 
 const InstructorManagementPage = () => {
-    const [activeTab, setActiveTab] = useState('Instructor');
-    // const [searchTerm, setSearchTerm] = useState('');
+    const navigate = useNavigate();
+    // ?tab= links straight to a tab; otherwise the last one used opens.
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [activeTab, setActiveTab] = useState(
+        () =>
+            [searchParams.get('tab'), localStorage.getItem(LOCAL_STORAGE_KEY)].find((tab) => TABS.includes(tab)) ||
+            'Instructor'
+    );
 
-    // Load saved tab from localStorage
-    useEffect(() => {
-        const savedTab = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (savedTab && TABS.includes(savedTab)) {
-            setActiveTab(savedTab);
-        }
-    }, []);
-
-    // Save tab to localStorage whenever it changes
     const handleTabChange = (tab) => {
         setActiveTab(tab);
         localStorage.setItem(LOCAL_STORAGE_KEY, tab);
+        setSearchParams({}, { replace: true });
     };
 
     const renderTabContent = () => {
@@ -39,18 +45,23 @@ const InstructorManagementPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50/40 p-6">
-            <div className="mb-6">
-                <p className="text-xs font-semibold uppercase tracking-widest text-orange-500">
-                    User Management
-                </p>
-                <h1 className="mt-1 text-2xl font-bold text-slate-900">Instructors</h1>
-                <p className="mt-0.5 text-sm text-slate-500">
-                    Manage active instructors and review new applications.
-                </p>
-            </div>
-            <div className="mb-6">
-                <PageTabBar tabs={TABS} activeTab={activeTab} onChange={handleTabChange} />
+        <div className="min-h-screen sm:bg-slate-50/40 sm:p-6">
+            <PageHeader
+                eyebrow="User Management"
+                title="Instructors"
+                description="Manage active instructors and review new applications."
+            >
+                {activeTab === 'Instructor' && (
+                    <HeaderButton
+                        icon={<FaPlus size={12} />}
+                        onClick={() => navigate('/admin/instructor-management/add-instructor')}
+                    >
+                        Add Instructor
+                    </HeaderButton>
+                )}
+            </PageHeader>
+            <div className="mb-4">
+                <PageTabBar tabs={TAB_LABELS} activeTab={activeTab} onChange={handleTabChange} stretch />
             </div>
             {renderTabContent()}
         </div>

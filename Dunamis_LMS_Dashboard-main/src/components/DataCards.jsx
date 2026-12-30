@@ -65,23 +65,24 @@ const DataCards = ({
 
     return (
         <div className="w-full">
-            <div className="mb-4 flex flex-col gap-4 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-[0_8px_24px_-12px_rgba(15,23,42,0.18)] sm:rounded-[28px] sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-3.5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 sm:mb-4 sm:rounded-[28px] sm:border sm:border-slate-200 sm:bg-white sm:px-5 sm:py-3.5 sm:shadow-[0_8px_24px_-12px_rgba(15,23,42,0.18)]">
                 <div>
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="text-sm font-semibold text-slate-900 max-sm:hidden">
                         {data.length}{" "}
                         <span className="font-normal text-slate-500">
                             {data.length === 1 ? "record" : "records"}
                         </span>
                     </p>
                     {data.length > 0 && (
-                        <p className="mt-0.5 text-xs text-slate-400">
-                            Showing {startIndex + 1}–{endIndex} of {data.length}
+                        <p className="text-xs text-slate-500 sm:mt-0.5 sm:text-slate-400">
+                            <span className="max-sm:hidden">Showing </span>
+                            {startIndex + 1}–{endIndex} of {data.length}
                         </p>
                     )}
                 </div>
 
                 {(selectable || showPageSize) && (
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 sm:gap-2">
                         {showPageSize && (
                             <label className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
                                 Show
@@ -122,7 +123,7 @@ const DataCards = ({
                                 type="button"
                                 onClick={() => onCopyDetails(getSelectedRows())}
                                 disabled={selectedRows.length === 0 || bulkCopyLoading}
-                                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-600 max-sm:disabled:hidden transition hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 <FiClipboard size={14} />
                                 {bulkCopyLoading ? "Copying…" : bulkCopyLabel}
@@ -133,7 +134,7 @@ const DataCards = ({
                                 type="button"
                                 onClick={() => onDeleteSelected(selectedRows, getSelectedRows())}
                                 disabled={selectedRows.length === 0 || bulkDeleteLoading}
-                                className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-medium text-rose-600 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-40"
+                                className="inline-flex items-center gap-2 rounded-full border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-medium text-rose-600 max-sm:disabled:hidden transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 <FiTrash size={14} />
                                 {bulkDeleteLoading ? "Deleting…" : bulkDeleteLabel}
@@ -144,7 +145,7 @@ const DataCards = ({
             </div>
 
             {currentData.length > 0 ? (
-                <div className="grid grid-cols-cards gap-4">
+                <div className="grid grid-cols-cards gap-3 sm:gap-4">
                     {currentData.map((row, index) => {
                         const rowId = row._id ?? row.id;
                         // grid-cols-1 (minmax(0,1fr)), not a bare `grid`: an implicit auto

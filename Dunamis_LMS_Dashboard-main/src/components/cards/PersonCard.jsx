@@ -1,9 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
-import { FiMoreVertical } from "react-icons/fi";
+import React from "react";
 import { FaArrowRight } from "react-icons/fa";
-
-const getInitials = (name = "") =>
-    name.split(" ").filter(Boolean).slice(0, 2).map((s) => s[0]?.toUpperCase() || "").join("") || "?";
+import PersonAvatar from "./PersonAvatar";
+import RowActionsMenu from "../RowActionsMenu";
 
 const PersonCard = ({
     avatarSrc,
@@ -19,17 +17,6 @@ const PersonCard = ({
     selected = false,
     onSelect,
 }) => {
-    const [menuOpen, setMenuOpen] = useState(false);
-    const menuRef = useRef(null);
-
-    useEffect(() => {
-        const handleOutside = (e) => {
-            if (menuRef.current && !menuRef.current.contains(e.target)) setMenuOpen(false);
-        };
-        document.addEventListener("mousedown", handleOutside);
-        return () => document.removeEventListener("mousedown", handleOutside);
-    }, []);
-
     const hasFooter = onView || menuItems.length > 0;
 
     return (
@@ -40,7 +27,7 @@ const PersonCard = ({
             } ${onView ? "cursor-pointer" : ""}`}
         >
             {/* Header */}
-            <div className="flex items-start gap-3 p-4 pb-3 sm:p-5 sm:pb-3">
+            <div className="flex items-start gap-3 p-3.5 pb-2.5 sm:p-5 sm:pb-3">
                 {onSelect && (
                     <input
                         type="checkbox"
@@ -64,9 +51,10 @@ const PersonCard = ({
                             }}
                         />
                     ) : (
-                        <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-linear-to-br from-[#FFD9C7] to-[#FFF1EB] text-sm font-bold text-[#FF6B35] transition-transform duration-500 ease-out-expo group-hover/card:scale-105">
-                            {getInitials(name)}
-                        </div>
+                        <PersonAvatar
+                            name={name}
+                            className="h-11 w-11 rounded-2xl text-sm transition-transform duration-500 ease-out-expo group-hover/card:scale-105"
+                        />
                     )}
                 </div>
                 <div className="min-w-0 flex-1">
@@ -93,7 +81,7 @@ const PersonCard = ({
 
             {/* Meta grid */}
             {meta.length > 0 && (
-                <div className="mx-4 grid grid-cols-2 gap-x-4 gap-y-2.5 rounded-2xl bg-slate-50/70 px-4 py-3 sm:mx-5">
+                <div className="mx-3.5 grid grid-cols-2 gap-x-4 gap-y-2 rounded-2xl bg-slate-50/70 px-3.5 py-2.5 sm:mx-5 sm:gap-y-2.5 sm:px-4 sm:py-3">
                     {meta.map((item, i) => (
                         <div key={i} className="min-w-0">
                             <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">
@@ -111,11 +99,11 @@ const PersonCard = ({
             )}
 
             {/* Custom children */}
-            {children && <div className="px-4 pt-3 sm:px-5">{children}</div>}
+            {children && <div className="px-3.5 pt-2.5 sm:px-5 sm:pt-3">{children}</div>}
 
             {/* Footer */}
             {hasFooter && (
-                <div className="mt-auto flex items-center gap-2 p-4 pt-3 sm:p-5 sm:pt-4">
+                <div className="mt-auto flex items-center gap-2 p-3.5 pt-3 sm:p-5 sm:pt-4">
                     {onView && (
                         <button
                             type="button"
@@ -127,43 +115,11 @@ const PersonCard = ({
                         </button>
                     )}
                     {menuItems.length > 0 && (
-                        <div className="relative" ref={menuRef}>
-                            <button
-                                type="button"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    setMenuOpen((o) => !o);
-                                }}
-                                aria-label="More actions"
-                                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-slate-200 bg-white text-slate-600 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 active:scale-95"
-                            >
-                                <FiMoreVertical size={20} />
-                            </button>
-                            {menuOpen && (
-                                <div className="absolute bottom-full mb-1 right-0 z-40 w-52 max-w-[calc(100vw-2rem)] origin-bottom-right overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-lg shadow-slate-200/50 motion-safe:animate-pop-in">
-                                    {menuItems.map((item, i) => (
-                                        <button
-                                            key={i}
-                                            type="button"
-                                            disabled={item.disabled}
-                                            onClick={(e) => {
-                                                e.stopPropagation();
-                                                setMenuOpen(false);
-                                                item.onClick(e);
-                                            }}
-                                            className={`flex w-full items-center gap-2.5 px-4 py-3 text-left text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${
-                                                item.danger
-                                                    ? "text-rose-600 hover:bg-rose-50"
-                                                    : "text-slate-700 hover:bg-slate-50"
-                                            }`}
-                                        >
-                                            {item.icon && <span className="text-sm">{item.icon}</span>}
-                                            {item.label}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                        </div>
+                        <RowActionsMenu
+                            items={menuItems}
+                            title={name}
+                            buttonClassName="h-11 w-11 rounded-2xl border border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900"
+                        />
                     )}
                 </div>
             )}

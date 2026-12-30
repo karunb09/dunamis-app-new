@@ -2,6 +2,8 @@ import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import Select from "react-select";
 import { fetchTeachers } from "../../../redux/Intructor/teacherSlice";
+import Field from "./Field";
+import { selectStyles } from "./formStyles";
 
 const InstructorForm = ({ instructors: propInstructors, setInstructors, selectedMode }) => {
     const dispatch = useDispatch();
@@ -40,15 +42,17 @@ const InstructorForm = ({ instructors: propInstructors, setInstructors, selected
         setInstructors(nextSelections);
     };
 
-    if (loading) return <div>Loading instructors...</div>;
-    if (error) return <div>Error: {error}</div>;
+    if (loading) return <p className="py-8 text-center text-sm text-slate-500">Loading instructors…</p>;
+    if (error) return <p className="py-8 text-center text-sm text-rose-600">Error: {error}</p>;
 
     return (
-        <div className="max-w-5xl mx-auto p-6">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-                Instructors
-            </label>
+        <Field
+            id="course-instructors"
+            label="Instructors"
+            hint={selectedMode ? `Showing instructors who teach ${selectedMode} or in both modes.` : undefined}
+        >
             <Select
+                inputId="course-instructors"
                 isMulti
                 options={formattedOptions}
                 value={selectedInstructors}
@@ -57,10 +61,10 @@ const InstructorForm = ({ instructors: propInstructors, setInstructors, selected
                 backspaceRemovesValue={false}
                 isClearable={false}
                 placeholder="Select instructors"
-                className="react-select-container"
-                classNamePrefix="react-select"
+                className="text-base sm:text-sm"
+                styles={selectStyles}
             />
-        </div>
+        </Field>
     );
 };
 

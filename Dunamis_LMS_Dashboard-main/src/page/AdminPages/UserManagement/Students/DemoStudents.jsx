@@ -1,8 +1,7 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
-import { FaSearch, FaFilter, FaList, FaSortAmountDown, FaTh } from "react-icons/fa";
-import { FiCalendar, FiClipboard, FiCopy, FiExternalLink, FiSlash, FiX } from "react-icons/fi";
+import { FiCalendar, FiClipboard, FiCopy, FiExternalLink, FiSlash } from "react-icons/fi";
 import Swal from "sweetalert2";
 import dayjs from "dayjs";
 import {
@@ -14,79 +13,76 @@ import {
 import RescheduleDemoModal from "../../../../components/RescheduleDemoModal";
 import DataCards from "../../../../components/DataCards";
 import DataTable from "../../../../components/Table";
+import PhoneList from "../../../../components/PhoneList";
+import PersonAvatar from "../../../../components/cards/PersonAvatar";
 import PersonCard from "../../../../components/cards/PersonCard";
+import PhoneRow from "../../../../components/cards/PhoneRow";
 import RowActionsMenu from "../../../../components/RowActionsMenu";
 import ExportMenu from "../../../../components/ExportMenu";
+import ListToolbar, { ToolbarActions } from "../../../../components/filters/ListToolbar";
+import ViewToggle from "../../../../components/filters/ViewToggle";
 import RefreshButton from "../../../../components/RefreshButton";
 import SavingOverlay from "../../../../components/SavingOverlay";
 import usePersistedState from "../../../../hooks/usePersistedState";
 import { exportToExcel } from "../../../../utils/exportToExcel";
 import { sessionStateKey } from "../../../../utils/authSession";
+import DemoBookingPanel from "./DemoBookingPanel";
+import {
+    DEMO_STATUS_CLASSES,
+    DEMO_STATUS_OPTIONS,
+    ENROLLMENT_STATUS_OPTIONS,
+    FOLLOW_UP_OPTIONS,
+    courseOf,
+    demoDate,
+    demoDayKey,
+    demoStart,
+    demoTime,
+    hasFeedback,
+    instructorOf,
+    isUpcoming,
+    isValidLink,
+    learnerOf,
+    modeOf,
+    needsFollowUp,
+} from "./demoBooking";
 
 const SORT_OPTIONS = [
+    { value: "", label: "Newest first" },
     { value: "name-asc", label: "Name A-Z" },
     { value: "name-desc", label: "Name Z-A" },
-    { value: "demoStatus-asc", label: "Demo Status Asc" },
-    { value: "demoStatus-desc", label: "Demo Status Desc" },
+    { value: "demoStatus-asc", label: "Demo status A-Z" },
+    { value: "demoStatus-desc", label: "Demo status Z-A" },
 ];
 
-const DEMO_STATUS_OPTIONS = ["Booked", "Attended", "Missed", "Rescheduled"];
-const ENROLLMENT_STATUS_OPTIONS = ["Not Enrolled", "Enrolled"];
-const FOLLOW_UP_OPTIONS = ["Pending", "Contacted", "Closed"];
+const FILTER_FIELDS = [
+    { key: "demoStatus", label: "Demo status", options: [...DEMO_STATUS_OPTIONS, "Cancelled"] },
+    { key: "enrollmentStatus", label: "Enrollment", options: ENROLLMENT_STATUS_OPTIONS },
+    {
+        key: "followUp",
+        label: "Follow-up",
+        options: FOLLOW_UP_OPTIONS.map((value) => ({ value, label: `Follow-up ${value.toLowerCase()}` })),
+    },
+    { key: "mode", label: "Mode", options: ["online", "offline"] },
+    {
+        key: "feedback",
+        label: "Instructor feedback",
+        options: [
+            { value: "followUpPending", label: "Needs follow-up" },
+            { value: "received", label: "Feedback received" },
+            { value: "awaiting", label: "Awaiting feedback" },
+        ],
+    },
+    { keys: ["bookedFrom", "bookedTo"], label: "Demo date", type: "dates" },
+];
 const PAGE_SIZE_OPTIONS = [12, 24, 48, 96];
 
-const demoStatusClasses = {
-    Booked: "bg-sky-50 text-sky-600",
-    Attended: "bg-emerald-50 text-emerald-600",
-    Missed: "bg-rose-50 text-rose-600",
-    Rescheduled: "bg-amber-50 text-amber-600",
-    Cancelled: "bg-slate-100 text-slate-500",
-};
+const Tag = ({ className, children }) => (
+    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ${className}`}>{children}</span>
+);
+const StatusBadge = ({ status }) => <Tag className={DEMO_STATUS_CLASSES[status] || ""}>{status}</Tag>;
 
-const getBookingStudentMeta = (booking) => {
-    const guest = booking?.lead || {};
-    const studentUser = booking?.studentId?.userId || {};
-    const firstName = guest?.firstName || studentUser?.name?.firstName || "";
-    const lastName = guest?.lastName || studentUser?.name?.lastName || "";
-    const fullName = `${firstName} ${lastName}`.trim();
-    const phone = guest?.phone || (studentUser?.mobileNo != null ? String(studentUser.mobileNo) : "");
-    return {
-        name: fullName || guest?.email || studentUser?.email || "Guest student",
-        email: guest?.email || studentUser?.email || "No Email",
-        phone: phone || "No Phone",
-        image: studentUser?.image || "https://api.dicebear.com/9.x/initials/svg?seed=Guest",
-    };
-};
-
-const getBookingCourse = (booking) =>
-    booking?.courseId ||
-    booking?.slotId?.courseId ||
-    booking?.studentId?.enrolledCourses?.find((c) => c.active !== false)?.courseId ||
-    null;
-
-const getBookingTeacherName = (booking) => {
-    const teacherUser = booking?.teacherId?.userId || {};
-    const firstName = teacherUser?.name?.firstName || "";
-    const lastName = teacherUser?.name?.lastName || "";
-    return `${firstName} ${lastName}`.trim() || teacherUser?.email || "Not assigned";
-};
-
-const getBookingMode = (booking) =>
-    booking?.deliveryMode || getBookingCourse(booking)?.mode || booking?.studentId?.mode || "N/A";
-
-const getBookingSlotLabel = (booking) => {
-    if (!booking?.slotId) return "N/A";
-    const date = booking.slotId?.date ? new Date(booking.slotId.date) : null;
-    const dateLabel = date && !Number.isNaN(date.getTime())
-        ? date.toLocaleDateString("en-IN", { day: "numeric", month: "short" })
-        : "Date TBD";
-    return `${dateLabel} • ${booking.slotId.startTime || "?"} - ${booking.slotId.endTime || "?"}`;
-};
-
-const getBookingDate = (booking) => {
-    const d = booking?.slotId?.date || booking?.createdAt;
-    return d ? new Date(d) : null;
-};
+const EnrolledTag = ({ booking }) =>
+    booking.enrollmentStatus === "Enrolled" ? <Tag className="bg-emerald-600 text-white">Enrolled</Tag> : null;
 
 const BookingSelect = ({ value, options, saving, onChange }) => (
     <select
@@ -128,14 +124,6 @@ const BookingResponseInput = ({ value, saving, onCommit }) => {
     );
 };
 
-const isDemoUpcoming = (booking) => {
-    const date = getBookingDate(booking);
-    if (!date || Number.isNaN(date.getTime())) return false;
-    const startOfToday = new Date();
-    startOfToday.setHours(0, 0, 0, 0);
-    return date >= startOfToday;
-};
-
 const BookingLinkField = ({ booking, saving, onCommit }) => {
     const savedLink = booking?.meetingLink || "";
     const [draft, setDraft] = useState(savedLink);
@@ -152,7 +140,7 @@ const BookingLinkField = ({ booking, saving, onCommit }) => {
             setEditing(!next);
             return;
         }
-        if (next && !/^https:\/\/\S+$/.test(next)) {
+        if (!isValidLink(next)) {
             toast.error("Enter a valid https:// link");
             return;
         }
@@ -182,7 +170,7 @@ const BookingLinkField = ({ booking, saving, onCommit }) => {
                     onClick={(e) => e.stopPropagation()}
                     className="w-full rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 outline-hidden transition-colors placeholder:text-slate-300 focus:border-orange-400 disabled:opacity-50"
                 />
-                {!savedLink && getBookingMode(booking) !== "offline" && isDemoUpcoming(booking) ? (
+                {!savedLink && modeOf(booking) !== "offline" && isUpcoming(booking) ? (
                     <span className="shrink-0 rounded-full bg-amber-50 px-2 py-1 text-[10px] font-semibold text-amber-700 ring-1 ring-amber-100">
                         Not shared
                     </span>
@@ -223,14 +211,14 @@ const BookingLinkField = ({ booking, saving, onCommit }) => {
     );
 };
 
+const slotLabel = (booking) => [demoDate(booking), demoTime(booking)].filter(Boolean).join(" • ");
+
 const DemoStudents = () => {
     const dispatch = useDispatch();
-    const { bookings, listLoading: loading, error } = useSelector((state) => state.demoBookings);
+    const { bookings, listLoading: loading, listStatus, error } = useSelector((state) => state.demoBookings);
 
     const [searchTerm, setSearchTerm] = usePersistedState(sessionStateKey("demoStudentsSearch"), "");
-    const [sortOpen, setSortOpen] = useState(false);
     const [sortOption, setSortOption] = usePersistedState(sessionStateKey("demoStudentsSort"), "");
-    const [filterOpen, setFilterOpen] = useState(false);
     const [filters, setFilters] = usePersistedState(sessionStateKey("demoStudentsFilters"), { demoStatus: "", enrollmentStatus: "", followUp: "", mode: "", feedback: "", bookedFrom: "", bookedTo: "" });
     const [view, setView] = usePersistedState("demoStudentsView", "cards");
     const [pageSize, setPageSize] = usePersistedState("demoStudentsPageSize", 12);
@@ -238,19 +226,17 @@ const DemoStudents = () => {
     const [exporting, setExporting] = useState(false);
     const [savingId, setSavingId] = useState(null);
     const [rescheduling, setRescheduling] = useState(null);
-    const dropdownRef = useRef(null);
+    // `visit` remounts the panel on every opening, so it never starts with old edits.
+    const [panel, setPanel] = useState({ open: false, booking: null, visit: 0 });
 
     useEffect(() => {
         dispatch(getAllBookings());
     }, [dispatch]);
 
-    useEffect(() => {
-        const handleClickOutside = (e) => {
-            if (dropdownRef.current && !dropdownRef.current.contains(e.target)) setSortOpen(false);
-        };
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
+    const reload = () => {
+        dispatch(invalidateBookings());
+        dispatch(getAllBookings());
+    };
 
     const updateStudent = async (id, key, value) => {
         setSavingId(id);
@@ -272,9 +258,9 @@ const DemoStudents = () => {
 
     if (searchTerm) {
         filteredStudents = filteredStudents.filter((row) => {
-            const student = getBookingStudentMeta(row);
-            const course = getBookingCourse(row);
-            const haystack = [student.name, student.email, student.phone, course?.name, course?.code, getBookingTeacherName(row)]
+            const student = learnerOf(row);
+            const course = courseOf(row);
+            const haystack = [student.name, student.email, student.phone, course?.name, course?.code, instructorOf(row)]
                 .filter(Boolean).join(" ").toLowerCase();
             return haystack.includes(searchTerm.toLowerCase());
         });
@@ -283,36 +269,18 @@ const DemoStudents = () => {
     if (filters.demoStatus) filteredStudents = filteredStudents.filter((s) => s.demoStatus === filters.demoStatus);
     if (filters.enrollmentStatus) filteredStudents = filteredStudents.filter((s) => s.enrollmentStatus === filters.enrollmentStatus);
     if (filters.followUp) filteredStudents = filteredStudents.filter((s) => s.followUp === filters.followUp);
-    if (filters.mode) filteredStudents = filteredStudents.filter((s) => getBookingMode(s) === filters.mode);
-    if (filters.feedback === "received") {
-        filteredStudents = filteredStudents.filter((s) => Boolean((s.teacherFeedback || "").trim()));
-    } else if (filters.feedback === "awaiting") {
-        filteredStudents = filteredStudents.filter((s) => !(s.teacherFeedback || "").trim());
-    } else if (filters.feedback === "followUpPending") {
-        filteredStudents = filteredStudents.filter(
-            (s) => Boolean((s.teacherFeedback || "").trim()) && s.followUp !== "Closed"
-        );
-    }
-    if (filters.bookedFrom) {
-        const from = new Date(filters.bookedFrom);
-        filteredStudents = filteredStudents.filter((s) => {
-            const d = getBookingDate(s);
-            return d && d >= from;
-        });
-    }
-    if (filters.bookedTo) {
-        const to = new Date(`${filters.bookedTo}T23:59:59`);
-        filteredStudents = filteredStudents.filter((s) => {
-            const d = getBookingDate(s);
-            return d && d <= to;
-        });
-    }
+    if (filters.mode) filteredStudents = filteredStudents.filter((s) => modeOf(s) === filters.mode);
+    if (filters.feedback === "received") filteredStudents = filteredStudents.filter(hasFeedback);
+    if (filters.feedback === "awaiting") filteredStudents = filteredStudents.filter((s) => !hasFeedback(s));
+    if (filters.feedback === "followUpPending") filteredStudents = filteredStudents.filter(needsFollowUp);
+    if (filters.bookedFrom) filteredStudents = filteredStudents.filter((s) => demoDayKey(s) >= filters.bookedFrom);
+    if (filters.bookedTo) filteredStudents = filteredStudents.filter((s) => demoDayKey(s) && demoDayKey(s) <= filters.bookedTo);
 
     if (sortOption) {
         filteredStudents = [...filteredStudents];
         switch (sortOption) {
-            case "name-asc": filteredStudents.sort((a, b) => getBookingStudentMeta(a).name.localeCompare(getBookingStudentMeta(b).name)); break;
-            case "name-desc": filteredStudents.sort((a, b) => getBookingStudentMeta(b).name.localeCompare(getBookingStudentMeta(a).name)); break;
+            case "name-asc": filteredStudents.sort((a, b) => learnerOf(a).name.localeCompare(learnerOf(b).name)); break;
+            case "name-desc": filteredStudents.sort((a, b) => learnerOf(b).name.localeCompare(learnerOf(a).name)); break;
             case "demoStatus-asc": filteredStudents.sort((a, b) => (a.demoStatus || "").localeCompare(b.demoStatus || "")); break;
             case "demoStatus-desc": filteredStudents.sort((a, b) => (b.demoStatus || "").localeCompare(a.demoStatus || "")); break;
         }
@@ -321,22 +289,22 @@ const DemoStudents = () => {
     const handleCopyDetails = (selectedRows) => {
         if (!selectedRows.length) return toast.error("No booking data to copy!");
         const details = selectedRows.map((s) => {
-            const student = getBookingStudentMeta(s);
-            const course = getBookingCourse(s);
+            const student = learnerOf(s);
+            const course = courseOf(s);
             return `Student ID: ${s.mockId || "N/A"}
 Name: ${student.name}
-Email: ${student.email}
-Phone: ${student.phone}
+Email: ${student.email || "N/A"}
+Phone: ${student.phone || "N/A"}
 Course: ${course?.name || "N/A"}
-Assigned Instructor: ${getBookingTeacherName(s)}
+Assigned Instructor: ${instructorOf(s)}
 Applied On: ${s.createdAt ? dayjs(s.createdAt).format("DD MMM YYYY") : "N/A"}
-Mode: ${getBookingMode(s)}
+Mode: ${modeOf(s) || "N/A"}
 Demo Status: ${s.demoStatus || "N/A"}
 Enrollment Status: ${s.enrollmentStatus || "N/A"}
 Instructor Feedback: ${s.teacherFeedback || "Awaiting feedback"}
 Follow Up: ${s.followUp || "N/A"}
 Response: ${s.response || "N/A"}
-Slot: ${getBookingSlotLabel(s)}
+Slot: ${slotLabel(s)}
 Class Link: ${s.meetingLink || "Not shared"}`.trim();
         }).join("\n\n---\n\n");
         navigator.clipboard.writeText(details)
@@ -345,15 +313,15 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
     };
 
     const EXPORT_COLUMNS = [
-        { header: "Name", value: (r) => getBookingStudentMeta(r).name, width: 24 },
-        { header: "Email", value: (r) => getBookingStudentMeta(r).email, width: 30 },
-        { header: "Phone", value: (r) => getBookingStudentMeta(r).phone, width: 16 },
-        { header: "Course", value: (r) => getBookingCourse(r)?.name || "", width: 24 },
-        { header: "Instructor", value: (r) => getBookingTeacherName(r), width: 20 },
+        { header: "Name", value: (r) => learnerOf(r).name, width: 24 },
+        { header: "Email", value: (r) => learnerOf(r).email, width: 30 },
+        { header: "Phone", value: (r) => learnerOf(r).phone, width: 16 },
+        { header: "Course", value: (r) => courseOf(r)?.name || "", width: 24 },
+        { header: "Instructor", value: (r) => instructorOf(r), width: 20 },
         { header: "Applied On", value: (r) => (r.createdAt ? dayjs(r.createdAt).format("DD MMM YYYY") : ""), width: 14 },
-        { header: "Slot Date", value: (r) => (r.slotId?.date ? dayjs(r.slotId.date).format("DD MMM YYYY") : ""), width: 14 },
+        { header: "Slot Date", value: (r) => (r.slotId?.date ? demoDate(r, { day: "2-digit", year: "numeric" }) : ""), width: 14 },
         { header: "Slot Time", value: (r) => (r.slotId ? `${r.slotId.startTime || "?"} - ${r.slotId.endTime || "?"}` : ""), width: 16 },
-        { header: "Mode", value: (r) => getBookingMode(r) },
+        { header: "Mode", value: (r) => modeOf(r) },
         { header: "Demo Status", value: (r) => r.demoStatus || "" },
         { header: "Enrollment Status", value: (r) => r.enrollmentStatus || "", width: 16 },
         { header: "Instructor Feedback", value: (r) => r.teacherFeedback || "", width: 40 },
@@ -383,6 +351,7 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
     const handleCancelDemo = async (row) => {
         const { isConfirmed, value } = await Swal.fire({
             title: "Cancel this demo?",
+            width: "min(440px, 92vw)",
             input: "textarea",
             inputLabel: "Reason (recorded on the booking)",
             inputPlaceholder: "Why is this demo being cancelled?",
@@ -398,8 +367,7 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
                 cancelBooking({ id: row._id, reason: (value || "").trim() || undefined })
             ).unwrap();
             toast.success(result.message || "Demo cancelled");
-            dispatch(invalidateBookings());
-            dispatch(getAllBookings());
+            reload();
         } catch (err) {
             toast.error(err?.message || "Could not cancel this demo");
         }
@@ -432,7 +400,7 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
             header: "Learner",
             minWidth: "200px",
             render: (_, row) => {
-                const student = getBookingStudentMeta(row);
+                const student = learnerOf(row);
                 return (
                     <div className="min-w-0">
                         <p className="truncate text-sm font-semibold text-slate-900">{student.name}</p>
@@ -446,19 +414,19 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
             header: "Phone",
             minWidth: "120px",
             nowrap: true,
-            render: (_, row) => getBookingStudentMeta(row).phone,
+            render: (_, row) => learnerOf(row).phone || "—",
         },
         {
             key: "course",
             header: "Course",
             minWidth: "150px",
-            render: (_, row) => getBookingCourse(row)?.name || "—",
+            render: (_, row) => courseOf(row)?.name || "—",
         },
         {
             key: "instructor",
             header: "Instructor",
             minWidth: "150px",
-            render: (_, row) => getBookingTeacherName(row),
+            render: (_, row) => instructorOf(row),
         },
         {
             key: "appliedOn",
@@ -472,20 +440,20 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
             header: "Slot",
             minWidth: "160px",
             nowrap: true,
-            render: (_, row) => getBookingSlotLabel(row),
+            render: (_, row) => slotLabel(row),
         },
         {
             key: "mode",
             header: "Mode",
             minWidth: "90px",
             nowrap: true,
-            render: (_, row) => <span className="capitalize">{getBookingMode(row)}</span>,
+            render: (_, row) => <span className="capitalize">{modeOf(row)}</span>,
         },
         {
             key: "demoStatus",
             header: "Demo Status",
             minWidth: "130px",
-            render: (_, row) => (
+            render: (_, row) => row.demoStatus === "Cancelled" ? <StatusBadge status="Cancelled" /> : (
                 <BookingSelect
                     value={row.demoStatus}
                     options={DEMO_STATUS_OPTIONS}
@@ -559,12 +527,15 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
             key: "actions",
             header: "",
             minWidth: "70px",
-            render: (_, row) => <RowActionsMenu items={buildMenuItems(row)} />,
+            render: (_, row) => <RowActionsMenu items={buildMenuItems(row)} title={learnerOf(row).name} />,
         },
     ];
 
-    const activeFilterCount = Object.values(filters).filter(Boolean).length;
     const selectedRows = filteredStudents.filter((r) => selectedIds.includes(r._id));
+
+    const openBooking = (booking) => setPanel((prev) => ({ open: true, booking, visit: prev.visit + 1 }));
+    const closePanel = () => setPanel((prev) => ({ ...prev, open: false }));
+    const panelBooking = bookings.find((b) => b._id === panel.booking?._id) || panel.booking;
 
     const sharedListProps = {
         data: filteredStudents,
@@ -572,108 +543,36 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
         itemsPerPageOptions: PAGE_SIZE_OPTIONS,
         onItemsPerPageChange: setPageSize,
         onSelectionChange: setSelectedIds,
-        emptyMessage: "No demo requests found.",
+        emptyMessage: "No demos found.",
         onCopyDetails: handleCopyDetails,
     };
 
     return (
         <div>
-            {loading && <p className="mb-4 text-sm text-slate-500">Loading demo bookings…</p>}
-            {error && <p className="mb-4 text-sm text-rose-500">Error: {typeof error === "string" ? error : error?.message}</p>}
             <SavingOverlay show={Boolean(savingId)} />
 
-            <div className="mb-4 rounded-2xl border border-sky-100 bg-sky-50 px-4 py-3 text-sm text-sky-800">
-                Demo bookings are automatically assigned to the instructor whose slot the learner selected.
-            </div>
-
-            {/* Toolbar */}
-            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <div className="relative w-full sm:w-auto sm:max-w-xs sm:grow sm:basis-56">
-                    <FaSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={13} />
-                    <input
-                        type="text"
-                        placeholder="Search by learner, email, course, or instructor…"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full rounded-2xl border border-slate-200 bg-white py-2.5 pl-10 pr-4 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                    />
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex items-center rounded-2xl border border-slate-200 bg-white p-1">
-                        <button
-                            type="button"
-                            onClick={() => setView("cards")}
-                            aria-label="Card view"
-                            className={`rounded-xl px-3 py-1.5 transition-colors ${
-                                view === "cards" ? "bg-orange-50 text-orange-600" : "text-slate-400 hover:text-slate-600"
-                            }`}
-                        >
-                            <FaTh size={13} />
-                        </button>
-                        <button
-                            type="button"
-                            onClick={() => setView("list")}
-                            aria-label="List view"
-                            className={`rounded-xl px-3 py-1.5 transition-colors ${
-                                view === "list" ? "bg-orange-50 text-orange-600" : "text-slate-400 hover:text-slate-600"
-                            }`}
-                        >
-                            <FaList size={13} />
-                        </button>
-                    </div>
-                    <div className="relative" ref={dropdownRef}>
-                        <button
-                            type="button"
-                            onClick={() => setSortOpen(!sortOpen)}
-                            className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-medium transition ${
-                                sortOption
-                                    ? "border-orange-200 bg-orange-50 text-orange-600"
-                                    : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                            }`}
-                        >
-                            <FaSortAmountDown size={13} /> Sort
-                        </button>
-                        {sortOpen && (
-                            <div className="absolute right-0 z-40 mt-2 w-48 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-lg shadow-slate-200/50">
-                                {SORT_OPTIONS.map(({ value, label }) => (
-                                    <button
-                                        key={value}
-                                        type="button"
-                                        onClick={() => { setSortOption(value); setSortOpen(false); }}
-                                        className={`flex w-full items-center px-4 py-2.5 text-left text-sm transition-colors hover:bg-slate-50 ${
-                                            sortOption === value ? "bg-orange-50 font-semibold text-orange-600" : "text-slate-700"
-                                        }`}
-                                    >
-                                        {label}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-                    <button
-                        type="button"
-                        onClick={() => setFilterOpen(true)}
-                        className={`inline-flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-sm font-medium transition ${
-                            activeFilterCount
-                                ? "border-orange-200 bg-orange-50 text-orange-600"
-                                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                        }`}
-                    >
-                        <FaFilter size={13} />
-                        Filter
-                        {activeFilterCount > 0 && (
-                            <span className="rounded-full bg-[#FF6B35] px-2 py-0.5 text-xs font-semibold text-white">
-                                {activeFilterCount}
-                            </span>
-                        )}
-                    </button>
-                    <RefreshButton
-                        onRefresh={() => {
-                            dispatch(invalidateBookings());
-                            dispatch(getAllBookings());
-                        }}
-                        busy={loading}
-                    />
+            <ListToolbar
+                nouns={["demo", "demos"]}
+                count={filteredStudents.length}
+                search={searchTerm}
+                onSearchChange={setSearchTerm}
+                sortOptions={SORT_OPTIONS}
+                sort={sortOption}
+                onSortChange={setSortOption}
+                fields={FILTER_FIELDS}
+                filters={filters}
+                onFiltersChange={(changed) => setFilters((prev) => ({ ...prev, ...changed }))}
+            >
+                <ToolbarActions
+                    title="Demo students"
+                    count={filteredStudents.length}
+                    onRefresh={reload}
+                    refreshing={loading}
+                    onExport={() => runExport(filteredStudents)}
+                    exporting={exporting}
+                >
+                    <ViewToggle view={view} onChange={setView} />
+                    <RefreshButton onRefresh={reload} busy={loading} />
                     <ExportMenu
                         onExportAll={() => runExport(filteredStudents)}
                         onExportSelected={() => runExport(selectedRows)}
@@ -681,205 +580,96 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
                         selectedCount={selectedRows.length}
                         exporting={exporting}
                     />
-                </div>
-            </div>
+                </ToolbarActions>
+            </ListToolbar>
 
-            {/* Filter modal */}
-            {filterOpen && (
-                <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 backdrop-blur-xs sm:items-center sm:p-4 motion-safe:animate-fade-in">
-                    <div className="relative max-h-[85vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:max-w-sm sm:rounded-3xl motion-safe:animate-modal-in">
-                        <button
-                            type="button"
-                            onClick={() => setFilterOpen(false)}
-                            className="absolute right-4 top-4 rounded-full p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-                        >
-                            <FiX size={18} />
-                        </button>
-                        <p className="text-xs font-semibold uppercase tracking-widest text-orange-500">Filter</p>
-                        <h2 className="mt-1 text-lg font-bold text-slate-900">Filter Demo Requests</h2>
-
-                        <div className="mt-5 space-y-4">
-                            {[
-                                { label: "Demo Status", key: "demoStatus", options: DEMO_STATUS_OPTIONS },
-                                { label: "Enrollment Status", key: "enrollmentStatus", options: ENROLLMENT_STATUS_OPTIONS },
-                                { label: "Follow Up Status", key: "followUp", options: FOLLOW_UP_OPTIONS },
-                            ].map(({ label, key, options }) => (
-                                <div key={key}>
-                                    <label className="mb-1.5 block text-sm font-medium text-slate-700">{label}</label>
-                                    <select
-                                        value={filters[key] || ""}
-                                        onChange={(e) => setFilters((f) => ({ ...f, [key]: e.target.value }))}
-                                        className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                                    >
-                                        <option value="">All</option>
-                                        {options.map((o) => <option key={o} value={o}>{o}</option>)}
-                                    </select>
-                                </div>
-                            ))}
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Mode</label>
-                                <select
-                                    value={filters.mode}
-                                    onChange={(e) => setFilters((f) => ({ ...f, mode: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
+            {loading && !bookings.length ? (
+                <p className="py-10 text-center text-sm text-slate-500">Loading demos…</p>
+            ) : listStatus === "failed" && !bookings.length ? (
+                <p className="py-10 text-center text-sm text-rose-600">
+                    {(typeof error === "string" ? error : error?.message) || "Could not load demos."}
+                </p>
+            ) : (
+                <>
+                    {/* Phones always get this list; the cards/table choice applies from sm up. */}
+                    <PhoneList
+                        key={JSON.stringify([searchTerm, sortOption, filters])}
+                        label="Demos"
+                        items={filteredStudents}
+                        emptyMessage="No demos found."
+                        renderRow={(row) => {
+                            const learner = learnerOf(row);
+                            return (
+                                <PhoneRow
+                                    key={row._id}
+                                    onClick={() => openBooking(row)}
+                                    title={learner.name}
+                                    subtitle={courseOf(row)?.name || "No course"}
+                                    menuItems={buildMenuItems(row)}
+                                    media={<PersonAvatar src={learner.image} name={learner.name} className="h-14 w-14 rounded-2xl text-base" />}
                                 >
-                                    <option value="">All</option>
-                                    <option value="online">Online</option>
-                                    <option value="offline">Offline</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Instructor Feedback</label>
-                                <select
-                                    value={filters.feedback}
-                                    onChange={(e) => setFilters((f) => ({ ...f, feedback: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                                >
-                                    <option value="">All</option>
-                                    <option value="followUpPending">Feedback received, follow-up pending</option>
-                                    <option value="received">Feedback received</option>
-                                    <option value="awaiting">Awaiting feedback</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Booked From</label>
-                                <input
-                                    type="date"
-                                    value={filters.bookedFrom}
-                                    onChange={(e) => setFilters((f) => ({ ...f, bookedFrom: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                                />
-                            </div>
-                            <div>
-                                <label className="mb-1.5 block text-sm font-medium text-slate-700">Booked To</label>
-                                <input
-                                    type="date"
-                                    value={filters.bookedTo}
-                                    onChange={(e) => setFilters((f) => ({ ...f, bookedTo: e.target.value }))}
-                                    className="w-full rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-sm transition focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100"
-                                />
-                            </div>
-                        </div>
+                                    <StatusBadge status={row.demoStatus} />
+                                    <EnrolledTag booking={row} />
+                                    {needsFollowUp(row) && <Tag className="bg-orange-100 text-orange-700">Follow up</Tag>}
+                                    <span className="ml-auto whitespace-nowrap">{isUpcoming(row) ? demoStart(row) : demoDate(row)}</span>
+                                </PhoneRow>
+                            );
+                        }}
+                    />
 
-                        <div className="mt-6 flex gap-3">
-                            <button
-                                type="button"
-                                onClick={() => setFilters({ demoStatus: "", enrollmentStatus: "", followUp: "", mode: "", feedback: "", bookedFrom: "", bookedTo: "" })}
-                                className="flex-1 rounded-2xl border border-slate-200 py-2.5 text-sm font-medium text-slate-600 transition hover:bg-slate-50"
-                            >
-                                Clear
-                            </button>
-                            <button
-                                type="button"
-                                onClick={() => setFilterOpen(false)}
-                                className="flex-1 rounded-2xl bg-[#FF6B35] py-2.5 text-sm font-semibold text-white transition hover:bg-[#fd5a1f]"
-                            >
-                                Apply
-                            </button>
-                        </div>
+                    <div className="hidden sm:block">
+                        {view === "cards" ? (
+                            <DataCards
+                                {...sharedListProps}
+                                renderCard={(row, { selected, onSelect }) => {
+                                    const learner = learnerOf(row);
+                                    return (
+                                        <PersonCard
+                                            avatarSrc={learner.image}
+                                            name={learner.name}
+                                            subtitle={learner.email}
+                                            statusBadge={{ label: row.demoStatus, className: DEMO_STATUS_CLASSES[row.demoStatus] }}
+                                            meta={[
+                                                { label: "Course", value: courseOf(row)?.name || "—" },
+                                                { label: "Instructor", value: instructorOf(row) },
+                                                { label: "Demo", value: demoStart(row) },
+                                                { label: "Applied On", value: row.createdAt ? dayjs(row.createdAt).format("D MMM YYYY") : "—" },
+                                            ]}
+                                            onView={() => openBooking(row)}
+                                            primaryLabel="Open Demo"
+                                            menuItems={buildMenuItems(row)}
+                                            selected={selected}
+                                            onSelect={onSelect}
+                                        >
+                                            <div className="flex flex-wrap gap-1.5">
+                                                <Tag className={needsFollowUp(row) ? "bg-orange-100 text-orange-700" : "bg-slate-100 text-slate-600"}>
+                                                    Follow-up: {row.followUp || "Pending"}
+                                                </Tag>
+                                                <EnrolledTag booking={row} />
+                                            </div>
+                                            <p className={`mt-2 line-clamp-2 text-xs ${hasFeedback(row) ? "text-slate-600" : "text-slate-400"}`}>
+                                                {hasFeedback(row) ? row.teacherFeedback : "No instructor feedback yet"}
+                                            </p>
+                                        </PersonCard>
+                                    );
+                                }}
+                            />
+                        ) : (
+                            <DataTable {...sharedListProps} columns={tableColumns} />
+                        )}
                     </div>
-                </div>
+                </>
             )}
 
-            {view === "cards" ? (
-                <DataCards
-                    {...sharedListProps}
-                    renderCard={(row, { selected, onSelect }) => {
-                        const student = getBookingStudentMeta(row);
-                        const course = getBookingCourse(row);
-                        const demoStatusBadge = demoStatusClasses[row.demoStatus];
-
-                        return (
-                            <PersonCard
-                                avatarSrc={student.image || undefined}
-                                name={student.name}
-                                subtitle={student.email}
-                                statusBadge={
-                                    row.demoStatus
-                                        ? { label: row.demoStatus, className: demoStatusBadge || "bg-slate-100 text-slate-600" }
-                                        : undefined
-                                }
-                                meta={[
-                                    {
-                                        label: "Applied On",
-                                        value: row.createdAt ? dayjs(row.createdAt).format("DD MMM YYYY") : "N/A",
-                                    },
-                                    { label: "Course", value: course?.name || "N/A" },
-                                    { label: "Instructor", value: getBookingTeacherName(row) },
-                                    { label: "Slot", value: getBookingSlotLabel(row) },
-                                ]}
-                                onView={() => handleCopyDetails([row])}
-                                primaryLabel="Copy Details"
-                                menuItems={buildMenuItems(row)}
-                                selected={selected}
-                                onSelect={onSelect}
-                            >
-                                <div onClick={(e) => e.stopPropagation()} className="space-y-2 border-t border-slate-100 pb-1 pt-3">
-                                    <p className="text-[10px] font-semibold uppercase tracking-wider text-slate-400">Status</p>
-                                    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-                                        <div>
-                                            <p className="mb-1 text-[10px] text-slate-400">Demo Status</p>
-                                            <BookingSelect
-                                                value={row.demoStatus}
-                                                options={DEMO_STATUS_OPTIONS}
-                                                saving={savingId === row._id}
-                                                onChange={(value) => updateStudent(row._id, "demoStatus", value)}
-                                            />
-                                        </div>
-                                        <div>
-                                            <p className="mb-1 text-[10px] text-slate-400">Enrollment</p>
-                                            <BookingSelect
-                                                value={row.enrollmentStatus}
-                                                options={ENROLLMENT_STATUS_OPTIONS}
-                                                saving={savingId === row._id}
-                                                onChange={(value) => updateStudent(row._id, "enrollmentStatus", value)}
-                                            />
-                                        </div>
-                                    </div>
-                                    <div>
-                                        <p className="mb-1 text-[10px] text-slate-400">Instructor Feedback</p>
-                                        {row.teacherFeedback ? (
-                                            <p className="whitespace-pre-line rounded-xl bg-slate-50 px-2.5 py-1.5 text-xs text-slate-600">
-                                                {row.teacherFeedback}
-                                            </p>
-                                        ) : (
-                                            <p className="rounded-xl bg-slate-50 px-2.5 py-1.5 text-xs italic text-slate-400">
-                                                Awaiting feedback
-                                            </p>
-                                        )}
-                                    </div>
-                                    <div>
-                                        <p className="mb-1 text-[10px] text-slate-400">Follow Up</p>
-                                        <BookingSelect
-                                            value={row.followUp}
-                                            options={FOLLOW_UP_OPTIONS}
-                                            saving={savingId === row._id}
-                                            onChange={(value) => updateStudent(row._id, "followUp", value)}
-                                        />
-                                    </div>
-                                    <div>
-                                        <p className="mb-1 text-[10px] text-slate-400">Response</p>
-                                        <BookingResponseInput
-                                            value={row.response}
-                                            saving={savingId === row._id}
-                                            onCommit={(value) => updateStudent(row._id, "response", value)}
-                                        />
-                                    </div>
-                                    <div>
-                                        <p className="mb-1 text-[10px] text-slate-400">Class Link</p>
-                                        <BookingLinkField
-                                            booking={row}
-                                            saving={savingId === row._id}
-                                            onCommit={(value) => updateStudent(row._id, "meetingLink", value)}
-                                        />
-                                    </div>
-                                </div>
-                            </PersonCard>
-                        );
-                    }}
+            {panelBooking && (
+                <DemoBookingPanel
+                    key={panel.visit}
+                    booking={panelBooking}
+                    open={panel.open}
+                    onClose={closePanel}
+                    onReschedule={() => setRescheduling(panelBooking)}
+                    onCancelDemo={() => handleCancelDemo(panelBooking)}
                 />
-            ) : (
-                <DataTable {...sharedListProps} columns={tableColumns} />
             )}
 
             {rescheduling ? (
@@ -888,8 +678,7 @@ Class Link: ${s.meetingLink || "Not shared"}`.trim();
                     onClose={() => setRescheduling(null)}
                     onDone={() => {
                         setRescheduling(null);
-                        dispatch(invalidateBookings());
-                        dispatch(getAllBookings());
+                        reload();
                     }}
                 />
             ) : null}

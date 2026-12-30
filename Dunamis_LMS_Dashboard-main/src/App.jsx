@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from "react";
-import { Routes, Route, useLocation } from "react-router-dom";
+import { Routes, Route, useLocation, useNavigationType } from "react-router-dom";
 import { useDispatch } from "react-redux";
 
 // Layout
@@ -95,6 +95,7 @@ const App = () => {
   const dispatch = useDispatch();
 
   const location = useLocation();
+  const navigationType = useNavigationType();
 
   useEffect(() => {
     dispatch(hydrateSession());
@@ -103,8 +104,8 @@ const App = () => {
   // Track visited routes in localStorage so the shared BackButton can return
   // to the previous screen even after a hard reload.
   useEffect(() => {
-    pushPath(`${location.pathname}${location.search}`);
-  }, [location.pathname, location.search]);
+    pushPath(`${location.pathname}${location.search}`, navigationType);
+  }, [location.pathname, location.search, navigationType]);
 
   if (location.pathname === "/" || location.pathname === "/terms") {
     return (

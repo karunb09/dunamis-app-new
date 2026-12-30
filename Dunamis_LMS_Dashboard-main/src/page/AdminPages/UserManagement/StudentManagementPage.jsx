@@ -1,18 +1,31 @@
 import React, { useState, useEffect } from 'react';
 import { useSelector } from 'react-redux';
+import { useSearchParams } from 'react-router-dom';
+import { FaPlus } from 'react-icons/fa';
 import EnrolledStudents from './Students/EnrolledStudents';
 import RegisteredStudents from './Students/RegisteredStudents';
 import DemoStudents from './Students/DemoStudents';
 import ManualEnrollForm from './Students/ManualEnrollForm';
+import PageHeader, { HeaderButton } from '../../../components/PageHeader';
 import PageTabBar from '../../../components/PageTabBar';
 import { hasPermission } from '../../../utils/permissions';
 import ScopeBanner from '../../../components/org/ScopeBanner';
 
 const TABS = ['Enrolled Students', 'Registered Students', 'Demo Students'];
+const TAB_LABELS = [
+    { id: 'Enrolled Students', label: 'Enrolled' },
+    { id: 'Registered Students', label: 'Registered' },
+    { id: 'Demo Students', label: 'Demo' },
+];
 
 const StudentManagementPage = () => {
-    const savedTab = localStorage.getItem('activeTab2') || 'Enrolled Students';
-    const [activeTab2, setActiveTab] = useState(savedTab);
+    // ?tab= links straight to a tab; otherwise the last one used opens.
+    const [searchParams, setSearchParams] = useSearchParams();
+    const [activeTab2, setActiveTab] = useState(
+        () =>
+            [searchParams.get('tab'), localStorage.getItem('activeTab2')].find((tab) => TABS.includes(tab)) ||
+            'Enrolled Students'
+    );
     const [enrollModalOpen, setEnrollModalOpen] = useState(false);
 
     const { user } = useSelector((state) => state.auth);
@@ -22,7 +35,10 @@ const StudentManagementPage = () => {
         localStorage.setItem('activeTab2', activeTab2);
     }, [activeTab2]);
 
-    const handleTabChange = (tab) => setActiveTab(tab);
+    const handleTabChange = (tab) => {
+        setActiveTab(tab);
+        setSearchParams({}, { replace: true });
+    };
 
     const renderTabContent = () => {
         switch (activeTab2) {
@@ -38,29 +54,21 @@ const StudentManagementPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50/40 p-4 sm:p-6">
-            <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                    <p className="text-xs font-semibold uppercase tracking-widest text-orange-500">
-                        User Management
-                    </p>
-                    <h1 className="mt-1 text-2xl font-bold text-slate-900">Students</h1>
-                    <p className="mt-0.5 text-sm text-slate-500">
-                        Manage enrolled, registered, and demo students.
-                    </p>
-                </div>
+        <div className="min-h-screen sm:bg-slate-50/40 sm:p-6">
+            <PageHeader
+                eyebrow="User Management"
+                title="Students"
+                description="Manage enrolled, registered, and demo students."
+            >
                 {canManualEnroll && (
-                    <button
-                        onClick={() => setEnrollModalOpen(true)}
-                        className="w-full shrink-0 rounded-2xl bg-[#FF6B35] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#fd5a1f] focus:outline-hidden focus:ring-2 focus:ring-orange-300 sm:w-auto"
-                    >
-                        + Manual Enroll
-                    </button>
+                    <HeaderButton icon={<FaPlus size={12} />} onClick={() => setEnrollModalOpen(true)}>
+                        Manual Enroll
+                    </HeaderButton>
                 )}
-            </div>
-            <ScopeBanner className="mb-6" />
-            <div className="mb-6">
-                <PageTabBar tabs={TABS} activeTab={activeTab2} onChange={handleTabChange} />
+            </PageHeader>
+            <ScopeBanner className="mb-4 sm:mb-6" />
+            <div className="mb-4">
+                <PageTabBar tabs={TAB_LABELS} activeTab={activeTab2} onChange={handleTabChange} stretch />
             </div>
             {renderTabContent()}
 

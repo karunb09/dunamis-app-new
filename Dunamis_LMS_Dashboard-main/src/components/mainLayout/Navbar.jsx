@@ -66,6 +66,17 @@ const getBookingStudentName = (booking) => {
   return name || guest?.email || studentUser?.email || "Guest student";
 };
 
+// "Course Management" and the like don't fit beside the phone header's buttons.
+const PHONE_TITLES = {
+  "Course Management": "Courses",
+  "Content Management": "Content",
+  "Category Management": "Categories",
+  "Student Management": "Students",
+  "Instructor Management": "Instructors",
+  "Admin Management": "Admins",
+  "Referral Management": "Referrals",
+};
+
 const getInitials = (name = "", email = "") => {
   const parts = String(name || "")
     .trim()
@@ -492,7 +503,8 @@ const Navigation = ({ onMenuClick }) => {
               {[roleLabel, ...titleParents].join(" · ")}
             </p>
             <h1 className="truncate text-lg font-semibold text-slate-900 sm:text-2xl">
-              {title}
+              <span className="sm:hidden">{PHONE_TITLES[title] || title}</span>
+              <span className="hidden sm:inline">{title}</span>
             </h1>
           </div>
         </div>

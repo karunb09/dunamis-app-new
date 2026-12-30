@@ -1,8 +1,8 @@
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { installmentSummary } from "../../../../../utils/installmentLabel";
-import { FaSearch, FaSortAmountDown, FaFilter } from "react-icons/fa";
-import { FiClock, FiX } from "react-icons/fi";
+import { FiClock } from "react-icons/fi";
 import DataTable from "../../../../../components/Table";
+import ListToolbar from "../../../../../components/filters/ListToolbar";
 import RecordCashModal from "../../../Financials/RecordCashModal";
 import TransactionTimeline from "../../../Financials/TransactionTimeline";
 import { getPendingInstallments } from "../../../../../utils/feeStatus";
@@ -19,21 +19,20 @@ const SORT_OPTIONS = [
 
 const STATUS_OPTIONS = ["Paid", "Pending", "Failed"];
 const PAYMENT_TYPE_OPTIONS = ["Full Payment", "Installment"];
+const FILTER_FIELDS = [
+    { key: "status", label: "Fee status", options: STATUS_OPTIONS },
+    { key: "paymentType", label: "Payment type", options: PAYMENT_TYPE_OPTIONS },
+];
 
 const formatInr = (value) => `₹${Number(value || 0).toLocaleString("en-IN")}`;
 
 const PaymentsTab = ({ student, onRefresh }) => {
     const [searchTerm, setSearchTerm] = useState("");
-    const [sortOpen, setSortOpen] = useState(false);
     const [sortOption, setSortOption] = useState("dateDesc");
-    const [filterOpen, setFilterOpen] = useState(false);
-    const [statusFilter, setStatusFilter] = useState("");
-    const [paymentTypeFilter, setPaymentTypeFilter] = useState("");
+    const [filters, setFilters] = useState({ status: "", paymentType: "" });
     const [cashDue, setCashDue] = useState(null);
     const [extendingId, setExtendingId] = useState(null);
     const [timelineId, setTimelineId] = useState(null);
-
-    const sortRef = useRef(null);
 
     const studentName = `${student?.userId?.name?.firstName || ""} ${student?.userId?.name?.lastName || ""}`.trim();
 
@@ -83,17 +82,6 @@ const PaymentsTab = ({ student, onRefresh }) => {
             setExtendingId(null);
         }
     };
-
-    // Close sort dropdown when clicking outside
-    useEffect(() => {
-        const handleClickOutside = (event) => {
-            if (sortRef.current && !sortRef.current.contains(event.target)) {
-                setSortOpen(false);
-            }
-        };
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
-    }, []);
 
     // Transform payments data from API response
     const transformedPayments = (student?.payments || []).map((payment) => {
@@ -156,8 +144,8 @@ const PaymentsTab = ({ student, onRefresh }) => {
             p.transactionId?.toLowerCase().includes(searchTerm.toLowerCase()) ||
             p.paymentType?.toLowerCase().includes(searchTerm.toLowerCase());
 
-        const matchesStatus = !statusFilter || p.status === statusFilter;
-        const matchesPaymentType = !paymentTypeFilter || p.paymentType === paymentTypeFilter;
+        const matchesStatus = !filters.status || p.status === filters.status;
+        const matchesPaymentType = !filters.paymentType || p.paymentType === filters.paymentType;
 
         return matchesSearch && matchesStatus && matchesPaymentType;
     });
@@ -267,11 +255,6 @@ const PaymentsTab = ({ student, onRefresh }) => {
         document.body.removeChild(link);
     };
 
-    const clearFilters = () => {
-        setStatusFilter("");
-        setPaymentTypeFilter("");
-    };
-
     return (
         <div className="space-y-4">
             {pendingInstallments.length > 0 && (
@@ -340,114 +323,20 @@ const PaymentsTab = ({ student, onRefresh }) => {
                 </div>
             )}
 
-            {/* Top bar */}
-            <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                <div className="relative w-full md:w-1/3">
-                    <input
-                        type="text"
-                        placeholder="Search payments..."
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                        className="w-full border rounded-2xl py-2 pl-10 pr-4 focus:outline-hidden focus:ring-2 focus:ring-black"
-                    />
-                    <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" />
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2">
-                    {/* Sort Dropdown */}
-                    <div className="relative" ref={sortRef}>
-                        <button
-                            className="flex items-center gap-1 px-4 py-2 rounded-2xl border border-black text-sm bg-white hover:bg-gray-100"
-                            onClick={() => setSortOpen(!sortOpen)}
-                        >
-                            <FaSortAmountDown /> Sort
-                        </button>
-                        {sortOpen && (
-                            <ul className="absolute right-0 z-40 mt-2 w-48 bg-white border border-gray-200 rounded-md shadow-lg text-sm font-medium">
-                                {SORT_OPTIONS.map(({ value, label }) => (
-                                    <li
-                                        key={value}
-                                        className={`px-4 py-2 cursor-pointer hover:bg-gray-100 ${sortOption === value ? "bg-gray-200 font-semibold" : ""
-                                            }`}
-                                        onClick={() => {
-                                            setSortOption(value);
-                                            setSortOpen(false);
-                                        }}
-                                    >
-                                        {label}
-                                    </li>
-                                ))}
-                            </ul>
-                        )}
-                    </div>
-
-                    {/* Filter */}
-                    <button
-                        className="flex items-center gap-1 px-4 py-2 rounded-2xl border border-black text-sm bg-white hover:bg-gray-100"
-                        onClick={() => setFilterOpen(true)}
-                    >
-                        <FaFilter /> Filter
-                    </button>
-                </div>
+            <div>
+                <ListToolbar
+                    nouns={["payment", "payments"]}
+                    count={filteredPayments.length}
+                    search={searchTerm}
+                    onSearchChange={setSearchTerm}
+                    sortOptions={SORT_OPTIONS}
+                    sort={sortOption}
+                    onSortChange={setSortOption}
+                    fields={FILTER_FIELDS}
+                    filters={filters}
+                    onFiltersChange={(changed) => setFilters((prev) => ({ ...prev, ...changed }))}
+                />
             </div>
-
-            {/* Filter Modal */}
-            {filterOpen && (
-                <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black bg-opacity-40 px-3 py-4 backdrop-blur-xs sm:items-center sm:px-4 motion-safe:animate-fade-in">
-                    <div className="relative my-auto max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto rounded-lg bg-white p-4 sm:p-6 motion-safe:animate-modal-in">
-                        <button
-                            onClick={() => setFilterOpen(false)}
-                            className="absolute top-3 right-3 text-gray-500 hover:text-gray-800 text-xl font-bold"
-                        >
-                            <FiX />
-                        </button>
-                        <h2 className="text-xl font-semibold mb-4">Filter Payments</h2>
-
-                        <label className="block mb-2 font-medium">Fee Status</label>
-                        <select
-                            value={statusFilter}
-                            onChange={(e) => setStatusFilter(e.target.value)}
-                            className="w-full mb-4 border rounded-sm px-3 py-2"
-                        >
-                            <option value="">All Status</option>
-                            {STATUS_OPTIONS.map((opt) => (
-                                <option key={opt} value={opt}>
-                                    {opt}
-                                </option>
-                            ))}
-                        </select>
-
-                        <label className="block mb-2 font-medium">Payment Type</label>
-                        <select
-                            value={paymentTypeFilter}
-                            onChange={(e) => setPaymentTypeFilter(e.target.value)}
-                            className="w-full mb-4 border rounded-sm px-3 py-2"
-                        >
-                            <option value="">All Types</option>
-                            {PAYMENT_TYPE_OPTIONS.map((opt) => (
-                                <option key={opt} value={opt}>
-                                    {opt}
-                                </option>
-                            ))}
-                        </select>
-
-                        <div className="flex justify-between mt-6">
-                            <button
-                                className="px-4 py-2 rounded-2xl border hover:bg-gray-200"
-                                onClick={clearFilters}
-                            >
-                                Clear
-                            </button>
-                            <button
-                                className="px-4 py-2 rounded-2xl bg-black text-white hover:bg-gray-800"
-                                onClick={() => setFilterOpen(false)}
-                            >
-                                Apply
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
 
             <div className="border rounded-2xl p-4 bg-white shadow-xs">
                 <div className="flex justify-between items-center mb-4">
