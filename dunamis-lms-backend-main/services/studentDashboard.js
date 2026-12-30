@@ -4,9 +4,11 @@ const AttendanceHomework = require("../model/attendanceHomework.model");
 const Certificate = require("../model/certificate.model");
 const ClassRoster = require("../model/classRoster.model");
 const Slot = require("../model/slot.model");
+const Student = require("../model/student.model");
 const { formatUserName } = require("../utils/formatName");
-const { resolveSlotJoinLink } = require("../utils/meetingLink");
+const { isOfflineClass, resolveSlotJoinLink } = require("../utils/meetingLink");
 const { currentDayKey, dayKeyFromDate, istDayStart } = require("../utils/istMonth");
+const { buildPaymentAccessStatus } = require("./enrollmentService");
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
@@ -20,14 +22,16 @@ async function buildStudentDashboard(studentId) {
   const nowHHMM = new Date()
     .toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" });
 
-  const [upcomingSlots, assignments, assessments, attendance, certificateCount] = await Promise.all([
+  const [student, upcomingSlots, assignments, assessments, attendance, certificateCount] = await Promise.all([
+    Student.findById(studentId).select("payments enrolledCourses").lean(),
     Slot.find({
       slotType: "enrolled",
       students: studentId,
       date: { $gte: todayStart },
     })
-      .select("date startTime endTime courseId createdBy parentAvailabilityId meetingLinkOverride")
-      .populate("courseId", "name")
+      .select("date startTime endTime courseId branchId createdBy parentAvailabilityId meetingLinkOverride")
+      .populate("courseId", "name mode")
+      .populate("branchId", "branchName")
       .populate({ path: "createdBy", select: "userId", populate: { path: "userId", select: "name" } })
       .sort({ date: 1, startTime: 1 })
       .limit(6)
@@ -68,7 +72,13 @@ async function buildStudentDashboard(studentId) {
       startTime: slot.startTime,
       endTime: slot.endTime,
       instructorName: formatUserName(slot.createdBy?.userId?.name, "Instructor"),
-      meetingLink: resolveSlotJoinLink(slot, roster),
+      // The website only hides the portal from a learner whose access is
+      // paused; the link has to be withheld here.
+      meetingLink: buildPaymentAccessStatus(student).accessRestricted
+        ? ""
+        : resolveSlotJoinLink(slot, roster),
+      isOffline: isOfflineClass({ branchId: slot.branchId, course: slot.courseId }),
+      branchName: slot.branchId?.branchName || "",
     };
   }
 

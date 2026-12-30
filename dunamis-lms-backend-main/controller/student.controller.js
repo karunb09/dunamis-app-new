@@ -19,7 +19,8 @@ const { getScope } = require("../middleware/auth");
 const { studentFilter } = require("../utils/scopeFilters");
 const { getStudentSchedules } = require("../utils/classRoster");
 const { buildContentTitleMaps } = require("../utils/contentTitles");
-const { resolveSlotJoinLink } = require("../utils/meetingLink");
+const { isOfflineClass, resolveSlotJoinLink } = require("../utils/meetingLink");
+const { buildPaymentAccessStatus } = require("../services/enrollmentService");
 const { formatUserName } = require("../utils/formatName");
 
 const IT_SUPPORT_HINT = process.env.IT_SUPPORT_EMAIL
@@ -288,6 +289,9 @@ exports.getStudentById = asyncHandler(async (req, res) => {
     );
 
     const studentData = student.toObject();
+    const linkWithheld =
+      req.user?.accountType === "student" &&
+      buildPaymentAccessStatus(studentData).accessRestricted;
     studentData.enrolledCourses = (studentData.enrolledCourses || [])
       // A student viewing their own record should only ever see their
       // current class — a reassigned-away entry would just confuse them.
@@ -310,7 +314,11 @@ exports.getStudentById = asyncHandler(async (req, res) => {
                 branchId: schedule.branchId,
                 teacherId: schedule.teacherId,
                 teacherName: teacherNameById.get(String(schedule.teacherId)) || null,
-                meetingLink: schedule.meetingLink || "",
+                meetingLink:
+                  linkWithheld ||
+                  isOfflineClass({ branchId: schedule.branchId, course: course.courseId })
+                    ? ""
+                    : schedule.meetingLink,
               }
             : null,
         };
@@ -370,8 +378,7 @@ exports.getStudentOverview = asyncHandler(async (req, res) => {
         students: { $elemMatch: { studentId: student._id, status: "active" } },
       })
         .select("parentAvailabilityId courseId teacherId branchId sessionType recurringDays startTime endTime meetingLink meetingLinkUpdatedAt")
-        .populate("courseId", "name code")
-        .populate("branchId", "branchName")
+        .populate("courseId", "name code mode")
         .populate({ path: "teacherId", select: "userId", populate: { path: "userId", select: "name" } })
         .lean(),
     ]);
@@ -426,18 +433,20 @@ exports.getStudentOverview = asyncHandler(async (req, res) => {
         upcomingClasses,
         recentActivity,
         recentPayments,
-        classes: classes.map((roster) => ({
-          parentAvailabilityId: roster.parentAvailabilityId,
-          course: roster.courseId,
-          branch: roster.branchId,
-          teacherName: formatUserName(roster.teacherId?.userId?.name, "Instructor"),
-          sessionType: roster.sessionType,
-          recurringDays: roster.recurringDays || [],
-          startTime: roster.startTime,
-          endTime: roster.endTime,
-          meetingLink: roster.meetingLink || "",
-          meetingLinkUpdatedAt: roster.meetingLinkUpdatedAt,
-        })),
+        // Feeds the join-link panel, so classes held at a branch are left out.
+        classes: classes
+          .filter((roster) => !isOfflineClass({ branchId: roster.branchId, course: roster.courseId }))
+          .map((roster) => ({
+            parentAvailabilityId: roster.parentAvailabilityId,
+            course: roster.courseId,
+            teacherName: formatUserName(roster.teacherId?.userId?.name, "Instructor"),
+            sessionType: roster.sessionType,
+            recurringDays: roster.recurringDays || [],
+            startTime: roster.startTime,
+            endTime: roster.endTime,
+            meetingLink: roster.meetingLink || "",
+            meetingLinkUpdatedAt: roster.meetingLinkUpdatedAt,
+          })),
       },
     });
 });

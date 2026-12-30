@@ -186,6 +186,7 @@ require("./cronJobs/attendanceDigest.cron");
 require("./cronJobs/missedAttendanceReminder.cron");
 require("./cronJobs/classReminder.cron");
 require("./cronJobs/classJoinLinkReminder.cron");
+require("./cronJobs/classLinkRefresh.cron");
 require("./cronJobs/monthlyInsights.cron");
 require("./cronJobs/paymentReconciler.cron");
 require("./cronJobs/instructorPayout.cron");

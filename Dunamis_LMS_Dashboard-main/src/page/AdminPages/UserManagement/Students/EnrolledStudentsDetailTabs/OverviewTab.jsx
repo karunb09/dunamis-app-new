@@ -142,7 +142,7 @@ const OverviewTab = ({ studentId }) => {
                 {classes.length ? (
                     <>
                         <p className="-mt-2 mb-3 text-xs text-slate-500">
-                            One link per weekly class, shared by everyone in it. Students are emailed it 15 minutes before each session.
+                            One link per weekly class, shared by everyone in it. Students join from their dashboard and get a reminder 15 minutes before each session.
                         </p>
                         <div className="grid gap-3 sm:grid-cols-2">
                             {classes.map((cls) => (
@@ -154,7 +154,7 @@ const OverviewTab = ({ studentId }) => {
                                         )}
                                     </p>
                                     <p className="mt-0.5 text-xs text-slate-500">
-                                        {[formatDays(cls.recurringDays), `${cls.startTime}–${cls.endTime}`, cls.teacherName, cls.branch?.branchName]
+                                        {[formatDays(cls.recurringDays), `${cls.startTime}–${cls.endTime}`, cls.teacherName]
                                             .filter(Boolean)
                                             .join(" · ")}
                                     </p>
@@ -171,7 +171,7 @@ const OverviewTab = ({ studentId }) => {
                         </div>
                     </>
                 ) : (
-                    <EmptyNote text="Not placed in a weekly class yet." />
+                    <EmptyNote text="No online weekly class. Classes at a branch don't need a link." />
                 )}
             </Panel>
 

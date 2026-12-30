@@ -15,7 +15,11 @@ const Slot = require("../model/slot.model");
 const Student = require("../model/student.model");
 const Teacher = require("../model/teacher.model");
 const User = require("../model/user.model");
-const { getStudentOverview } = require("../controller/student.controller");
+const { getStudentById, getStudentOverview } = require("../controller/student.controller");
+
+// getStudentById populates these; the app registers them through its routes.
+require("../model/category.model");
+require("../model/paymentTransaction.model");
 
 const oid = () => new mongoose.Types.ObjectId();
 let seq = 0;
@@ -99,8 +103,15 @@ async function scenario() {
     meetingLinkOverride: "https://meet.google.com/one-off-room",
   });
 
-  return { student, weekly };
+  return { student, weekly, course };
 }
+
+const slotDetailsFor = async (student, accountType) => {
+  const res = mockRes();
+  await getStudentById({ params: { id: String(student._id) }, user: { accountType } }, res);
+  assert.equal(res.statusCode, 200);
+  return res.body.student.enrolledCourses[0].slotDetails;
+};
 
 before(startMemoryMongo);
 after(stopMemoryMongo);
@@ -134,4 +145,55 @@ test("each upcoming class carries the link the learner will actually use", async
     res.body.overview.upcomingClasses.some((cls) => "meetingLinkOverride" in cls),
     false
   );
+});
+
+test("a class at a branch has no link anywhere on the profile", async () => {
+  const { student, course } = await scenario();
+  await Course.updateOne({ _id: course._id }, { $set: { mode: "offline" } });
+  await Student.updateOne(
+    { _id: student._id },
+    { $set: { enrolledCourses: [{ courseId: course._id, status: "in-progress" }] } }
+  );
+
+  const res = mockRes();
+  await getStudentOverview({ params: { id: String(student._id) } }, res);
+
+  assert.deepEqual(res.body.overview.classes, []);
+  assert.deepEqual(res.body.overview.upcomingClasses.map((cls) => cls.meetingLink), ["", ""]);
+  assert.equal((await slotDetailsFor(student, "admin")).meetingLink, "");
+});
+
+test("a learner whose access is paused can't read the link; staff still can", async () => {
+  const { student, course } = await scenario();
+  const owe = (daysLate) =>
+    Student.updateOne(
+      { _id: student._id },
+      {
+        $set: {
+          enrolledCourses: [{ courseId: course._id, status: "in-progress" }],
+          payments: [
+            {
+              courseId: course._id,
+              amount: 2500,
+              paymentType: "Installment",
+              PaymentStatus: "completed",
+              monthlyPaymentStatus: "pending",
+              installmentNo: 1,
+              installmentTotal: 6,
+              dueDate: new Date(Date.now() - daysLate * 24 * 3600000 - 3600000),
+            },
+          ],
+        },
+      }
+    );
+  const link = "https://meet.google.com/weekly-room";
+
+  await owe(7);
+  assert.equal((await slotDetailsFor(student, "student")).meetingLink, link);
+
+  await owe(8);
+  const locked = await slotDetailsFor(student, "student");
+  assert.equal(locked.meetingLink, "");
+  assert.equal(locked.startTime, "17:00", "the rest of the schedule still shows");
+  assert.equal((await slotDetailsFor(student, "admin")).meetingLink, link);
 });
