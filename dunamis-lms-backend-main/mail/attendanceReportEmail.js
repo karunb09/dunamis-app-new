@@ -234,4 +234,4 @@ function buildAttendanceDigestEmail({ report }) {
   };
 }
 
-module.exports = { buildAttendanceDigestEmail };
+module.exports = { buildAttendanceDigestEmail, formatTime };

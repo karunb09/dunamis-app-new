@@ -149,7 +149,8 @@ export default function StudentShell({ children, title, description }) {
   return (
     <div className="bg-[#fffaf4] px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-[280px_1fr]">
-        <aside className="rounded-[2rem] border border-orange-100 bg-white p-4 shadow-sm lg:sticky lg:top-28 lg:self-start">
+        {/* One column below lg: the page's own content leads, the menu follows it. */}
+        <aside className="max-lg:order-last rounded-[2rem] border border-orange-100 bg-white p-4 shadow-sm lg:sticky lg:top-28 lg:self-start">
           <div className="rounded-[1.5rem] bg-gradient-to-br from-orange-500 to-orange-600 p-5 text-white">
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-white/70">
               Student Portal

@@ -65,6 +65,8 @@ const classRosterSchema = new mongoose.Schema(
     meetingLink: { type: String, trim: true, default: "" },
     meetingLinkUpdatedAt: { type: Date, default: null },
     meetingLinkSetBy: { type: mongoose.Schema.Types.ObjectId, ref: "user", default: null },
+    // When the instructor was last asked for a new link (services/classLinkRefresh.js).
+    meetingLinkChangeAskedAt: { type: Date, default: null },
   },
   { timestamps: true }
 );

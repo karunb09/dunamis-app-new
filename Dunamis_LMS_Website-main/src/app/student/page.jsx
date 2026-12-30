@@ -102,7 +102,11 @@ export default function StudentHomePage() {
             </a>
           ) : next ? (
             <p className="shrink-0 rounded-full bg-white/15 px-5 py-3 text-sm font-semibold">
-              Join link appears before class
+              {next.isOffline
+                ? next.branchName
+                  ? `At ${next.branchName}`
+                  : "In-person class"
+                : "Join link appears before class"}
             </p>
           ) : null}
         </div>

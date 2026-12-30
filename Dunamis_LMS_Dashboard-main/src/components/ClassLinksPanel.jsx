@@ -5,7 +5,7 @@ import MeetingLinkBlock from "./MeetingLinkBlock";
 import { fetchClassLinks, saveClassLink } from "../api/classLinksApi";
 import { formatDays } from "../utils/formatDays";
 
-// Join links for an instructor's recurring classes. The link is stored on the
+// Join links for an instructor's recurring online classes. The link is stored on the
 // batch, not the dated slot, so it survives the weekly slot regeneration and
 // only has to be entered once. Instructors see their own classes; admins pass
 // `teacherId` to see (and, unless `readOnly`, change) someone else's.
@@ -66,7 +66,7 @@ const ClassLinksPanel = ({ courseId, teacherId, readOnly = false }) => {
     <div className="rounded-[28px] border border-slate-200 bg-slate-50 p-5">
       <h3 className="text-sm font-semibold text-slate-700">Class join links</h3>
       <p className="mt-1 text-xs text-slate-500">
-        Students are emailed this link 15 minutes before each session starts.
+        Students join from their dashboard. They get a reminder 15 minutes before each session starts.
       </p>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -83,9 +83,6 @@ const ClassLinksPanel = ({ courseId, teacherId, readOnly = false }) => {
                 <FiUsers className="h-3 w-3" />
                 {cls.studentCount}
               </span>
-              {cls.branch?.branchName && (
-                <span className="text-xs text-slate-500">{cls.branch.branchName}</span>
-              )}
             </div>
             <p className="mt-2 text-sm font-semibold text-slate-900">{cls.course?.name}</p>
             <p className="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
@@ -100,7 +97,7 @@ const ClassLinksPanel = ({ courseId, teacherId, readOnly = false }) => {
               readOnly={readOnly}
               saving={savingId === cls.parentAvailabilityId}
               onSave={(next) => saveLink(cls.parentAvailabilityId, next)}
-              savedHint="Students are emailed this 15 minutes before class."
+              savedHint="Students see this in their dashboard."
               emptyHint={
                 readOnly
                   ? "No link added yet."

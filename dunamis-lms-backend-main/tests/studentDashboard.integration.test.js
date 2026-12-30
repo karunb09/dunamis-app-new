@@ -18,6 +18,7 @@ const { startMemoryMongo, stopMemoryMongo, clearCollections } = require("./helpe
 const mongoose = require("mongoose");
 const Assessment = require("../model/assessment.model");
 const AttendanceHomework = require("../model/attendanceHomework.model");
+const Branch = require("../model/branch.model");
 const ClassRoster = require("../model/classRoster.model");
 const Course = require("../model/course.model");
 const Slot = require("../model/slot.model");
@@ -153,6 +154,68 @@ test("the join link comes from the roster, and a per-session override wins", asy
   await Slot.updateOne({ _id: slot._id }, { $set: { meetingLinkOverride: "https://meet.example.com/moved-today" } });
   res = await run(studentUser._id);
   assert.equal(res.payload.nextClass.meetingLink, "https://meet.example.com/moved-today");
+});
+
+const classWithLink = async (slotFields = {}) => {
+  const parentAvailabilityId = oid();
+  await ClassRoster.create({
+    teacherId: teacher._id,
+    courseId: course._id,
+    parentAvailabilityId,
+    sessionType: "standard",
+    startTime: "16:00",
+    endTime: "17:00",
+    meetingLink: "https://meet.example.com/standing-room",
+    students: [{ studentId: student._id, status: "active" }],
+  });
+  const slot = await slotOn(1, { parentAvailabilityId });
+  await Slot.updateOne({ _id: slot._id }, { $set: slotFields });
+};
+
+const oweInstallment = (daysLate) =>
+  Student.updateOne(
+    { _id: student._id },
+    {
+      $set: {
+        payments: [
+          {
+            courseId: course._id,
+            amount: 2500,
+            paymentType: "Installment",
+            PaymentStatus: "completed",
+            monthlyPaymentStatus: "pending",
+            installmentNo: 1,
+            installmentTotal: 6,
+            dueDate: new Date(Date.now() - daysLate * 24 * HOUR_MS - HOUR_MS),
+          },
+        ],
+      },
+    }
+  );
+
+test("a learner whose access is paused gets the class but not its link", async () => {
+  await classWithLink();
+
+  await oweInstallment(7);
+  let res = await run(studentUser._id);
+  assert.equal(res.payload.nextClass.meetingLink, "https://meet.example.com/standing-room");
+
+  await oweInstallment(8);
+  res = await run(studentUser._id);
+  assert.equal(res.payload.nextClass.courseName, "Drawing Essentials");
+  assert.equal(res.payload.nextClass.meetingLink, "");
+});
+
+test("a class at a branch names the branch and has no link", async () => {
+  const branch = new Branch({ branchName: "Sainikpuri Centre" });
+  await branch.save({ validateBeforeSave: false });
+  await classWithLink({ branchId: branch._id });
+
+  const { nextClass } = (await run(studentUser._id)).payload;
+
+  assert.equal(nextClass.meetingLink, "");
+  assert.equal(nextClass.isOffline, true);
+  assert.equal(nextClass.branchName, "Sainikpuri Centre");
 });
 
 test("no upcoming class means no next class", async () => {

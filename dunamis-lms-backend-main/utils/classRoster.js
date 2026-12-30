@@ -265,8 +265,7 @@ const applyRostersToSlots = async ({ teacherId, rangeStart, rangeEnd }) => {
 // admin student-detail and student portal views (independent of any one dated slot).
 const getStudentSchedules = async (studentId) => {
   const rosters = await ClassRoster.find({
-    "students.studentId": studentId,
-    "students.status": "active",
+    students: { $elemMatch: { studentId, status: "active" } },
     status: "active",
   })
     .select(

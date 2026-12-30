@@ -13,6 +13,7 @@ const {
 } = require("../services/scheduleChangeNotifications");
 const { getMaxStudents, isUnlimited } = require("../utils/slotCapacity");
 const { hasSlotStarted } = require("../utils/classRoster");
+const { isOfflineClass } = require("../utils/meetingLink");
 const {
   IT_SUPPORT_HINT,
   getExpectedDurationMinutes,
@@ -590,33 +591,36 @@ exports.updateSlot = asyncHandler(async (req, res) => {
     res.status(200).json({ message: "Slot updated successfully", slot });
 });
 
-// The teacher's recurring classes with their standing join links. Admins may
-// pass ?teacherId= to inspect someone else's.
+const OFFLINE_CLASS_NO_LINK = "This class is at a branch, so it doesn't need a Meet link";
+
+// The teacher's recurring online classes with their standing join links; a
+// class at a branch has none. Admins may pass ?teacherId= to inspect someone
+// else's.
 exports.getMyClasses = asyncHandler(async (req, res) => {
   const isTeacher = req.user.accountType === "teacher";
   const teacherId = isTeacher ? req.user.roleId : req.query.teacherId || req.user.roleId;
 
   const rosters = await ClassRoster.find({ teacherId, status: "active" })
     .populate("courseId", "name code mode")
-    .populate("branchId", "branchName")
     .select(
       "courseId branchId parentAvailabilityId sessionType deliveryMode recurringDays startTime endTime students meetingLink meetingLinkUpdatedAt"
     )
     .lean();
 
-  const classes = rosters.map((roster) => ({
-    parentAvailabilityId: roster.parentAvailabilityId,
-    course: roster.courseId,
-    branch: roster.branchId,
-    sessionType: roster.sessionType,
-    deliveryMode: roster.deliveryMode,
-    recurringDays: roster.recurringDays || [],
-    startTime: roster.startTime,
-    endTime: roster.endTime,
-    studentCount: (roster.students || []).filter((m) => m.status === "active").length,
-    meetingLink: roster.meetingLink || "",
-    meetingLinkUpdatedAt: roster.meetingLinkUpdatedAt,
-  }));
+  const classes = rosters
+    .filter((roster) => !isOfflineClass({ branchId: roster.branchId, course: roster.courseId }))
+    .map((roster) => ({
+      parentAvailabilityId: roster.parentAvailabilityId,
+      course: roster.courseId,
+      sessionType: roster.sessionType,
+      deliveryMode: roster.deliveryMode,
+      recurringDays: roster.recurringDays || [],
+      startTime: roster.startTime,
+      endTime: roster.endTime,
+      studentCount: (roster.students || []).filter((m) => m.status === "active").length,
+      meetingLink: roster.meetingLink || "",
+      meetingLinkUpdatedAt: roster.meetingLinkUpdatedAt,
+    }));
 
   res.status(200).json({ success: true, classes });
 });
@@ -627,7 +631,7 @@ exports.setClassMeetingLink = asyncHandler(async (req, res) => {
   const { parentAvailabilityId } = req.params;
   const { meetingLink } = req.validated?.body || req.body;
 
-  const roster = await ClassRoster.findOne({ parentAvailabilityId });
+  const roster = await ClassRoster.findOne({ parentAvailabilityId }).populate("courseId", "mode");
   if (!roster) {
     return res.status(404).json({ message: "Class not found" });
   }
@@ -639,6 +643,10 @@ exports.setClassMeetingLink = asyncHandler(async (req, res) => {
     return res
       .status(403)
       .json({ message: "You can only set the join link for your own classes" });
+  }
+
+  if (meetingLink && isOfflineClass({ branchId: roster.branchId, course: roster.courseId })) {
+    return res.status(400).json({ message: OFFLINE_CLASS_NO_LINK });
   }
 
   roster.meetingLink = meetingLink;
@@ -656,7 +664,9 @@ exports.setClassMeetingLink = asyncHandler(async (req, res) => {
 exports.setSlotMeetingLink = asyncHandler(async (req, res) => {
   const { meetingLink } = req.validated?.body || req.body;
 
-  const slot = await Slot.findById(req.params.id).select("createdBy meetingLinkOverride");
+  const slot = await Slot.findById(req.params.id)
+    .select("createdBy branchId courseId meetingLinkOverride")
+    .populate("courseId", "mode");
   if (!slot) {
     return res.status(404).json({ message: "Class not found" });
   }
@@ -668,6 +678,10 @@ exports.setSlotMeetingLink = asyncHandler(async (req, res) => {
     return res
       .status(403)
       .json({ message: "You can only set the join link for your own classes" });
+  }
+
+  if (meetingLink && isOfflineClass({ branchId: slot.branchId, course: slot.courseId })) {
+    return res.status(400).json({ message: OFFLINE_CLASS_NO_LINK });
   }
 
   slot.meetingLinkOverride = meetingLink;
