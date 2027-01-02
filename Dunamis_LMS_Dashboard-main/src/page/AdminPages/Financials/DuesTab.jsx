@@ -25,10 +25,35 @@ const BUCKET_ORDER = ["0-7", "8-30", "30+"];
 const inputClass =
   "rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100";
 
+const dateCell = (value) => (
+  <span className="text-slate-600">{value ? dayjs(value).format("D MMM YYYY") : "—"}</span>
+);
+
+const awayExportColumns = [
+  { header: "Student", value: (r) => studentName(r.student), width: 24 },
+  { header: "Email", value: (r) => r.student?.email, width: 26 },
+  { header: "Phone", value: (r) => r.student?.phone },
+  { header: "Course", value: (r) => r.course?.name, width: 26 },
+  { header: "Fee to rejoin", value: (r) => r.amountDue },
+  { header: "Unpaid since", value: (r) => (r.dueDate ? dayjs(r.dueDate).format("YYYY-MM-DD") : "") },
+  { header: "Away since", value: (r) => (r.awayAt ? dayjs(r.awayAt).format("YYYY-MM-DD") : "") },
+  {
+    header: "Seat released on",
+    value: (r) => (r.seatReleaseAt ? dayjs(r.seatReleaseAt).format("YYYY-MM-DD") : ""),
+  },
+  { header: "Mode", value: (r) => r.deliveryMode || "" },
+  { header: "Branch", value: (r) => r.branch?.branchName || "Online" },
+];
+
+const VIEWS = [
+  { key: "owed", label: "Owed" },
+  { key: "away", label: "Away learners" },
+];
+
 const exportColumns = [
   { header: "Student", value: (r) => studentName(r.student), width: 24 },
   { header: "Email", value: (r) => r.student?.email, width: 26 },
-  { header: "Phone", value: (r) => r.student?.mobileNo },
+  { header: "Phone", value: (r) => r.student?.phone },
   { header: "Course", value: (r) => r.course?.name, width: 26 },
   { header: "Installment", value: (r) => r.installmentNo },
   { header: "Of", value: (r) => (r.courseType === "running" ? "" : r.installmentTotal) },
@@ -47,6 +72,8 @@ const exportColumns = [
 const DuesTab = () => {
   const dispatch = useDispatch();
   const [page, setPage] = useState(1);
+  const [view, setView] = usePersistedState(sessionStateKey("financeDuesView"), "owed");
+  const away = view === "away";
   const [bucket, setBucket] = usePersistedState(sessionStateKey("financeDuesBucket"), "");
   const [deliveryMode, setDeliveryMode] = usePersistedState(sessionStateKey("financeDuesMode"), "");
   const [branchId, setBranchId] = usePersistedState(sessionStateKey("financeDuesBranch"), "");
@@ -64,7 +91,8 @@ const DuesTab = () => {
   const params = {
     page,
     limit: LIMIT,
-    bucket: bucket || undefined,
+    view: away ? "away" : undefined,
+    bucket: (!away && bucket) || undefined,
     deliveryMode: deliveryMode || undefined,
     branchId: branchId || undefined,
   };
@@ -77,14 +105,88 @@ const DuesTab = () => {
 
   const { exporting, exportAll, exportSelected } = useFinanceExport({
     scope: "dues",
-    sheetName: "Dues",
-    fileNamePrefix: "dunamis-dues",
+    sheetName: away ? "Away learners" : "Dues",
+    fileNamePrefix: away ? "dunamis-away-learners" : "dunamis-dues",
     params,
-    columns: exportColumns,
+    columns: away ? awayExportColumns : exportColumns,
   });
   const totals = data?.totals || { amount: 0, count: 0, students: 0, maxDaysLate: 0 };
   const agingByBucket = Object.fromEntries((data?.aging || []).map((a) => [a.bucket, a]));
   const agingMax = Math.max(...(data?.aging || []).map((a) => a.amount), 1);
+
+  const actionsColumn = {
+    key: "_actions",
+    header: "",
+    render: (_value, row) => (
+      <RowActionsMenu
+        items={[
+          {
+            label: away ? "Record cash (rejoins batch)" : "Record cash payment",
+            icon: <FiDollarSign />,
+            onClick: () => setCashRow(row),
+          },
+          {
+            label: "Copy student email",
+            icon: <FiCopy />,
+            onClick: () => {
+              navigator.clipboard.writeText(row.student?.email || "");
+              toast.success("Email copied");
+            },
+          },
+          ...(row.student?.phone
+            ? [
+                {
+                  label: "Copy phone",
+                  icon: <FiCopy />,
+                  onClick: () => {
+                    navigator.clipboard.writeText(String(row.student.phone));
+                    toast.success("Phone copied");
+                  },
+                },
+              ]
+            : []),
+        ]}
+      />
+    ),
+  };
+
+  const awayColumns = [
+    { key: "student", header: "Student", render: (value) => <StudentCell value={value} /> },
+    { key: "course", header: "Course", render: (value) => <CourseCell value={value} /> },
+    {
+      key: "amountDue",
+      header: "Fee to rejoin",
+      render: (value) => <span className="font-semibold text-slate-800">{formatInr(value)}</span>,
+    },
+    { key: "dueDate", header: "Unpaid since", render: dateCell },
+    { key: "awayAt", header: "Away since", render: dateCell },
+    {
+      key: "seatReleaseAt",
+      header: "Seat released on",
+      render: (value) => {
+        const daysLeft = value ? dayjs(value).diff(dayjs(), "day") : null;
+        return (
+          <span className={daysLeft !== null && daysLeft <= 7 ? "font-semibold text-rose-600" : "text-slate-600"}>
+            {value ? dayjs(value).format("D MMM YYYY") : "—"}
+            {daysLeft !== null && daysLeft >= 0 ? (
+              <span className="block text-xs font-normal text-slate-400">in {daysLeft} days</span>
+            ) : null}
+          </span>
+        );
+      },
+    },
+    {
+      key: "deliveryMode",
+      header: "Mode",
+      render: (value) => <span className="capitalize text-slate-600">{value || "—"}</span>,
+    },
+    {
+      key: "branch",
+      header: "Branch",
+      render: (value) => <span className="text-slate-600">{value?.branchName || "Online"}</span>,
+    },
+    actionsColumn,
+  ];
 
   const columns = [
     { key: "student", header: "Student", render: (value) => <StudentCell value={value} /> },
@@ -140,33 +242,57 @@ const DuesTab = () => {
       header: "Branch",
       render: (value) => <span className="text-slate-600">{value?.branchName || "Online"}</span>,
     },
-    {
-      key: "_actions",
-      header: "",
-      render: (_value, row) => (
-        <RowActionsMenu
-          items={[
-            {
-              label: "Record cash payment",
-              icon: <FiDollarSign />,
-              onClick: () => setCashRow(row),
-            },
-            {
-              label: "Copy student email",
-              icon: <FiCopy />,
-              onClick: () => {
-                navigator.clipboard.writeText(row.student?.email || "");
-                toast.success("Email copied");
-              },
-            },
-          ]}
-        />
-      ),
-    },
+    actionsColumn,
   ];
+
+  const switchView = (next) => {
+    setView(next);
+    setPage(1);
+    setSelectedIds([]);
+  };
 
   return (
     <div className="space-y-4">
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Dues view">
+        {VIEWS.map((option) => (
+          <button
+            key={option.key}
+            type="button"
+            role="tab"
+            aria-selected={view === option.key}
+            onClick={() => switchView(option.key)}
+            className={`rounded-2xl border px-4 py-2.5 text-sm font-medium transition ${
+              view === option.key
+                ? "border-orange-300 bg-orange-50 text-orange-700"
+                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+            }`}
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
+      {away ? (
+        <>
+          <p className="rounded-2xl bg-orange-50 px-4 py-3 text-sm leading-6 text-orange-800 ring-1 ring-orange-200">
+            Learners whose fee has gone unpaid for 30 days. They're off the class list and their
+            seat is held for 30 more days. Paying online or in cash puts them back in their batch,
+            and missed months aren't charged. Their fees aren't counted in the Owed total.
+          </p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+              <p className="text-xs text-slate-500">Learners away</p>
+              <p className="text-lg font-semibold text-slate-900">{totals.students || 0}</p>
+              <p className="text-xs text-slate-400">{totals.count || 0} course(s)</p>
+            </div>
+            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+              <p className="text-xs text-slate-500">Fees to win back</p>
+              <p className="text-lg font-semibold text-slate-900">{formatInr(totals.amount)}</p>
+              <p className="text-xs text-slate-400">one month each</p>
+            </div>
+          </div>
+        </>
+      ) : (
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div className="rounded-2xl border border-slate-200 bg-white p-4">
           <p className="text-xs text-slate-500">Total receivable</p>
@@ -184,8 +310,9 @@ const DuesTab = () => {
           <p className="text-xs text-slate-400">past due</p>
         </div>
       </div>
+      )}
 
-      {(data?.aging || []).length > 0 && (
+      {!away && (data?.aging || []).length > 0 && (
         <div className="rounded-2xl border border-slate-200 bg-white p-5">
           <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Aging</p>
           {BUCKET_ORDER.filter((b) => agingByBucket[b]).map((b) => (
@@ -202,6 +329,7 @@ const DuesTab = () => {
       )}
 
       <div className="flex flex-wrap items-center gap-2">
+        {!away && (
         <select
           value={bucket}
           onChange={(e) => {
@@ -217,6 +345,7 @@ const DuesTab = () => {
             </option>
           ))}
         </select>
+        )}
         <select
           value={deliveryMode}
           onChange={(e) => {
@@ -262,12 +391,13 @@ const DuesTab = () => {
       ) : isError ? (
         <ErrorBox message={error?.message} onRetry={refetch} />
       ) : rows.length === 0 ? (
-        <EmptyBox text="Nothing here yet — nobody is overdue." />
+        <EmptyBox text={away ? "Nothing here yet — nobody is away." : "Nothing here yet — nobody is overdue."} />
       ) : (
         <>
           <DataTable
+            key={view}
             data={rows}
-            columns={columns}
+            columns={away ? awayColumns : columns}
             itemsPerPage={rows.length}
             onSelectionChange={setSelectedIds}
             totalCount={data.total}

@@ -172,7 +172,7 @@ const classWithLink = async (slotFields = {}) => {
   await Slot.updateOne({ _id: slot._id }, { $set: slotFields });
 };
 
-const oweInstallment = (daysLate) =>
+const oweInstallment = (daysLate, installmentTotal = 6) =>
   Student.updateOne(
     { _id: student._id },
     {
@@ -185,7 +185,7 @@ const oweInstallment = (daysLate) =>
             PaymentStatus: "completed",
             monthlyPaymentStatus: "pending",
             installmentNo: 1,
-            installmentTotal: 6,
+            installmentTotal,
             dueDate: new Date(Date.now() - daysLate * 24 * HOUR_MS - HOUR_MS),
           },
         ],
@@ -204,6 +204,15 @@ test("a learner whose access is paused gets the class but not its link", async (
   res = await run(studentUser._id);
   assert.equal(res.payload.nextClass.courseName, "Drawing Essentials");
   assert.equal(res.payload.nextClass.meetingLink, "");
+});
+
+test("a plan that ended unpaid leaves the portal open but has no next class", async () => {
+  await classWithLink();
+  await oweInstallment(65, 2);
+
+  const res = await run(studentUser._id);
+
+  assert.equal(res.payload.nextClass, null);
 });
 
 test("a class at a branch names the branch and has no link", async () => {

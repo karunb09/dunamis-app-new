@@ -1,7 +1,7 @@
 const { scheduleWithHeartbeat } = require("../utils/cronHeartbeat");
 const Student = require("../model/student.model");
 const {
-  getLatestInstallmentPerEnrollment,
+  getPendingInstallmentEntries,
   ACCESS_GRACE_DAYS,
 } = require("../services/enrollmentService");
 const { createDashboardNotice, notifyEvent } = require("../utils/notificationService");
@@ -148,11 +148,11 @@ const checkInstallmentReminders = async () => {
       .populate("payments.courseId", "name code");
 
     for (const student of students) {
-      for (const payment of getLatestInstallmentPerEnrollment(student)) {
-        if (payment.monthlyPaymentStatus !== "pending") continue;
-
-        const dueDate = new Date(payment.dueDate);
-        if (Number.isNaN(dueDate.getTime()) || dueDate > reminderWindow) continue;
+      // Paused and discontinued courses aren't billing, so they have no entries;
+      // an away learner has had their "we miss you" email and is followed up by
+      // staff instead.
+      for (const { payment, dueDate, away } of getPendingInstallmentEntries(student, now)) {
+        if (away || dueDate > reminderWindow) continue;
 
         if (dueDate < now && !payment.overdueNoticeSentAt) {
           await sendInstallmentReminder({ student, payment, type: "overdue", directory });

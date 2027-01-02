@@ -6,7 +6,7 @@ const CronRun = require("../model/cronRun.model");
 const Student = require("../model/student.model");
 const { formatTime } = require("../mail/attendanceReportEmail");
 const { newClassLinkEmailTemplate } = require("../mail/classJoinLinkEmail");
-const { ACCESS_GRACE_DAYS, getAccessBlockingInstallments } = require("./enrollmentService");
+const { ACCESS_GRACE_DAYS, getClassBlockingInstallments } = require("./enrollmentService");
 const { formatDaysLabel } = require("../utils/availabilityRules");
 const { formatUserName } = require("../utils/formatName");
 const { isOfflineClass } = require("../utils/meetingLink");
@@ -24,7 +24,7 @@ const loadLockDates = async (studentIds, now) => {
 
   return new Map(
     students.flatMap((student) =>
-      getAccessBlockingInstallments(student, now).map((entry) => [
+      getClassBlockingInstallments(student, now).map((entry) => [
         `${toId(student)}|${toId(entry.payment.courseId)}`,
         entry.dueDate.getTime() + (ACCESS_GRACE_DAYS + 1) * DAY_MS,
       ])

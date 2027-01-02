@@ -42,6 +42,12 @@ const FEE_BADGES = {
 const FEE_LABELS = { Paid: "Paid", OnTrack: "On track", Due: "Due", Overdue: "Overdue" };
 
 const LIFECYCLE_BADGES = {
+    // Fee unpaid 30 days: off the class list, seat held 30 more.
+    away: {
+        label: "Away",
+        className: "bg-orange-50 text-orange-700 ring-1 ring-orange-200",
+        dotClass: "bg-orange-500",
+    },
     paused: {
         label: "Paused",
         className: "bg-amber-50 text-amber-700 ring-1 ring-amber-200",
@@ -61,12 +67,14 @@ const badgeFor = (row) => LIFECYCLE_BADGES[row.lifecycle] || FEE_BADGES[row.feeS
 const FEE_FILTERS = {
     paid: (row) => !row.lifecycle && (row.feeStatus === "Paid" || row.feeStatus === "OnTrack"),
     due: (row) => !row.lifecycle && (row.feeStatus === "Due" || row.feeStatus === "Overdue"),
+    away: (row) => row.lifecycle === "away",
     paused: (row) => row.lifecycle === "paused",
     discontinued: (row) => row.lifecycle === "discontinued",
 };
 const FEE_FILTER_OPTIONS = [
     { value: "paid", label: "Paid" },
     { value: "due", label: "Due" },
+    { value: "away", label: "Away (fee unpaid 30+ days)" },
     { value: "paused", label: "Paused" },
     { value: "discontinued", label: "Discontinued" },
 ];
@@ -131,8 +139,13 @@ const EnrolledStudents = () => {
             mode: s.mode || courses[0]?.mode || "",
             branch: s.branch?.branchName || "",
             // Lifecycle beats fee status on the badge: a paused student owes
-            // nothing right now, so "On track" would be misleading.
+            // nothing right now, so "On track" would be misleading. Away comes
+            // first because it is the one someone has to act on.
             lifecycle: (s.enrolledCourses || []).some(
+                (e) => e.active !== false && e.status === "away"
+            )
+                ? "away"
+                : (s.enrolledCourses || []).some(
                 (e) => e.active !== false && e.status === "paused"
             )
                 ? "paused"

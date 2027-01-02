@@ -787,6 +787,16 @@ exports.adminEnrollStudent = async (req, res) => {
       });
     }
 
+    // A second plan on a live enrollment leaves the old one's unpaid months
+    // behind, which then lock the learner out of the new batch.
+    if (hasLiveEnrollment(student, courseId)) {
+      return res.status(409).json({
+        success: false,
+        message: "This learner is already enrolled in this course.",
+        hint: "To record a fee they owe, open the learner's profile → Payments tab → Record cash. To move them to another class, use Reassign.",
+      });
+    }
+
     const context = await loadValidatedEnrollmentContext({
       courseId,
       teacherId,

@@ -45,6 +45,8 @@ const listPaymentsQuerySchema = z.object({
   status: csvEnum(PAYMENT_STATUSES, "status"),
   gateway: z.enum(["cashfree", "manual"]).nullish(),
   deliveryMode: z.enum(["online", "offline"]).nullish(),
+  // Payments for enrollments that are now paused / discontinued.
+  enrollmentStatus: z.enum(["paused", "discontinued"]).nullish(),
   paymentType: z.enum(["Full", "Installment"]).nullish(),
   courseId: objectId("courseId").nullish(),
   branchId: objectId("branchId").nullish(),
@@ -79,6 +81,7 @@ const exportPaymentsQuerySchema = listPaymentsQuerySchema
     bucket: z.enum(["0-7", "8-30", "30+"]).nullish(),
     minDaysLate: z.coerce.number().int().min(0).nullish(),
     includeAbandoned: boolish,
+    view: z.enum(["owed", "away"]).nullish(),
   });
 
 const duesQuerySchema = z.object({
@@ -90,6 +93,9 @@ const duesQuerySchema = z.object({
   courseId: objectId("courseId").nullish(),
   studentId: objectId("studentId").nullish(),
   minDaysLate: z.coerce.number().int().min(0).nullish(),
+  // "away": learners off the class lists for an unpaid fee, kept out of the
+  // owed totals.
+  view: z.enum(["owed", "away"]).nullish(),
 });
 
 const cashInstallmentSchema = z.object({

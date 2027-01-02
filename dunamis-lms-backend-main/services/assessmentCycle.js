@@ -163,14 +163,15 @@ async function runAssessmentCycle() {
     }
   }
 
-  // A paused learner's assessment is not late — they are frozen, not ignoring
-  // it. The resume handler pushes its due date out; until then, leave it alone.
-  const pausedStudents = await Student.find({ "enrolledCourses.status": "paused" })
+  // A paused or away learner's assessment is not late — they are off the
+  // class list, not ignoring it. Resuming (or paying to rejoin) pushes its due
+  // date out; until then, leave it alone.
+  const pausedStudents = await Student.find({ "enrolledCourses.status": { $in: ["paused", "away"] } })
     .select("enrolledCourses.courseId enrolledCourses.status")
     .lean();
   const frozenPairs = pausedStudents.flatMap((s) =>
     (s.enrolledCourses || [])
-      .filter((e) => e.status === "paused")
+      .filter((e) => ["paused", "away"].includes(e.status))
       .map((e) => ({ studentId: s._id, courseId: e.courseId }))
   );
 

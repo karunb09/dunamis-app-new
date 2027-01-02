@@ -14,8 +14,12 @@ const STATUS_BADGE = {
     completed: "bg-emerald-50 text-emerald-700 ring-emerald-200",
     "in-progress": "bg-sky-50 text-sky-700 ring-sky-200",
     paused: "bg-amber-50 text-amber-700 ring-amber-200",
+    away: "bg-orange-50 text-orange-700 ring-orange-200",
     discontinued: "bg-slate-100 text-slate-600 ring-slate-200",
 };
+
+// Matches SEAT_HOLD_DAYS in the backend's services/enrollmentService.js.
+const SEAT_HOLD_DAYS = 30;
 
 // Helper: convert hex color to rgba with alpha
 function hexToRgba(hex, alpha = 1) {
@@ -205,6 +209,18 @@ const CoursesTab = ({ student, onRefresh }) => {
                                         </div>
                                     )}
                                 </dl>
+
+                                {isActive && status === "away" && (
+                                    <p className="mt-2 rounded-lg bg-orange-50 px-2 py-1.5 text-[11px] leading-4 text-orange-800 ring-1 ring-orange-100">
+                                        Fee unpaid 30 days, so they're off the class list.
+                                        {item.awayAt
+                                            ? ` Seat held until ${formatDate(
+                                                  new Date(new Date(item.awayAt).getTime() + SEAT_HOLD_DAYS * 86400000)
+                                              )}.`
+                                            : ""}{" "}
+                                        Paying online or in cash puts them back in this batch.
+                                    </p>
+                                )}
 
                                 {history.length > 0 && (
                                     <p className="mt-2 rounded-lg bg-amber-50 px-2 py-1 text-[11px] text-amber-700 ring-1 ring-amber-100">

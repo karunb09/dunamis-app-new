@@ -20,7 +20,7 @@ const { studentFilter } = require("../utils/scopeFilters");
 const { getStudentSchedules } = require("../utils/classRoster");
 const { buildContentTitleMaps } = require("../utils/contentTitles");
 const { isOfflineClass, resolveSlotJoinLink } = require("../utils/meetingLink");
-const { buildPaymentAccessStatus } = require("../services/enrollmentService");
+const { buildPaymentAccessStatus, getEndedCourseIds } = require("../services/enrollmentService");
 const { formatUserName } = require("../utils/formatName");
 
 const IT_SUPPORT_HINT = process.env.IT_SUPPORT_EMAIL
@@ -289,9 +289,9 @@ exports.getStudentById = asyncHandler(async (req, res) => {
     );
 
     const studentData = student.toObject();
-    const linkWithheld =
-      req.user?.accountType === "student" &&
-      buildPaymentAccessStatus(studentData).accessRestricted;
+    const isStudent = req.user?.accountType === "student";
+    const accessRestricted = isStudent && buildPaymentAccessStatus(studentData).accessRestricted;
+    const endedCourseIds = isStudent ? getEndedCourseIds(studentData) : new Set();
     studentData.enrolledCourses = (studentData.enrolledCourses || [])
       // A student viewing their own record should only ever see their
       // current class — a reassigned-away entry would just confuse them.
@@ -315,7 +315,8 @@ exports.getStudentById = asyncHandler(async (req, res) => {
                 teacherId: schedule.teacherId,
                 teacherName: teacherNameById.get(String(schedule.teacherId)) || null,
                 meetingLink:
-                  linkWithheld ||
+                  accessRestricted ||
+                  endedCourseIds.has(courseId) ||
                   isOfflineClass({ branchId: schedule.branchId, course: course.courseId })
                     ? ""
                     : schedule.meetingLink,

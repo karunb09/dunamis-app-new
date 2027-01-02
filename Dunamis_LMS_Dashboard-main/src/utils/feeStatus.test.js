@@ -51,6 +51,17 @@ describe("getPendingInstallments", () => {
     expect(dues).toHaveLength(0);
   });
 
+  it("bills a course that was closed once and bought again", () => {
+    const again = [
+      { courseId: COURSE, status: "discontinued" },
+      { courseId: COURSE, status: "in-progress" },
+    ];
+    const closed = [{ courseId: COURSE, status: "discontinued" }];
+
+    expect(getPendingInstallments(student([installment()], again))).toHaveLength(1);
+    expect(getPendingInstallments(student([installment()], closed))).toHaveLength(0);
+  });
+
   it("carries courseType through, so the label drops the counter", () => {
     const [due] = getPendingInstallments(
       student([installment({ courseType: "running", dueDate: new Date("2026-09-14") })])

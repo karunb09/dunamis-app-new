@@ -191,6 +191,7 @@ require("./cronJobs/monthlyInsights.cron");
 require("./cronJobs/paymentReconciler.cron");
 require("./cronJobs/instructorPayout.cron");
 require("./cronJobs/checkInReminder.cron");
+require("./cronJobs/enrollmentLapse.cron");
 
 // Security headers. CSP is disabled (this is a JSON API, not an HTML origin —
 // CSP belongs on the frontends) and CORP is set to cross-origin so the

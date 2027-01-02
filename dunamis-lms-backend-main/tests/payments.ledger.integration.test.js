@@ -320,3 +320,31 @@ test("mode filter combines with the recognized date range", async () => {
 
   assert.equal(body.total, 1);
 });
+
+test("enrollment status filter returns payments for that student's paused course only", async () => {
+  const { student } = await makeStudent("Asha", "Rao", "asha@example.com");
+  const pausedCourse = oid();
+  const activeCourse = oid();
+  await Student.updateOne(
+    { _id: student._id },
+    {
+      $set: {
+        enrolledCourses: [
+          { courseId: pausedCourse, status: "paused" },
+          { courseId: activeCourse, status: "in-progress" },
+        ],
+      },
+    }
+  );
+  const hit = await makeTxn({ studentId: student._id, courseId: pausedCourse, amount: 2500 });
+  await makeTxn({ studentId: student._id, courseId: activeCourse });
+  await makeTxn({ courseId: pausedCourse });
+
+  const paused = await list({ enrollmentStatus: "paused", status: ["fulfilled"] });
+  assert.equal(paused.total, 1);
+  assert.equal(paused.rows[0]._id.toString(), hit._id.toString());
+  assert.equal(paused.totals.gross, 2500);
+
+  const discontinued = await list({ enrollmentStatus: "discontinued" });
+  assert.equal(discontinued.total, 0, "nobody discontinued means nothing, not everything");
+});

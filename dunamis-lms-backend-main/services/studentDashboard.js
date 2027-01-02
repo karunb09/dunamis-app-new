@@ -8,7 +8,7 @@ const Student = require("../model/student.model");
 const { formatUserName } = require("../utils/formatName");
 const { isOfflineClass, resolveSlotJoinLink } = require("../utils/meetingLink");
 const { currentDayKey, dayKeyFromDate, istDayStart } = require("../utils/istMonth");
-const { buildPaymentAccessStatus } = require("./enrollmentService");
+const { buildPaymentAccessStatus, getEndedCourseIds } = require("./enrollmentService");
 
 const round1 = (n) => Math.round(n * 10) / 10;
 
@@ -22,11 +22,13 @@ async function buildStudentDashboard(studentId) {
   const nowHHMM = new Date()
     .toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kolkata" });
 
-  const [student, upcomingSlots, assignments, assessments, attendance, certificateCount] = await Promise.all([
-    Student.findById(studentId).select("payments enrolledCourses").lean(),
+  const student = await Student.findById(studentId).select("payments enrolledCourses").lean();
+
+  const [upcomingSlots, assignments, assessments, attendance, certificateCount] = await Promise.all([
     Slot.find({
       slotType: "enrolled",
       students: studentId,
+      courseId: { $nin: [...getEndedCourseIds(student)] },
       date: { $gte: todayStart },
     })
       .select("date startTime endTime courseId branchId createdBy parentAvailabilityId meetingLinkOverride")

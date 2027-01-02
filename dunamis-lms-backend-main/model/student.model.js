@@ -63,9 +63,11 @@ const studentSchema = new mongoose.Schema(
         },
         // "paused" freezes billing and drops the student off future classes
         // while holding their seat; "discontinued" is terminal and releases it.
+        // "away" is set by the lapse job when a fee has gone unpaid for 30 days:
+        // off the class lists, seat held another 30 days, still payable.
         status: {
           type: String,
-          enum: ["in-progress", "completed", "paused", "discontinued"],
+          enum: ["in-progress", "completed", "paused", "away", "discontinued"],
           default: "in-progress",
         },
         completedAt: {
@@ -73,6 +75,11 @@ const studentSchema = new mongoose.Schema(
           default: null,
         },
         pausedAt: {
+          type: Date,
+          default: null,
+        },
+        // When the enrollment went away; the seat is released 30 days later.
+        awayAt: {
           type: Date,
           default: null,
         },

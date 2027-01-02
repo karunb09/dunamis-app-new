@@ -27,15 +27,20 @@ import {
 
 const LIMIT = 50;
 
+const PAID = "paid,paid_pending_fulfillment,fulfilled";
+
+// Due = checkout started, not paid yet. Paused / Discontinued = money received
+// for enrollments that are now in that state.
 const STATUS_OPTIONS = [
-  { value: "", label: "All statuses" },
-  { value: "fulfilled", label: "Fulfilled" },
-  { value: "paid,paid_pending_fulfillment,fulfilled", label: "All paid" },
-  { value: "paid_pending_fulfillment", label: "Awaiting fulfilment" },
-  { value: "refunded", label: "Refunded" },
-  { value: "failed,dropped", label: "Failed / dropped" },
-  { value: "created,pending", label: "Awaiting payment" },
-  { value: "expired", label: "Expired" },
+  { value: "", label: "All", query: {} },
+  { value: "paid", label: "Paid", query: { status: PAID } },
+  { value: "due", label: "Due", query: { status: "created,pending" } },
+  { value: "paused", label: "Paused", query: { status: PAID, enrollmentStatus: "paused" } },
+  {
+    value: "discontinued",
+    label: "Discontinued",
+    query: { status: PAID, enrollmentStatus: "discontinued" },
+  },
 ];
 
 const NO_SAVED_FILTERS = {
@@ -48,6 +53,18 @@ const NO_SAVED_FILTERS = {
   dateField: "createdAt",
   search: "",
 };
+
+// Report links name a raw status (Monthly Insights sends ?status=refunded). One
+// outside the list gets an option of its own so the dropdown matches the rows.
+const LINKED_LABELS = { refunded: "Refunded" };
+const optionFromLink = (raw) =>
+  !raw
+    ? STATUS_OPTIONS[0]
+    : STATUS_OPTIONS.find((o) => o.query.status === raw && !o.query.enrollmentStatus) || {
+        value: raw,
+        label: LINKED_LABELS[raw] || raw,
+        query: { status: raw },
+      };
 
 const inputClass =
   "rounded-2xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 focus:border-orange-400 focus:outline-hidden focus:ring-2 focus:ring-orange-100";
@@ -88,6 +105,10 @@ const exportColumns = [
 const TransactionsTab = ({ initialFilters = {} }) => {
   const dispatch = useDispatch();
   const [page, setPage] = useState(1);
+  const [linkedOption] = useState(() => optionFromLink(initialFilters.status));
+  const statusOptions = STATUS_OPTIONS.includes(linkedOption)
+    ? STATUS_OPTIONS
+    : [...STATUS_OPTIONS, linkedOption];
   // A report deep link (?status / ?month) decides the view; otherwise the filters
   // left here earlier this session come back.
   const linked = Boolean(initialFilters.status || initialFilters.dateFrom);
@@ -96,7 +117,7 @@ const TransactionsTab = ({ initialFilters = {} }) => {
     linked
       ? {
           ...NO_SAVED_FILTERS,
-          status: initialFilters.status || "",
+          status: linkedOption.value,
           dateFrom: initialFilters.dateFrom || "",
           dateTo: initialFilters.dateTo || "",
           dateField: initialFilters.dateField || "createdAt",
@@ -144,7 +165,7 @@ const TransactionsTab = ({ initialFilters = {} }) => {
     () => ({
       page,
       limit: LIMIT,
-      status: status || undefined,
+      ...[...STATUS_OPTIONS, linkedOption].find((o) => o.value === status).query,
       gateway: gateway || undefined,
       deliveryMode: deliveryMode || undefined,
       branchId: branchId || undefined,
@@ -153,7 +174,7 @@ const TransactionsTab = ({ initialFilters = {} }) => {
       dateField,
       search: search || undefined,
     }),
-    [page, status, gateway, deliveryMode, branchId, dateFrom, dateTo, dateField, search]
+    [page, status, linkedOption, gateway, deliveryMode, branchId, dateFrom, dateTo, dateField, search]
   );
 
   const { data, isLoading, isError, error, refetch } = usePaymentsList(params);
@@ -299,7 +320,7 @@ const TransactionsTab = ({ initialFilters = {} }) => {
           onChange={(e) => resetPageAnd(setStatus)(e.target.value)}
           className={inputClass}
         >
-          {STATUS_OPTIONS.map((o) => (
+          {statusOptions.map((o) => (
             <option key={o.value} value={o.value}>
               {o.label}
             </option>

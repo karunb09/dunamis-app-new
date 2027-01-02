@@ -15,13 +15,23 @@ const getLatestPerEnrollment = (student) => {
     return [...latestByGroup.values()];
 };
 
-// Courses an admin has paused or discontinued: those stop accruing dues.
-const frozenCourseIds = (student) =>
-    new Set(
-        (student?.enrolledCourses || [])
-            .filter((e) => e.status === "paused" || e.status === "discontinued")
-            .map((e) => String(e.courseId?._id || e.courseId))
+// Courses an admin has paused or discontinued: those stop accruing dues. A
+// course closed once and bought again is billing, whatever its old row says.
+const frozenCourseIds = (student) => {
+    const enrollments = student?.enrolledCourses || [];
+    const idOf = (e) => String(e.courseId?._id || e.courseId);
+    const billable = new Set(
+        enrollments
+            .filter((e) => e.active !== false && ["in-progress", "away"].includes(e.status))
+            .map(idOf)
     );
+    return new Set(
+        enrollments
+            .filter((e) => ["paused", "discontinued"].includes(e.status))
+            .map(idOf)
+            .filter((courseId) => !billable.has(courseId))
+    );
+};
 
 // Installments this student still owes, overdue or not. Mirrors the backend's
 // getPayableInstallments so the cash-recording modal offers exactly what

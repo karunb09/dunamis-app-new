@@ -324,3 +324,38 @@ test("pausing an already-paused enrollment is refused", async () => {
   assert.equal(res.statusCode, 400);
   assert.match(res.body.message, /already paused/);
 });
+
+test("a learner moved to another instructor is taken off the class they are in now", async () => {
+  const { student, courseId, admin } = await seed();
+  // The payment still names the first instructor; the seat is with the new one.
+  await ClassRoster.updateOne({ courseId }, { $set: { teacherId: oid() } });
+  const params = { id: String(student._id), courseId: String(courseId) };
+  const seat = async () => (await ClassRoster.findOne({ courseId })).students[0].status;
+
+  await pauseEnrollment(adminReq(admin._id, params), mockRes());
+  assert.equal(await seat(), "paused");
+
+  await resumeEnrollment(adminReq(admin._id, params), mockRes());
+  assert.equal(await seat(), "active");
+
+  await discontinueEnrollment(adminReq(admin._id, params), mockRes());
+  assert.equal(await seat(), "removed");
+});
+
+test("a course closed once and bought again: actions apply to the current enrollment", async () => {
+  const { student, courseId, admin } = await seed();
+  await Student.updateOne(
+    { _id: student._id },
+    { $push: { enrolledCourses: { $each: [{ courseId, status: "discontinued" }], $position: 0 } } }
+  );
+
+  const res = mockRes();
+  await pauseEnrollment(
+    adminReq(admin._id, { id: String(student._id), courseId: String(courseId) }),
+    res
+  );
+
+  assert.equal(res.statusCode, 200, res.body?.message);
+  const after = await Student.findById(student._id);
+  assert.deepEqual(after.enrolledCourses.map((e) => e.status), ["discontinued", "paused"]);
+});

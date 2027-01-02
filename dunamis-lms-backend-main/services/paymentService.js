@@ -15,6 +15,7 @@ const {
   notifyUsers,
 } = require("../utils/notificationService");
 const { recordReferralIfAny } = require("../utils/referral");
+const { restoreAwayEnrollment } = require("./enrollmentLapse");
 const { installmentLabel, paymentPeriodLabel } = require("../utils/installmentLabel");
 require("dotenv").config();
 
@@ -216,6 +217,8 @@ const createCashfreeEnrollmentTransaction = async ({
   planType,
   installmentNo = 1,
   dueDate = new Date(),
+  billingRestart = false,
+  rejoin = null,
   referralCode = null,
   initiatedBy = { actor: "student", actorUserId: null },
 }) => {
@@ -253,6 +256,8 @@ const createCashfreeEnrollmentTransaction = async ({
     courseType: pricing.courseType || "fixed",
     termMonths: pricing.termMonths ?? null,
     dueDate,
+    billingRestart,
+    rejoin,
     amount: pricing.amount,
     originalAmount: pricing.originalAmount ?? null,
     discountAmount: pricing.discountAmount ?? 0,
@@ -640,6 +645,7 @@ const fulfillPaidTransaction = async (transactionId) => {
 
   try {
     await applyStudentFulfillment(transaction);
+    await restoreAwayEnrollment(transaction);
     coreFulfilled = true;
     const coreLock = await PaymentTransaction.updateOne(
       { _id: transaction._id, coreFulfilledAt: null },

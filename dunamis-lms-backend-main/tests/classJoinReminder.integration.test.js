@@ -49,7 +49,7 @@ const makeUser = (firstName, accountType) => {
   });
 };
 
-const makeStudent = async (firstName, course, daysLate = null) => {
+const makeStudent = async (firstName, course, daysLate = null, installmentTotal = 6) => {
   const user = await makeUser(firstName, "student");
   const student = await Student.create({
     userId: user._id,
@@ -65,7 +65,7 @@ const makeStudent = async (firstName, course, daysLate = null) => {
               PaymentStatus: "completed",
               monthlyPaymentStatus: "pending",
               installmentNo: 1,
-              installmentTotal: 6,
+              installmentTotal,
               dueDate: new Date(now.getTime() - daysLate * DAY_MS - 3600000),
             },
           ],
@@ -163,6 +163,19 @@ test("paid and in-grace learners are sent to their dashboard, never the Meet lin
 
   await sendJoinLinkReminders(now);
   assert.equal(emails.length, 2, "a class is only reminded once");
+});
+
+test("a learner whose plan ended unpaid is not reminded: there is nothing to join or pay", async () => {
+  const { teacher } = await makeTeacher();
+  const course = await makeCourse();
+  const paid = await makeStudent("Asha", course);
+  const ended = await makeStudent("Kiran", course, 65, 2);
+  await makeClass({ course, teacher, students: [paid, ended] });
+
+  await sendJoinLinkReminders(now);
+
+  assert.equal(emailTo(paid.user).length, 1);
+  assert.deepEqual([emailTo(ended.user).length, noticeTo(ended.user).length], [0, 0]);
 });
 
 test("a learner whose access is paused is asked to pay instead", async () => {

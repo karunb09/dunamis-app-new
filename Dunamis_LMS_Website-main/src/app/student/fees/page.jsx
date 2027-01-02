@@ -11,6 +11,7 @@ import {
   HiOutlineDocumentText,
   HiRefresh,
 } from "react-icons/hi";
+import Link from "next/link";
 import StudentShell from "@/components/student/StudentShell";
 import PaymentModal from "@/components/PopupModals/PaymentModal";
 import { getWebsiteToken, getWebsiteUser } from "@/lib/authSession";
@@ -42,7 +43,36 @@ const formatDateTime = (value) => {
   });
 };
 
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+// Back after a month or more (or already off the class list): the card says what
+// paying now buys instead of how late it is.
+const isWelcomeBack = (due) => due.away || ["restart", "skip"].includes(due.rejoin?.kind);
+
+// One plain sentence on what paying now means after a break.
+const rejoinNote = (due) => {
+  const kind = due.rejoin?.kind;
+  if (kind === "restart") return "Missed months aren't charged. Your new month starts the day you pay.";
+  if (kind === "skip") {
+    return `${plural(due.rejoin.skippedInstallments, "missed month")} ${
+      due.rejoin.skippedInstallments === 1 ? "isn't" : "aren't"
+    } charged.${due.planEndsOn ? ` Your course still ends on ${formatDate(due.planEndsOn)}.` : ""}`;
+  }
+  if (kind === "shift") {
+    return `Your classes were off for ${plural(due.rejoin.daysOff, "day")}, so your next due date moves ${plural(
+      due.rejoin.daysOff,
+      "day"
+    )} later.`;
+  }
+  return null;
+};
+
 const STATUS_META = {
+  welcome: {
+    label: "Welcome back",
+    pill: "bg-orange-50 text-orange-700 ring-orange-200",
+    card: "border-orange-200 bg-orange-50/40",
+  },
   overdue: {
     label: "Overdue",
     pill: "bg-red-50 text-red-700 ring-red-200",
@@ -100,7 +130,9 @@ function SummaryCard({ label, value, hint, tone = "slate" }) {
 }
 
 function DueCard({ due, onPay, paying }) {
-  const meta = STATUS_META[due.status] || STATUS_META.upcoming;
+  const welcome = isWelcomeBack(due);
+  const meta = STATUS_META[welcome ? "welcome" : due.status] || STATUS_META.upcoming;
+  const note = rejoinNote(due);
   const running = isRunning(due);
   const paidCount = Number(due.installmentsPaid || 0);
   const total = Number(due.installmentTotal || 1);
@@ -130,10 +162,14 @@ function DueCard({ due, onPay, paying }) {
           <p className="text-xl font-bold text-slate-950">{formatInr(due.amount)}</p>
         </div>
         <div>
-          <p className="text-xs text-slate-500">Due date</p>
-          <p className="text-sm font-semibold text-slate-800">{formatDate(due.dueDate)}</p>
+          <p className="text-xs text-slate-500">{welcome ? "Pay by" : "Due date"}</p>
+          <p className="text-sm font-semibold text-slate-800">
+            {welcome ? "Today" : formatDate(due.dueDate)}
+          </p>
           <p className="mt-0.5 text-xs text-slate-500">
-            {due.isOverdue
+            {welcome
+              ? "Classes restart once paid"
+              : due.isOverdue
               ? `${due.daysLate} day${due.daysLate === 1 ? "" : "s"} late`
               : due.daysUntilDue === 0
               ? "Due today"
@@ -145,7 +181,10 @@ function DueCard({ due, onPay, paying }) {
           // a bar filling toward a total reads as "nearly finished".
           <div>
             <p className="text-xs text-slate-500">Paying for</p>
-            <p className="text-sm font-semibold text-slate-800">{paymentPeriodLabel(due)}</p>
+            <p className="text-sm font-semibold text-slate-800">
+              {/* A restart buys a month from today, not the month they missed. */}
+              {paymentPeriodLabel(due.rejoin?.kind === "restart" ? { dueDate: new Date() } : due)}
+            </p>
             <p className="mt-0.5 text-xs text-slate-500">
               {paidCount > 0
                 ? `${paidCount} month${paidCount === 1 ? "" : "s"} paid so far`
@@ -161,21 +200,39 @@ function DueCard({ due, onPay, paying }) {
             <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
               <div className="h-full rounded-full bg-orange-500" style={{ width: `${progress}%` }} />
             </div>
+            {due.planEndsOn ? (
+              <p className="mt-1.5 text-xs text-slate-500">
+                Ends {formatDate(due.planEndsOn)} · {plural(due.monthsLeft, "month")} left
+              </p>
+            ) : null}
           </div>
         )}
       </div>
+
+      {note || due.seatReleaseAt ? (
+        <div className="mt-5 space-y-1 rounded-2xl bg-white/80 px-4 py-3 text-sm leading-6 text-slate-700 ring-1 ring-orange-100">
+          {note ? <p>{note}</p> : null}
+          {due.seatReleaseAt ? (
+            <p className="font-semibold text-slate-900">
+              Your seat is kept for you until {formatDate(due.seatReleaseAt)}.
+            </p>
+          ) : null}
+        </div>
+      ) : null}
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <button
           type="button"
           onClick={() => onPay(due)}
           disabled={paying}
-          className="rounded-full bg-orange-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="min-h-12 w-full rounded-full bg-orange-600 px-6 py-3 text-base font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
         >
           {paying
             ? "Starting payment..."
             : due.activeOrder
             ? `Resume payment of ${formatInr(due.amount)}`
+            : welcome
+            ? `Pay ${formatInr(due.amount)} and rejoin`
             : `Pay ${formatInr(due.amount)}`}
         </button>
         {!due.isOverdue ? (
@@ -469,7 +526,18 @@ export default function StudentFeesPage() {
         </div>
       ) : (
         <div className="space-y-6">
-          {summary?.accessRestricted ? (
+          {summary?.accessRestricted && summary.welcomeBack ? (
+            <div className="flex items-start gap-3 rounded-[2rem] border border-orange-200 bg-orange-50 p-6">
+              <HiCheckCircle className="mt-0.5 h-6 w-6 flex-shrink-0 text-orange-600" />
+              <div>
+                <p className="text-lg font-bold text-slate-950">Welcome back!</p>
+                <p className="mt-1 text-[15px] leading-6 text-slate-700">
+                  Pay this month&apos;s fee below and your classes start again right away.
+                  Months you missed aren&apos;t charged.
+                </p>
+              </div>
+            </div>
+          ) : summary?.accessRestricted ? (
             <div className="flex items-start gap-3 rounded-[2rem] border border-red-200 bg-red-50 p-6">
               <HiExclamationCircle className="mt-0.5 h-6 w-6 flex-shrink-0 text-red-600" />
               <div>
@@ -501,8 +569,14 @@ export default function StudentFeesPage() {
             />
             <SummaryCard
               label="Next due"
-              value={formatDate(totals.nextDueDate)}
-              hint={totals.nextDueDate ? "Earliest upcoming date" : "No pending dues"}
+              value={summary?.welcomeBack ? "Today" : formatDate(totals.nextDueDate)}
+              hint={
+                summary?.welcomeBack
+                  ? "Pay to restart your classes"
+                  : totals.nextDueDate
+                  ? "Earliest upcoming date"
+                  : "No pending dues"
+              }
             />
             <SummaryCard
               label="Paid so far"
@@ -535,6 +609,32 @@ export default function StudentFeesPage() {
               </div>
             )}
           </section>
+
+          {summary?.ended?.length ? (
+            <section>
+              <h2 className="text-lg font-bold text-slate-950">Batches that have ended</h2>
+              <div className="mt-3 space-y-3">
+                {summary.ended.map((course) => (
+                  <div
+                    key={course.courseId}
+                    className="rounded-[1.75rem] border border-slate-200 bg-white p-5"
+                  >
+                    <p className="font-semibold text-slate-950">{course.courseName}</p>
+                    <p className="mt-1 text-[15px] leading-6 text-slate-700">
+                      This batch ended while the fee was unpaid, so there&apos;s nothing to pay
+                      for it. To keep learning, choose a new batch.
+                    </p>
+                    <Link
+                      href="/courses"
+                      className="mt-4 inline-flex min-h-12 w-full items-center justify-center rounded-full border border-orange-300 px-6 text-base font-semibold text-orange-700 transition hover:bg-orange-50 sm:w-auto"
+                    >
+                      Choose a new batch
+                    </Link>
+                  </div>
+                ))}
+              </div>
+            </section>
+          ) : null}
 
           {summary?.settled?.length ? (
             <section>

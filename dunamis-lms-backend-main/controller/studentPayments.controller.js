@@ -95,14 +95,15 @@ exports.createInstallmentOrder = asyncHandler(async (req, res) => {
         slotId: entry.payment.slotId,
         sessionType: entry.payment.sessionType,
         amount: entry.amountDue,
-        dueDate: entry.dueDate,
-        installmentNo: entry.nextInstallmentNo,
+        dueDate: entry.charge.dueDate,
+        installmentNo: entry.charge.installmentNo,
         installmentTotal: entry.installmentTotal,
       })),
     });
   }
 
   const entry = matches[0];
+  const { charge } = entry;
   const payment = entry.payment;
 
   // Pre-tenure rows can be missing the instructor/batch the order must be built
@@ -157,7 +158,7 @@ exports.createInstallmentOrder = asyncHandler(async (req, res) => {
     slotId: payment.slotId,
     sessionType: payment.sessionType,
     paymentType: "Installment",
-    installmentNo: entry.nextInstallmentNo,
+    installmentNo: charge.installmentNo,
   });
 
   if (existing?.status === "pending" && existing.paymentSessionId) {
@@ -196,8 +197,10 @@ exports.createInstallmentOrder = asyncHandler(async (req, res) => {
       context,
       pricing,
       planType: "monthly",
-      installmentNo: entry.nextInstallmentNo,
-      dueDate: entry.dueDate,
+      installmentNo: charge.installmentNo,
+      dueDate: charge.dueDate,
+      billingRestart: charge.billingRestart,
+      rejoin: charge.rejoin,
       initiatedBy: { actor: "student", actorUserId: req.user.userId },
     });
   } catch (error) {

@@ -7,13 +7,13 @@
 
 const asyncHandler = require("../utils/asyncHandler");
 const Student = require("../model/student.model");
-const Assessment = require("../model/assessment.model");
+const { shiftOpenAssessment } = require("../services/enrollmentLapse");
 const {
   setRosterMemberStatus,
   applyRostersToSlots,
   rollingRange,
 } = require("../utils/classRoster");
-const { recomputeStudentMode } = require("../services/enrollmentService");
+const { LIVE_ENROLLMENT_STATUSES, recomputeStudentMode } = require("../services/enrollmentService");
 
 const DAY_MS = 86400000;
 
@@ -23,10 +23,13 @@ const IT_SUPPORT_HINT = process.env.IT_SUPPORT_EMAIL
 
 const idOf = (value) => String(value?._id || value || "");
 
-const findEnrollment = (student, courseId) =>
-  (student.enrolledCourses || []).find(
+// A course closed once and bought again has two rows; the live one is meant.
+const findEnrollment = (student, courseId) => {
+  const rows = (student.enrolledCourses || []).filter(
     (enrollment) => idOf(enrollment.courseId) === String(courseId) && enrollment.active !== false
   );
+  return rows.find((row) => LIVE_ENROLLMENT_STATUSES.includes(row.status)) || rows[0];
+};
 
 // The still-outstanding installment for one course, if any.
 const findOpenPayment = (student, courseId) =>
@@ -79,6 +82,7 @@ exports.pauseEnrollment = asyncHandler(async (req, res) => {
   }
 
   enrollment.status = "paused";
+  enrollment.awayAt = null;
   enrollment.pausedAt = new Date();
   enrollment.pausedUntil = resumeOn ? new Date(resumeOn) : null;
   enrollment.pauseReason = reason || "";
@@ -86,11 +90,9 @@ exports.pauseEnrollment = asyncHandler(async (req, res) => {
   enrollment.lifecycleActorId = req.user.userId;
   await student.save();
 
-  const payment = findOpenPayment(student, courseId);
   const roster = await setRosterMemberStatus({
     studentId: student._id,
     courseId,
-    teacherId: payment?.teacherId,
     status: "paused",
   });
   if (roster) {
@@ -149,33 +151,17 @@ exports.resumeEnrollment = asyncHandler(async (req, res) => {
 
   // The learning clock gets the same credit the billing clock just got: an
   // assessment that came due while the learner was frozen was never late.
-  if (pausedDays > 0) {
-    const openAssessment = await Assessment.findOne({
-      studentId: student._id,
-      courseId,
-      status: { $in: ["Pending", "Sent", "Submitted", "Overdue"] },
-    }).sort({ dueDate: 1 });
-
-    if (openAssessment) {
-      const fromDate = new Date(openAssessment.dueDate);
-      const toDate = new Date(fromDate.getTime() + pausedDays * DAY_MS);
-      openAssessment.dueDate = toDate;
-      if (openAssessment.status === "Overdue") openAssessment.status = "Pending";
-      openAssessment.dueDateAdjustments.push({
-        byUserId: req.user.userId,
-        fromDate,
-        toDate,
-        days: pausedDays,
-        reason: `Resumed after ${pausedDays} paused day${pausedDays === 1 ? "" : "s"}`,
-      });
-      await openAssessment.save();
-    }
-  }
+  await shiftOpenAssessment({
+    studentId: student._id,
+    courseId,
+    days: pausedDays,
+    byUserId: req.user.userId,
+    reason: `Resumed after ${pausedDays} paused day${pausedDays === 1 ? "" : "s"}`,
+  });
 
   const roster = await setRosterMemberStatus({
     studentId: student._id,
     courseId,
-    teacherId: payment?.teacherId,
     status: "active",
     fromStatuses: ["paused"],
   });
@@ -230,7 +216,6 @@ exports.discontinueEnrollment = asyncHandler(async (req, res) => {
   const roster = await setRosterMemberStatus({
     studentId: student._id,
     courseId,
-    teacherId: payment?.teacherId,
     status: "removed",
     fromStatuses: ["active", "paused"],
   });

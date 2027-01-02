@@ -38,6 +38,12 @@ const RecordCashModal = ({ open, due, onClose, onRecorded }) => {
   const studentName = due.student?.name?.trim() || "this student";
   // The dues row carries the last PAID installment; cash clears the next one.
   const installmentNo = Number(due.installmentNo || 0) + 1;
+  // Past the 7-day grace the learner's classes were cut, so the server charges
+  // this month only and works out the next due date itself.
+  const daysLateOnPayment = due.dueDate
+    ? dayjs(paymentDate).startOf("day").diff(dayjs(due.dueDate).startOf("day"), "day")
+    : 0;
+  const rejoining = daysLateOnPayment > 7;
 
   // Mirrors the server: the waiver is priced off the amount due and the
   // remainder is still required in full. Floors at ₹1.
@@ -93,7 +99,12 @@ const RecordCashModal = ({ open, due, onClose, onRecorded }) => {
         note: note.trim() || undefined,
       });
 
-      toast.success(result.message || "Cash payment recorded");
+      toast.success(
+        result.rejoin
+          ? `${result.message || "Cash payment recorded"} ${result.rejoin}.`
+          : result.message || "Cash payment recorded",
+        { duration: result.rejoin ? 8000 : 4000 }
+      );
 
       if (result.hint) {
         Swal.fire({
@@ -181,6 +192,14 @@ const RecordCashModal = ({ open, due, onClose, onRecorded }) => {
             </div>
           </dl>
         </div>
+
+        {rejoining && (
+          <p className="mt-4 rounded-2xl bg-orange-50 px-4 py-3 text-xs leading-5 text-orange-800 ring-1 ring-orange-200">
+            Back after a break ({daysLateOnPayment} days late). Only this month is collected; missed
+            time isn't charged. The next due date and installment number are worked out when you
+            record it, and they're noted on the payment.
+          </p>
+        )}
 
         <p className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800 ring-1 ring-amber-200">
           The full amount must be collected. If the student paid less, either collect the balance

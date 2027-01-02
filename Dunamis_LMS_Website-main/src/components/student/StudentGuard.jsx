@@ -108,15 +108,25 @@ export default function StudentGuard({ children }) {
   if (blocked) {
     return (
       <div className="flex min-h-[60vh] items-center justify-center px-6 py-16">
-        <div className="max-w-xl rounded-3xl border border-red-100 bg-white px-8 py-7 text-center shadow-sm">
-          <p className="text-sm font-semibold uppercase tracking-[0.22em] text-red-500">
-            Payment Required
+        <div
+          className={`max-w-xl rounded-3xl border bg-white px-8 py-7 text-center shadow-sm ${
+            restriction.welcomeBack ? "border-orange-100" : "border-red-100"
+          }`}
+        >
+          <p
+            className={`text-sm font-semibold uppercase tracking-[0.22em] ${
+              restriction.welcomeBack ? "text-orange-600" : "text-red-500"
+            }`}
+          >
+            {restriction.welcomeBack ? "Good to see you" : "Payment Required"}
           </p>
-          <h1 className="mt-3 text-2xl font-bold text-slate-950">Course access is paused</h1>
-          <p className="mt-3 text-sm leading-6 text-slate-600">
+          <h1 className="mt-3 text-2xl font-bold text-slate-950">
+            {restriction.welcomeBack ? "Welcome back!" : "Course access is paused"}
+          </h1>
+          <p className="mt-3 text-[15px] leading-6 text-slate-700">
             {restriction.message || "Please clear your overdue installment to continue."}
           </p>
-          {restriction.overduePayments?.[0]?.dueDate ? (
+          {!restriction.welcomeBack && restriction.overduePayments?.[0]?.dueDate ? (
             <p className="mt-3 text-sm font-semibold text-slate-700">
               Due date: {new Date(restriction.overduePayments[0].dueDate).toLocaleDateString("en-IN")}
             </p>
@@ -124,9 +134,9 @@ export default function StudentGuard({ children }) {
           <button
             type="button"
             onClick={() => router.replace("/student/fees")}
-            className="mt-6 rounded-full bg-orange-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-orange-700"
+            className="mt-6 min-h-12 rounded-full bg-orange-600 px-6 py-3 text-base font-semibold text-white transition hover:bg-orange-700"
           >
-            Pay now and restore access
+            {restriction.welcomeBack ? "Pay and restart my classes" : "Pay now and restore access"}
           </button>
         </div>
       </div>

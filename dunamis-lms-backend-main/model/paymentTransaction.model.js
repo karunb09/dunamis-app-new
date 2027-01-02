@@ -122,6 +122,25 @@ const paymentTransactionSchema = new mongoose.Schema(
     termMonths: { type: Number, default: null },
     termStartAt: { type: Date, default: null },
     dueDate: { type: Date, default: null },
+    // Set when the installment is paid after class access was cut. A running
+    // course back from 30+ days away restarts billing on the payment day
+    // (billingRestart); a shorter gap moves the due date by the days classes
+    // were off; a fixed course skips the months that went by unpaid.
+    billingRestart: { type: Boolean, default: false },
+    rejoin: {
+      type: new mongoose.Schema(
+        {
+          kind: { type: String, enum: ["restart", "shift", "skip"], required: true },
+          daysLate: { type: Number, default: 0 },
+          daysOff: { type: Number, default: 0 },
+          skippedInstallments: { type: Number, default: 0 },
+          missedDueDate: { type: Date, default: null },
+          reason: { type: String, default: "" },
+        },
+        { _id: false }
+      ),
+      default: null,
+    },
     amount: { type: Number, required: true, min: 1 },
     currency: { type: String, enum: ["INR"], default: "INR" },
     gateway: { type: String, enum: ["cashfree", "manual"], default: "cashfree" },
