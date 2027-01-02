@@ -46,7 +46,11 @@ const {
   runEnrollmentLapse,
 } = require("../services/enrollmentLapse");
 const { heldSeatCounts, registerRosterMembership } = require("../utils/classRoster");
+const PaymentTransaction = require("../model/paymentTransaction.model");
+const { fulfillPaidTransaction } = require("../services/paymentService");
+const { createInstallmentOrder } = require("../controller/studentPayments.controller");
 const { recordCashInstallment } = require("../controller/payments.controller");
+const cashfree = require("../utils/cashfreeClient");
 const { COMMUNICATION_MATRIX, MATRIX_ROWS } = require("../utils/communicationMatrix");
 
 const DAY_MS = 86400000;
@@ -459,6 +463,50 @@ test("paying while away rejoins the same batch and credits the time off", async 
 
   const assessment = await Assessment.findOne({ studentId: student._id }).lean();
   assert.equal(assessment.dueDate.getTime(), assessmentDue.getTime() + 33 * DAY_MS);
+});
+
+test("paying online while away does the same as cash", async (t) => {
+  const { user, student, course } = await seed({
+    dueDate: daysAgo(40),
+    status: "away",
+    awayAt: daysAgo(5),
+    memberStatus: "paused",
+  });
+  t.mock.method(cashfree, "createCashfreeOrder", async () => ({
+    cf_order_id: 1,
+    payment_session_id: "session",
+    order_status: "ACTIVE",
+    order_expiry_time: daysAhead(1).toISOString(),
+  }));
+
+  const res = mockRes();
+  await createInstallmentOrder(
+    {
+      user: { accountType: "student", userId: String(user._id) },
+      body: { courseId: String(course._id) },
+    },
+    res
+  );
+  assert.equal(res.statusCode, 200, res.body?.message);
+  assert.equal(res.body.order.amount, 2000, "one month");
+
+  await PaymentTransaction.updateOne(
+    { _id: res.body.transactionId },
+    { status: "paid", paidAt: new Date() }
+  );
+  const result = await fulfillPaidTransaction(res.body.transactionId);
+  await drain();
+  assert.equal(result.fulfilled, true, result.error);
+
+  const after = await loadStudent(student._id);
+  assert.equal(after.enrolledCourses[0].status, "in-progress");
+  assert.equal(after.enrolledCourses[0].pausedDaysTotal, 33);
+  assert.equal(await memberStatus(student._id), "active");
+  assert.equal(
+    istDay(latestPayment(after).dueDate),
+    istDay(addOneIstMonth(new Date())),
+    "a month from today"
+  );
 });
 
 test("a learner moved to another instructor leaves and rejoins the class they are in now", async () => {
