@@ -12,7 +12,7 @@ const {
   notifyScheduleChangeRequested,
 } = require("../services/scheduleChangeNotifications");
 const { getMaxStudents, isUnlimited } = require("../utils/slotCapacity");
-const { hasSlotStarted } = require("../utils/classRoster");
+const { hasSlotStarted, heldSeatCounts } = require("../utils/classRoster");
 const { isOfflineClass } = require("../utils/meetingLink");
 const {
   IT_SUPPORT_HINT,
@@ -481,6 +481,21 @@ exports.getAvailableSlots = asyncHandler(async (req, res) => {
       );
     }
 
+    // Paused and away learners keep their seat but are not in Slot.students,
+    // so the query's head count alone would offer their seat to someone else.
+    const heldByClass = await heldSeatCounts(
+      slots.filter((slot) => slot.slotType === "enrolled").map((slot) => slot.parentAvailabilityId)
+    );
+    const heldSeatsOf = (slot) =>
+      slot.slotType === "enrolled"
+        ? heldByClass.get(String(slot.parentAvailabilityId || "")) || 0
+        : 0;
+    slots = slots.filter(
+      (slot) =>
+        isUnlimited(slot.maxStudents) ||
+        (slot.students || []).length + heldSeatsOf(slot) < Number(slot.maxStudents || 0)
+    );
+
     const teacherIds = [
       ...new Set(
         slots
@@ -515,11 +530,12 @@ exports.getAvailableSlots = asyncHandler(async (req, res) => {
 
     const decoratedSlots = slots.map((slot) => {
       const plainSlot = slot.toObject ? slot.toObject() : slot;
-      const studentCount = Number.isFinite(Number(plainSlot.currentStudentsCount))
-        ? Number(plainSlot.currentStudentsCount)
-        : Array.isArray(plainSlot.students)
-        ? plainSlot.students.length
-        : 0;
+      const studentCount =
+        (Number.isFinite(Number(plainSlot.currentStudentsCount))
+          ? Number(plainSlot.currentStudentsCount)
+          : Array.isArray(plainSlot.students)
+          ? plainSlot.students.length
+          : 0) + heldSeatsOf(plainSlot);
       const maxStudents = Number(plainSlot.maxStudents) || 0;
       const availabilityDays =
         availabilityDaysById.get(String(plainSlot.parentAvailabilityId || "")) ||

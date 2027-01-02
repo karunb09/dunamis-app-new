@@ -217,6 +217,21 @@ const DELIVERY_MODE_MATCH = {
   online: { $or: [{ deliveryMode: "online" }, { deliveryMode: null, branchId: null }] },
 };
 
+// Payments belonging to an enrollment that is now in `status`. Resolved to
+// {studentId, courseId} pairs first, like buildSearchMatch, so the main $match
+// stays index-eligible.
+const buildEnrollmentStatusMatch = async (status) => {
+  const students = await Student.find({ "enrolledCourses.status": status })
+    .select("enrolledCourses.courseId enrolledCourses.status")
+    .lean();
+  const pairs = students.flatMap((s) =>
+    s.enrolledCourses
+      .filter((e) => e.status === status)
+      .map((e) => ({ studentId: s._id, courseId: e.courseId }))
+  );
+  return pairs.length ? { $or: pairs } : { _id: null };
+};
+
 const buildPaymentsQuery = async (q, area) => {
   const dateField = q.dateField || "createdAt";
   const sortField = q.sort || (dateField === "paidAt" ? "paidAt" : "createdAt");
@@ -227,7 +242,10 @@ const buildPaymentsQuery = async (q, area) => {
   const match = {};
   if (q.status?.length) match.status = { $in: q.status };
   if (q.gateway) match.gateway = q.gateway;
-  if (q.deliveryMode) match.$and = [DELIVERY_MODE_MATCH[q.deliveryMode]];
+  match.$and = [];
+  if (q.deliveryMode) match.$and.push(DELIVERY_MODE_MATCH[q.deliveryMode]);
+  if (q.enrollmentStatus) match.$and.push(await buildEnrollmentStatusMatch(q.enrollmentStatus));
+  if (!match.$and.length) delete match.$and;
   if (q.paymentType) match.paymentType = q.paymentType;
   if (q.courseId) match.courseId = toId(q.courseId);
   if (q.branchId) match.branchId = toId(q.branchId);
@@ -324,6 +342,7 @@ exports.listDues = asyncHandler(async (req, res) => {
     studentId: q.studentId ? new mongoose.Types.ObjectId(q.studentId) : null,
     minDaysLate: q.minDaysLate ?? null,
     scope: await getScope(req),
+    away: q.view === "away",
   });
 
   const total = result.total?.[0]?.count || 0;
@@ -442,6 +461,7 @@ const exportDues = async (q, area) => {
     minDaysLate: q.minDaysLate ?? null,
     withRows: true,
     scope: area,
+    away: q.view === "away",
   });
 
   return { rows: result.rows || [], total: result.total?.[0]?.count || 0 };
@@ -625,7 +645,10 @@ exports.recordCashInstallment = asyncHandler(async (req, res) => {
   }
   if (!(await studentInScope(await getScope(req), student._id))) return notFound(res, "Student");
 
-  const payable = getPayableInstallments(student);
+  // A back-dated collection is priced as of the day the cash changed hands:
+  // whether the learner was back from a break depends on it.
+  const paidAt = paymentDate ? new Date(paymentDate) : new Date();
+  const payable = getPayableInstallments(student, paidAt);
   const matches = payable.filter((entry) => {
     const entryCourseId = entry.payment.courseId?._id || entry.payment.courseId;
     if (String(entryCourseId) !== String(courseId)) return false;
@@ -651,13 +674,14 @@ exports.recordCashInstallment = asyncHandler(async (req, res) => {
         slotId: entry.payment.slotId,
         sessionType: entry.payment.sessionType,
         amount: entry.amountDue,
-        dueDate: entry.dueDate,
-        installmentNo: entry.nextInstallmentNo,
+        dueDate: entry.charge.dueDate,
+        installmentNo: entry.charge.installmentNo,
       })),
     });
   }
 
   const entry = matches[0];
+  const { charge } = entry;
   const payment = entry.payment;
   const resolvedCourseId = payment.courseId?._id || payment.courseId;
 
@@ -685,12 +709,12 @@ exports.recordCashInstallment = asyncHandler(async (req, res) => {
   const collectionLabel = installmentLabel({
     paymentType: "Installment",
     courseType: entry.courseType,
-    installmentNo: entry.nextInstallmentNo,
+    installmentNo: charge.installmentNo,
     installmentTotal: entry.installmentTotal,
   });
   const collectionPhrase = collectionLabel
     ? `installment ${collectionLabel}`
-    : `monthly payment ${entry.nextInstallmentNo}`;
+    : `monthly payment ${charge.installmentNo}`;
 
   // Full installment only: a short cash collection must not silently close the
   // installment and roll the due date forward.
@@ -716,7 +740,7 @@ exports.recordCashInstallment = asyncHandler(async (req, res) => {
     slotId: payment.slotId,
     sessionType: payment.sessionType,
     paymentType: "Installment",
-    installmentNo: entry.nextInstallmentNo,
+    installmentNo: charge.installmentNo,
   });
 
   if (existing) {
@@ -726,17 +750,16 @@ exports.recordCashInstallment = asyncHandler(async (req, res) => {
     return res.status(409).json({
       success: false,
       message: alreadyPaid
-        ? `Installment ${entry.nextInstallmentNo} is already recorded as paid (${existing.merchantOrderId}).`
-        : `The student has an online payment in progress for installment ${entry.nextInstallmentNo}. Wait for it to settle or cancel it before recording cash.`,
+        ? `Installment ${charge.installmentNo} is already recorded as paid (${existing.merchantOrderId}).`
+        : `The student has an online payment in progress for installment ${charge.installmentNo}. Wait for it to settle or cancel it before recording cash.`,
       transactionStatus: existing.status,
       merchantOrderId: existing.merchantOrderId,
     });
   }
 
-  const paidAt = paymentDate ? new Date(paymentDate) : new Date();
   const merchantOrderId = `cash_${Date.now()}_${student._id
     .toString()
-    .slice(-6)}_${String(resolvedCourseId).slice(-6)}_i${entry.nextInstallmentNo}_${crypto
+    .slice(-6)}_${String(resolvedCourseId).slice(-6)}_i${charge.installmentNo}_${crypto
     .randomBytes(3)
     .toString("hex")}`;
 
@@ -753,14 +776,16 @@ exports.recordCashInstallment = asyncHandler(async (req, res) => {
     planType: "monthly",
     planMonths: entry.installmentTotal,
     paymentType: "Installment",
-    installmentNo: entry.nextInstallmentNo,
+    installmentNo: charge.installmentNo,
     installmentTotal: entry.installmentTotal,
     courseType: entry.courseType || "fixed",
     termMonths: entry.termMonths ?? null,
     // The contractual installment, not the discounted one — a one-off waiver
     // must not reprice the rest of the schedule.
     installmentAmount: entry.amountDue,
-    dueDate: entry.dueDate,
+    dueDate: charge.dueDate,
+    billingRestart: charge.billingRestart,
+    rejoin: charge.rejoin,
     amount,
     originalAmount: discounted.originalAmount ?? null,
     discountAmount: discounted.discountAmount ?? 0,
@@ -794,6 +819,7 @@ exports.recordCashInstallment = asyncHandler(async (req, res) => {
           note: note || null,
           paidAt,
           discountAmount: discounted.discountAmount ?? 0,
+          rejoin: charge.rejoin?.reason || null,
         },
       },
     ],
@@ -822,8 +848,9 @@ exports.recordCashInstallment = asyncHandler(async (req, res) => {
     transactionId: transaction._id,
     merchantOrderId,
     amount,
-    installmentNo: entry.nextInstallmentNo,
+    installmentNo: charge.installmentNo,
     installmentTotal: entry.installmentTotal,
+    rejoin: charge.rejoin?.reason || null,
   });
 });
 

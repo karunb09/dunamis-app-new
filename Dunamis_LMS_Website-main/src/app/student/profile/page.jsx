@@ -470,7 +470,9 @@ export default function StudentProfilePage() {
             <h2 className="text-xl font-semibold text-gray-900">Payment Details</h2>
             {accessStatus?.accessRestricted ? (
               <div className="mt-5 rounded-2xl border border-red-100 bg-red-50 p-5">
-                <p className="font-semibold text-red-700">Installment overdue</p>
+                <p className="font-semibold text-red-700">
+                  {accessStatus.welcomeBack ? "Welcome back" : "Installment overdue"}
+                </p>
                 <p className="mt-2 text-sm text-red-700">
                   {accessStatus.message || "Please clear your overdue installment to restore course access."}
                 </p>

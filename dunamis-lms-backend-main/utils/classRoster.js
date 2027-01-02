@@ -7,6 +7,10 @@ const { getMaxStudents } = require("./slotCapacity");
 // How many weeks of dated slots to keep generated ahead of today.
 const ROLLING_WEEKS = 3;
 
+// Members who hold a seat in the class. Only "active" ones are written into the
+// dated slots, so a slot's own head count misses the paused ones.
+const SEATED_STATUSES = ["active", "paused"];
+
 const startOfDay = (value) => {
   const date = new Date(value || new Date());
   date.setHours(0, 0, 0, 0);
@@ -139,12 +143,30 @@ const registerRosterMembership = async (transaction) => {
   );
   if (alreadyActive) return roster;
 
-  const activeCount = (roster.students || []).filter(
-    (member) => member.status === "active"
+  // A paused or away member is off the slot lists but still holds a seat, so
+  // they count here — otherwise their seat is sold while they're gone. A
+  // returning member is reactivated before this runs (services/enrollmentLapse.js).
+  const seatedCount = (roster.students || []).filter((member) =>
+    SEATED_STATUSES.includes(member.status)
   ).length;
-  if (activeCount >= roster.maxStudents) {
+  if (seatedCount >= roster.maxStudents) {
     throw new Error("Selected class is full. Payment requires manual fulfillment.");
   }
+
+  // Someone who left this class and bought it again still has their old row.
+  await ClassRoster.updateOne(
+    {
+      _id: roster._id,
+      students: { $elemMatch: { studentId: transaction.studentId, status: "removed" } },
+    },
+    {
+      $set: {
+        "students.$.status": "active",
+        "students.$.transactionRef": transaction._id,
+        "students.$.enrolledAt": new Date(),
+      },
+    }
+  );
 
   await ClassRoster.updateOne(
     { _id: roster._id, "students.studentId": { $ne: transaction.studentId } },
@@ -163,6 +185,31 @@ const registerRosterMembership = async (transaction) => {
   return ClassRoster.findById(roster._id);
 };
 
+// Seats held by paused members, per recurring class (parentAvailabilityId).
+// Add to a dated slot's head count to see whether the class is really full.
+const heldSeatCounts = async (parentAvailabilityIds, { exceptStudentId = null } = {}) => {
+  const ids = [...new Set((parentAvailabilityIds || []).filter(Boolean).map(String))];
+  if (!ids.length) return new Map();
+
+  const rosters = await ClassRoster.find({
+    parentAvailabilityId: { $in: ids.map((id) => new mongoose.Types.ObjectId(id)) },
+    status: "active",
+    "students.status": "paused",
+  })
+    .select("parentAvailabilityId students.studentId students.status")
+    .lean();
+
+  return new Map(
+    rosters.map((roster) => [
+      String(roster.parentAvailabilityId),
+      roster.students.filter(
+        (member) =>
+          member.status === "paused" && String(member.studentId) !== String(exceptStudentId)
+      ).length,
+    ])
+  );
+};
+
 // Soft-removes a student's active membership from one teacher's roster for a
 // course, so a later reassignment can move them elsewhere. Returns the roster
 // doc found, or null when the enrollment predates ClassRoster (caller must
@@ -172,7 +219,9 @@ const removeRosterMembership = async ({ studentId, courseId, teacherId }) =>
 
 // Moves a member between active / paused / removed. Pausing keeps the seat
 // against capacity but stops applyRostersToSlots writing them into future
-// slots, which is what takes them off the teacher's register.
+// slots, which is what takes them off the teacher's register. Leave teacherId out
+// when all you have is a payment's: it names the first instructor, not the one a
+// moved learner is with now.
 const setRosterMemberStatus = async ({
   studentId,
   courseId,
@@ -181,7 +230,7 @@ const setRosterMemberStatus = async ({
   fromStatuses = ["active"],
 }) => {
   const roster = await ClassRoster.findOne({
-    teacherId,
+    ...(teacherId ? { teacherId } : {}),
     courseId,
     status: "active",
     students: { $elemMatch: { studentId, status: { $in: fromStatuses } } },
@@ -288,6 +337,8 @@ const getStudentSchedules = async (studentId) => {
 
 module.exports = {
   ROLLING_WEEKS,
+  SEATED_STATUSES,
+  heldSeatCounts,
   rollingRange,
   hasSlotStarted,
   parseTimeMinutes,

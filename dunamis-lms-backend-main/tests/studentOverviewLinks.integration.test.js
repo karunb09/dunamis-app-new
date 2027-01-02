@@ -165,7 +165,7 @@ test("a class at a branch has no link anywhere on the profile", async () => {
 
 test("a learner whose access is paused can't read the link; staff still can", async () => {
   const { student, course } = await scenario();
-  const owe = (daysLate) =>
+  const owe = (daysLate, installmentTotal = 6) =>
     Student.updateOne(
       { _id: student._id },
       {
@@ -179,7 +179,7 @@ test("a learner whose access is paused can't read the link; staff still can", as
               PaymentStatus: "completed",
               monthlyPaymentStatus: "pending",
               installmentNo: 1,
-              installmentTotal: 6,
+              installmentTotal,
               dueDate: new Date(Date.now() - daysLate * 24 * 3600000 - 3600000),
             },
           ],
@@ -196,4 +196,8 @@ test("a learner whose access is paused can't read the link; staff still can", as
   assert.equal(locked.meetingLink, "");
   assert.equal(locked.startTime, "17:00", "the rest of the schedule still shows");
   assert.equal((await slotDetailsFor(student, "admin")).meetingLink, link);
+
+  await owe(65, 2);
+  const ended = await slotDetailsFor(student, "student");
+  assert.equal(ended.meetingLink, "", "a plan that ended unpaid doesn't lock the portal, but has no link");
 });

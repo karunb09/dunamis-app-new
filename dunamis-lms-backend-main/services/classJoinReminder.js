@@ -11,7 +11,7 @@ const {
   classReminderEmailTemplate,
 } = require("../mail/classJoinLinkEmail");
 const { formatTime } = require("../mail/attendanceReportEmail");
-const { buildPaymentAccessStatus } = require("./enrollmentService");
+const { buildPaymentAccessStatus, getEndedCourseIds } = require("./enrollmentService");
 const { isOfflineClass, resolveSlotJoinLink } = require("../utils/meetingLink");
 const { minutesUntilSlot } = require("../utils/slotTime");
 
@@ -93,9 +93,12 @@ async function remindEnrolledClasses(now) {
         return;
       }
 
-      const students = await Student.find({ _id: { $in: slot.students } })
-        .populate("userId", "name email _id")
-        .lean();
+      // A learner whose plan ended unpaid has nothing to join and nothing to pay.
+      const students = (
+        await Student.find({ _id: { $in: slot.students } })
+          .populate("userId", "name email _id")
+          .lean()
+      ).filter((student) => !getEndedCourseIds(student, now).has(String(slot.courseId?._id)));
 
       const paused = students.filter(
         (student) => buildPaymentAccessStatus(student, now).accessRestricted

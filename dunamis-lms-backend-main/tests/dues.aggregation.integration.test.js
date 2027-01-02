@@ -275,3 +275,36 @@ test("rows carry the student, course and days-late an operator needs to chase", 
   assert.ok(row.student.name.startsWith("Test Student"));
   assert.ok(row.paymentId, "paymentId is needed to target reminder/extend actions");
 });
+
+test("a course closed once and bought again is billed again", async () => {
+  const courseA = oid();
+  const slotOld = oid();
+  const slotNew = oid();
+  const buyAgain = async (oldRow) => {
+    const student = await makeStudent([
+      {
+        ...installment({ courseId: courseA, slotId: slotOld, installmentNo: 2, dueDate: daysAgo(90), monthlyPaymentStatus: "completed" }),
+        writtenOffAt: daysAgo(60),
+      },
+      installment({ courseId: courseA, slotId: slotNew, installmentNo: 1, dueDate: daysAgo(10) }),
+    ]);
+    await Student.updateOne(
+      { _id: student._id },
+      { $set: { enrolledCourses: [{ courseId: courseA, ...oldRow }, { courseId: courseA, status: "in-progress" }] } }
+    );
+    return student;
+  };
+  await buyAgain({ status: "discontinued" });
+  await buyAgain({ status: "paused", active: false });
+  const closed = await buyAgain({ status: "discontinued" });
+  await Student.updateOne({ _id: closed._id }, { $set: { "enrolledCourses.1.status": "discontinued" } });
+
+  const overdue = (await Student.find({}))
+    .filter((student) => getOverdueInstallmentPayments(student).length)
+    .map((student) => String(student._id));
+  const { rows } = await aggregateOutstandingInstallments({ limit: 100 });
+
+  assert.equal(overdue.length, 2, "only the learner who closed it twice owes nothing");
+  assert.deepEqual(rows.map((row) => String(row.studentId)).sort(), overdue.sort());
+  assert.deepEqual(rows.map((row) => row.installmentNo), [1, 1]);
+});

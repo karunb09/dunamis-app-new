@@ -1,6 +1,24 @@
 const PaymentTransaction = require("../model/paymentTransaction.model");
 const { getCashfreeMode } = require("../utils/cashfreeClient");
-const { getPayableInstallments, ACCESS_GRACE_DAYS } = require("./enrollmentService");
+const {
+  getInstallmentCharges,
+  addOneIstMonth,
+  ACCESS_GRACE_DAYS,
+  SEAT_HOLD_DAYS,
+} = require("./enrollmentService");
+
+const DAY_MS = 86400000;
+
+// A fixed plan's last day: the end of its final month, counted from the
+// installment about to be paid. Running courses have none.
+const planEndsOn = (entry) => {
+  if (entry.courseType === "running") return null;
+  let end = entry.charge.dueDate;
+  for (let n = entry.charge.installmentNo; n <= entry.installmentTotal; n += 1) {
+    end = addOneIstMonth(end);
+  }
+  return end;
+};
 
 // Once inside this window the fee is treated as "due now" in the UI rather than
 // a far-off upcoming payment. Matches the reminder cron's 7-day lookahead.
@@ -61,7 +79,19 @@ const buildHistory = (student) =>
 // The student fees page (and the chatbot's "what do I owe?") in one shape.
 // Expects payments.courseId and enrolledCourses.courseId populated.
 async function buildFeesSummary(student, asOf = new Date()) {
-  const payable = getPayableInstallments(student, asOf);
+  const charges = getInstallmentCharges(student, asOf);
+  const payable = charges.filter((entry) => !entry.charge.ended);
+
+  // Fixed plans whose last month went by unpaid: nothing is left to buy, so the
+  // page offers a new batch instead of a payment.
+  const ended = charges
+    .filter((entry) => entry.charge.ended)
+    .map((entry) => ({
+      courseId: entry.payment.courseId?._id || entry.payment.courseId || null,
+      courseName: entry.payment.courseId?.name || "Course",
+      courseCode: entry.payment.courseId?.code || "",
+      lastDueDate: entry.dueDate,
+    }));
 
   // Any checkout the student already started, so the page can resume it instead
   // of creating a second order for the same installment.
@@ -87,6 +117,7 @@ async function buildFeesSummary(student, asOf = new Date()) {
     const courseId = payment.courseId?._id || payment.courseId || null;
     const key = enrollmentKey(courseId, payment.slotId, payment.sessionType);
     const openOrder = openOrderByEnrollment.get(key) || null;
+    const { charge } = entry;
 
     return {
       courseId,
@@ -102,12 +133,27 @@ async function buildFeesSummary(student, asOf = new Date()) {
       daysLate: entry.daysLate,
       daysUntilDue: entry.daysUntilDue,
       // The installment the student is about to pay, not the one already paid.
-      installmentNo: entry.nextInstallmentNo,
+      // After a break on a fixed plan it skips the months that went by.
+      installmentNo: charge.installmentNo,
       installmentTotal: entry.installmentTotal,
       installmentsPaid: entry.installmentNo,
       courseType: entry.courseType || "fixed",
       termMonths: entry.termMonths || null,
       planMonths: entry.planMonths || entry.installmentTotal,
+      planEndsOn: planEndsOn(entry),
+      monthsLeft:
+        entry.courseType === "running" ? null : entry.installmentTotal - charge.installmentNo + 1,
+      away: entry.away,
+      seatReleaseAt: entry.awayAt
+        ? new Date(new Date(entry.awayAt).getTime() + SEAT_HOLD_DAYS * DAY_MS)
+        : null,
+      rejoin: charge.rejoin
+        ? {
+            kind: charge.rejoin.kind,
+            daysOff: charge.rejoin.daysOff,
+            skippedInstallments: charge.rejoin.skippedInstallments,
+          }
+        : null,
       activeOrder: openOrder
         ? { ...serializeOrder(openOrder), transactionId: openOrder._id }
         : null,
@@ -116,14 +162,19 @@ async function buildFeesSummary(student, asOf = new Date()) {
 
   // Late but inside the grace window keeps access; only "overdue" blocks.
   const blocking = dues.filter((due) => due.status === "overdue");
+  const welcomeBack = blocking.some(
+    (due) => due.away || ["restart", "skip"].includes(due.rejoin?.kind)
+  );
   const late = dues.filter((due) => due.isOverdue);
   const history = buildHistory(student);
 
   // Enrollments with nothing left to pay still belong on the page, so a student
   // who has cleared a course can see it as settled.
-  const duesByCourse = new Set(dues.map((due) => String(due.courseId)));
+  const duesByCourse = new Set(
+    [...dues, ...ended].map((due) => String(due.courseId))
+  );
   const settled = (student.enrolledCourses || [])
-    .filter((enrollment) => enrollment.active !== false)
+    .filter((enrollment) => enrollment.active !== false && enrollment.status !== "discontinued")
     .filter((enrollment) => {
       const courseId = enrollment.courseId?._id || enrollment.courseId;
       return courseId && !duesByCourse.has(String(courseId));
@@ -140,10 +191,12 @@ async function buildFeesSummary(student, asOf = new Date()) {
     asOf,
     accessRestricted: blocking.length > 0,
     graceDays: ACCESS_GRACE_DAYS,
-    message:
-      blocking.length > 0
-        ? "Course access is restricted until the overdue installment is paid."
-        : "Course access is active.",
+    welcomeBack,
+    message: !blocking.length
+      ? "Course access is active."
+      : welcomeBack
+      ? "Pay this month's fee to restart your classes. Missed months aren't charged."
+      : "Course access is restricted until the overdue installment is paid.",
     totals: {
       outstanding: dues.reduce((sum, due) => sum + Number(due.amount || 0), 0),
       overdueAmount: late.reduce((sum, due) => sum + Number(due.amount || 0), 0),
@@ -153,6 +206,7 @@ async function buildFeesSummary(student, asOf = new Date()) {
       nextDueDate: dues[0]?.dueDate || null,
     },
     dues,
+    ended,
     settled,
     history,
   };

@@ -37,6 +37,10 @@ const COMMUNICATION_MATRIX = {
   // Missing branch check-in / check-out nudges. Admins read the same gaps off the
   // Instructor Check-ins page, so AA/BDE copies would only be noise.
   instructorCheckIn: { learner: false, instructor: true, aa: false, bde: false, channel: "email" },
+  // Not on the sheet (Dec 2026): fee unpaid 30 days, learner off the class list
+  // with the seat held; and 30 days later, the seat given up.
+  learnerAway: { learner: true, instructor: false, aa: true, bde: true, channel: "email" },
+  seatReleased: { learner: true, instructor: false, aa: true, bde: true, channel: "email" },
 };
 
 const RECEIPT = "Receipt — always sent";
@@ -98,6 +102,18 @@ const MATRIX_ROWS = [
     section: "other",
     label: "Missing branch check-in / check-out",
     locked: { learner: NOT_APPLICABLE },
+  },
+  {
+    event: "learnerAway",
+    section: "learners",
+    label: "Learner away (fee unpaid 30 days)",
+    locked: { instructor: NOT_APPLICABLE },
+  },
+  {
+    event: "seatReleased",
+    section: "learners",
+    label: "Seat released (away 30 more days) or plan ended unpaid",
+    locked: { instructor: NOT_APPLICABLE },
   },
 ];
 

@@ -132,7 +132,15 @@ const PaymentsTab = ({ student, onRefresh }) => {
             // carries installmentNo 1, and would otherwise fall through to the
             // running-course period label and read as a month.
             installmentInfo:
-                payment.paymentType === "Installment" ? installmentSummary(payment) : "-"
+                payment.paymentType === "Installment" ? installmentSummary(payment) : "-",
+            // Why the schedule moved (a break, a pause, an extension) or why the
+            // balance was closed without payment.
+            note: [
+                ...(payment.dueDateAdjustments || []).map((adjustment) => adjustment.reason),
+                payment.writtenOffAt ? `Written off: ${payment.writtenOffReason || "no reason given"}` : null,
+            ]
+                .filter(Boolean)
+                .join(" · "),
         };
     });
 
@@ -173,7 +181,18 @@ const PaymentsTab = ({ student, onRefresh }) => {
         { Header: "Discount", accessor: "discount" },
         { Header: "Time & Date", accessor: "dateTime" },
         { Header: "Payment Type", accessor: "paymentType" },
-        { Header: "Installment", accessor: "installmentInfo" },
+        {
+            Header: "Installment",
+            accessor: "installmentInfo",
+            render: (value, row) => (
+                <div className="min-w-0">
+                    <span>{value}</span>
+                    {row.note && (
+                        <p className="mt-0.5 max-w-xs text-[11px] leading-4 text-orange-700">{row.note}</p>
+                    )}
+                </div>
+            ),
+        },
         { Header: "Payment Mode", accessor: "paymentMode" },
         { Header: "Transaction ID", accessor: "transactionId" },
         {

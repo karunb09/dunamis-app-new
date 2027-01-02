@@ -141,3 +141,28 @@ test("manual enrollment anchors on the admin's payment date and a late cash inst
   assert.equal(istDay(second.paidAt), "2026-10-21");
   assert.equal(istDay(second.dueDate), "2026-11-14", "paying a week late keeps the 14th");
 });
+
+test("a learner already enrolled in the course can't be enrolled in it again", async () => {
+  const { student, course, teacher, slot } = await seed();
+  const enroll = () =>
+    call(adminEnrollStudent, {
+      studentId: String(student._id),
+      courseId: String(course._id),
+      teacherId: String(teacher._id),
+      slotId: String(slot._id),
+      sessionType: "standard",
+      planType: "monthly",
+      planMonths: 6,
+      amount: 2000,
+    });
+  assert.equal((await enroll()).statusCode, 200);
+
+  const again = await enroll();
+
+  assert.equal(again.statusCode, 409);
+  assert.match(again.body.hint, /Payments tab/);
+  assert.equal((await Student.findById(student._id)).payments.length, 1);
+
+  await Student.updateOne({ _id: student._id }, { $set: { "enrolledCourses.0.status": "discontinued" } });
+  assert.equal((await enroll()).statusCode, 200, "a closed enrollment doesn't block a new one");
+});

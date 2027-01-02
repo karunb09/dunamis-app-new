@@ -147,6 +147,7 @@ function coursesReply(student) {
     if (enrollment.status === "paused") {
       return enrollment.pausedUntil ? `paused until ${dateLabel(enrollment.pausedUntil)}` : "paused";
     }
+    if (enrollment.status === "away") return "on a break: pay this month's fee to rejoin";
     return enrollment.status === "completed" ? "completed" : "in progress";
   };
   return {

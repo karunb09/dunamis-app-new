@@ -50,7 +50,7 @@ const makeCourse = (fields = {}) => {
   return Course.create({ name: "Drums", code: `DRM-${seq}`, level: "beginner", mode: "online", ...fields });
 };
 
-const makeStudent = async (firstName, { dueInDays, owes = course }) => {
+const makeStudent = async (firstName, { dueInDays, owes = course, installmentTotal = 6 }) => {
   const user = await makeUser(firstName, "student");
   return Student.create({
     userId: user._id,
@@ -63,7 +63,7 @@ const makeStudent = async (firstName, { dueInDays, owes = course }) => {
         PaymentStatus: "completed",
         monthlyPaymentStatus: "pending",
         installmentNo: 1,
-        installmentTotal: 6,
+        installmentTotal,
         dueDate: daysFromNow(dueInDays),
       },
     ],
@@ -166,6 +166,14 @@ test("a learner locked before the job existed may know any link emailed until th
   );
   await askForNewClassLinks(daysFromNow(1));
   assert.equal(emails.length, 1, "a link set after emails stopped is safe");
+});
+
+test("a learner whose plan ended unpaid still holds the link, so a new one is asked for", async () => {
+  await makeRoster([await makeStudent("Kiran", { dueInDays: -65, installmentTotal: 2 })]);
+
+  await askForNewClassLinks(now);
+
+  assert.equal(emails.length, 1);
 });
 
 test("nobody is asked about classes with no locked learner, no link, or no need for one", async () => {
